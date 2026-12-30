@@ -1,0 +1,439 @@
+---
+// Panoramic Fantasy Nusantara Citadel City Skyline rising seamlessly from the deep night horizon.
+// Split into independent depth groups (`far`, `left`, `right`, `gateway`) so entering Majastic Web
+// physically parts the city wings outward while zooming straight into the central Gateway Tower.
+---
+
+<div
+  data-city-skyline
+  transition:persist="city-skyline"
+  class="city-skyline-mask pointer-events-none fixed inset-x-0 bottom-0 z-[1] h-[360px] overflow-hidden opacity-0 sm:h-[440px] lg:h-[520px]"
+  aria-hidden="true"
+>
+  <svg
+    viewBox="0 0 1600 480"
+    preserveAspectRatio="xMidYMax slice"
+    class="h-full w-full overflow-visible"
+    fill="none"
+  >
+    <defs>
+      <linearGradient id="city-far-body" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#142235" stop-opacity="0.52" />
+        <stop offset="100%" stop-color="#05080d" stop-opacity="0.88" />
+      </linearGradient>
+      <linearGradient id="city-mid-body" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#17283b" stop-opacity="0.84" />
+        <stop offset="60%" stop-color="#0d1522" stop-opacity="0.94" />
+        <stop offset="100%" stop-color="#04070b" stop-opacity="0.98" />
+      </linearGradient>
+      <linearGradient id="city-fore-body" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#111d2d" stop-opacity="0.95" />
+        <stop offset="55%" stop-color="#090f18" stop-opacity="0.98" />
+        <stop offset="100%" stop-color="#030508" stop-opacity="1" />
+      </linearGradient>
+      <linearGradient id="city-cyan-beam" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ccf8fb" stop-opacity="0" />
+        <stop offset="30%" stop-color="#ccf8fb" stop-opacity="0.82" />
+        <stop offset="72%" stop-color="#a9f3f8" stop-opacity="0.42" />
+        <stop offset="100%" stop-color="#a9f3f8" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="city-gold-beam" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f0dfab" stop-opacity="0" />
+        <stop offset="40%" stop-color="#e6c989" stop-opacity="0.45" />
+        <stop offset="100%" stop-color="#d4c27f" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="city-gold-conduit" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#d4c27f" stop-opacity="0.52" />
+        <stop offset="68%" stop-color="#f0dfab" stop-opacity="0.34" />
+        <stop offset="100%" stop-color="#f0dfab" stop-opacity="0.1" />
+      </linearGradient>
+      <linearGradient id="city-cyan-conduit" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#a9f3f8" stop-opacity="0.56" />
+        <stop offset="70%" stop-color="#ccf8fb" stop-opacity="0.34" />
+        <stop offset="100%" stop-color="#ccf8fb" stop-opacity="0.1" />
+      </linearGradient>
+      <radialGradient id="city-horizon-haze" cx="50%" cy="68%" r="48%">
+        <stop offset="0%" stop-color="#1b5466" stop-opacity="0.4" />
+        <stop offset="45%" stop-color="#0e2938" stop-opacity="0.18" />
+        <stop offset="100%" stop-color="#04070b" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="city-core-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#e8fdff" stop-opacity="0.92" />
+        <stop offset="34%" stop-color="#a9f3f8" stop-opacity="0.42" />
+        <stop offset="100%" stop-color="#a9f3f8" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="city-gold-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#fff0c6" stop-opacity="0.78" />
+        <stop offset="40%" stop-color="#d4c27f" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#d4c27f" stop-opacity="0" />
+      </radialGradient>
+      <filter id="city-glow" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="3.6" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+
+    <!-- Soft panoramic atmospheric horizon mist -->
+    <g data-city-far>
+      <ellipse cx="800" cy="400" rx="760" ry="210" fill="url(#city-horizon-haze)" />
+      <ellipse cx="320" cy="430" rx="340" ry="110" fill="url(#city-gold-glow)" opacity="0.16" />
+      <ellipse cx="1280" cy="420" rx="380" ry="130" fill="url(#city-core-glow)" opacity="0.12" />
+
+      <!-- Distant misty spires -->
+      <g fill="url(#city-far-body)">
+        <path d="M-20 480 V340 L20 320 L38 250 L56 320 L92 340 V480 Z" />
+        <path d="M120 480 V308 L144 260 L158 190 L172 260 L198 308 V480 Z" />
+        <path d="M286 480 V345 L312 308 L326 244 L340 308 L368 345 V480 Z" />
+        <path d="M442 480 V296 L466 250 L482 178 L498 250 L522 296 V480 Z" />
+        <path d="M604 480 V310 L628 272 L642 212 L656 272 L680 310 V480 Z" />
+        <path d="M920 480 V312 L944 268 L958 205 L972 268 L996 312 V480 Z" />
+        <path d="M1076 480 V288 L1100 242 L1116 168 L1132 242 L1156 288 V480 Z" />
+        <path d="M1238 480 V336 L1264 294 L1278 232 L1292 294 L1320 336 V480 Z" />
+        <path d="M1402 480 V300 L1426 256 L1440 184 L1454 256 L1480 300 V480 Z" />
+        <path d="M1516 480 V342 L1546 312 L1564 254 L1582 312 L1620 342 V480 Z" />
+      </g>
+
+      <g stroke="#a9f3f8" stroke-opacity="0.12" stroke-width="1.2">
+        <line x1="158" y1="128" x2="158" y2="335" />
+        <line x1="482" y1="118" x2="482" y2="320" />
+        <line x1="1116" y1="110" x2="1116" y2="320" />
+        <line x1="1440" y1="120" x2="1440" y2="326" />
+        <path d="M190 362 Q245 338 302 362 M514 352 Q568 330 618 352 M982 350 Q1036 326 1088 350 M1306 364 Q1362 340 1412 364" />
+      </g>
+    </g>
+
+    <!-- ================= LEFT CITY WING (parts gracefully outward left!) ================= -->
+    <g data-city-left>
+      <path
+        d="M52 480 V372 L76 346 V282 L94 252 L106 196 L118 252 L136 282 V346 L160 372 V480 Z"
+        fill="url(#city-mid-body)"
+        stroke="#a9f3f8"
+        stroke-opacity="0.2"
+      />
+      <line x1="106" y1="152" x2="106" y2="395" stroke="url(#city-gold-beam)" stroke-width="2" />
+      <circle cx="106" cy="286" r="10" fill="url(#city-gold-glow)" opacity="0.65" />
+      <circle cx="106" cy="286" r="2.4" fill="#f5e6b8" class="city-twinkle" />
+
+      <path
+        d="M210 480 V356 L232 326 V262 L248 230 L260 154 L272 230 L288 262 V326 L310 356 V480 Z"
+        fill="url(#city-mid-body)"
+        stroke="#a9f3f8"
+        stroke-opacity="0.26"
+      />
+      <line x1="260" y1="98" x2="260" y2="380" stroke="url(#city-cyan-beam)" stroke-width="2.4" />
+      <circle cx="260" cy="236" r="14" fill="url(#city-core-glow)" opacity="0.72" />
+      <circle cx="260" cy="236" r="3.2" fill="#e8fdff" class="city-twinkle-slow" />
+
+      <path
+        d="M368 480 V386 L388 360 V318 L404 294 L416 250 L428 294 L444 318 V360 L464 386 V480 Z"
+        fill="url(#city-mid-body)"
+        stroke="#bfcdff"
+        stroke-opacity="0.18"
+      />
+
+      <path
+        d="M524 480 V346 L546 318 V246 L562 214 L574 146 L586 214 L602 246 V318 L624 346 V480 Z"
+        fill="url(#city-mid-body)"
+        stroke="#a9f3f8"
+        stroke-opacity="0.28"
+      />
+      <line x1="574" y1="92" x2="574" y2="375" stroke="url(#city-cyan-beam)" stroke-width="2.2" />
+      <circle cx="574" cy="226" r="13" fill="url(#city-core-glow)" opacity="0.7" />
+      <circle cx="574" cy="226" r="3" fill="#e8fdff" class="city-twinkle" />
+
+      <g stroke="#a9f3f8" stroke-opacity="0.22" stroke-width="1.6">
+        <path d="M146 392 H222 M298 378 H382 M450 398 H536 M614 366 H734" />
+      </g>
+      <g stroke="#a9f3f8" stroke-opacity="0.14" stroke-width="1.1">
+        <path d="M150 404 Q184 384 218 404 M304 392 Q340 370 376 392 M622 382 Q674 356 726 382" />
+      </g>
+      <path
+        d="M-10 480 V416 L60 400 L110 422 L190 398 L260 420 L340 408 L420 434 L500 416 L580 438 L660 422 L735 446 V480 Z"
+        fill="#04070b"
+        opacity="0.95"
+      />
+      <!-- Relocated Gold & Cyan Arcane Circuit Conduits rising from city foundation beside left towers -->
+      <g stroke="url(#city-gold-conduit)" stroke-width="1.2" stroke-linecap="round" fill="none">
+        <path d="M84 478 V418 L106 396 V348" />
+        <path d="M138 478 V436 L160 414 V332 L144 316 V266" />
+        <path d="M168 478 V446 H226 L246 426 V374" />
+        <path d="M312 478 V440 L330 422 H376" />
+      </g>
+      <g filter="url(#city-glow)" fill="#f4e4b5" opacity="0.72" class="city-twinkle-slow">
+        <circle cx="106" cy="348" r="2.2" />
+        <circle cx="144" cy="266" r="2.5" />
+        <circle cx="246" cy="374" r="2.0" />
+      </g>
+      <g stroke="url(#city-cyan-conduit)" stroke-width="1.2" stroke-linecap="round" fill="none">
+        <path d="M294 478 V388 L312 370 V294 L328 278 V238" />
+        <path d="M308 478 V404 L324 388 V318 L342 300 V268" />
+        <path d="M468 478 V432 H516 L536 412 V366" />
+        <path d="M606 478 V386 L624 368 V282 L642 264 V212" />
+        <path d="M622 478 V402 L640 384 V316 L660 296 V252" />
+        <path d="M642 478 V442 H708" />
+      </g>
+      <g filter="url(#city-glow)" fill="#ccf8fb" opacity="0.76" class="city-twinkle">
+        <circle cx="328" cy="238" r="2.4" />
+        <circle cx="342" cy="268" r="1.9" />
+        <circle cx="536" cy="366" r="2.0" />
+        <circle cx="642" cy="212" r="2.5" />
+        <circle cx="660" cy="252" r="1.9" />
+      </g>
+      <g fill="#f0d99e" class="city-twinkle-slow">
+        <circle cx="96" cy="392" r="1.4" opacity="0.68" />
+        <circle cx="114" cy="404" r="1.2" opacity="0.52" />
+        <circle cx="246" cy="368" r="1.5" opacity="0.72" />
+        <circle cx="274" cy="384" r="1.2" opacity="0.55" />
+        <circle cx="404" cy="398" r="1.3" opacity="0.58" />
+        <circle cx="562" cy="360" r="1.5" opacity="0.72" />
+        <circle cx="586" cy="378" r="1.2" opacity="0.48" />
+      </g>
+    </g>
+
+    <!-- ================= RIGHT CITY WING (parts gracefully outward right!) ================= -->
+    <g data-city-right>
+      <path
+        d="M976 480 V346 L998 318 V246 L1014 214 L1026 144 L1038 214 L1054 246 V318 L1076 346 V480 Z"
+        fill="url(#city-mid-body)"
+        stroke="#a9f3f8"
+        stroke-opacity="0.28"
+      />
+      <line x1="1026" y1="88" x2="1026" y2="378" stroke="url(#city-cyan-beam)" stroke-width="2.2" />
+      <circle cx="1026" cy="226" r="13" fill="url(#city-core-glow)" opacity="0.7" />
+      <circle cx="1026" cy="226" r="3" fill="#e8fdff" class="city-twinkle-slow" />
+
+      <path
+        d="M1136 480 V384 L1156 358 V314 L1172 292 L1184 246 L1196 292 L1212 314 V358 L1232 384 V480 Z"
+        fill="url(#city-mid-body)"
+        stroke="#bfcdff"
+        stroke-opacity="0.18"
+      />
+
+      <path
+        d="M1290 480 V350 L1312 320 V252 L1328 220 L1340 138 L1352 220 L1368 252 V320 L1390 350 V480 Z"
+        fill="url(#city-mid-body)"
+        stroke="#a9f3f8"
+        stroke-opacity="0.28"
+      />
+      <line x1="1340" y1="82" x2="1340" y2="386" stroke="url(#city-cyan-beam)" stroke-width="2.6" />
+      <circle cx="1340" cy="224" r="15" fill="url(#city-core-glow)" opacity="0.78" />
+      <circle cx="1340" cy="224" r="3.4" fill="#e8fdff" class="city-twinkle" />
+
+      <path
+        d="M1448 480 V368 L1472 342 V284 L1488 256 L1500 198 L1512 256 L1528 284 V342 L1552 368 V480 Z"
+        fill="url(#city-mid-body)"
+        stroke="#a9f3f8"
+        stroke-opacity="0.2"
+      />
+      <line x1="1500" y1="152" x2="1500" y2="388" stroke="url(#city-gold-beam)" stroke-width="2" />
+      <circle cx="1500" cy="288" r="10" fill="url(#city-gold-glow)" opacity="0.6" />
+      <circle cx="1500" cy="288" r="2.4" fill="#f5e6b8" class="city-twinkle-slow" />
+
+      <g stroke="#a9f3f8" stroke-opacity="0.22" stroke-width="1.6">
+        <path d="M866 366 H986 M1064 398 H1150 M1218 378 H1302 M1378 392 H1456" />
+      </g>
+      <g stroke="#a9f3f8" stroke-opacity="0.14" stroke-width="1.1">
+        <path d="M874 382 Q926 356 978 382 M1224 392 Q1260 370 1296 392 M1382 404 Q1416 384 1450 404" />
+      </g>
+      <path
+        d="M865 446 L940 422 L1020 438 L1100 416 L1180 434 L1260 408 L1340 420 L1410 398 L1490 422 L1540 400 L1610 416 V480 Z"
+        fill="#04070b"
+        opacity="0.95"
+      />
+      <!-- Relocated Cyan & Gold Arcane Circuit Conduits rising from city foundation beside right towers -->
+      <g stroke="url(#city-cyan-conduit)" stroke-width="1.2" stroke-linecap="round" fill="none">
+        <path d="M958 478 V442 H892" />
+        <path d="M978 478 V402 L960 384 V316 L940 296 V252" />
+        <path d="M994 478 V386 L976 368 V282 L958 264 V212" />
+        <path d="M1132 478 V432 H1084 L1064 412 V366" />
+        <path d="M1292 478 V404 L1276 388 V318 L1258 300 V268" />
+        <path d="M1306 478 V388 L1288 370 V294 L1272 278 V234" />
+      </g>
+      <g filter="url(#city-glow)" fill="#ccf8fb" opacity="0.76" class="city-twinkle">
+        <circle cx="940" cy="252" r="1.9" />
+        <circle cx="958" cy="212" r="2.5" />
+        <circle cx="1064" cy="366" r="2.0" />
+        <circle cx="1258" cy="268" r="1.9" />
+        <circle cx="1272" cy="234" r="2.4" />
+      </g>
+      <g stroke="url(#city-gold-conduit)" stroke-width="1.2" stroke-linecap="round" fill="none">
+        <path d="M1288 478 V440 L1270 422 H1224" />
+        <path d="M1432 478 V446 H1374 L1354 426 V374" />
+        <path d="M1462 478 V436 L1440 414 V332 L1456 316 V266" />
+        <path d="M1516 478 V418 L1494 396 V348" />
+      </g>
+      <g filter="url(#city-glow)" fill="#f4e4b5" opacity="0.72" class="city-twinkle-slow">
+        <circle cx="1354" cy="374" r="2.0" />
+        <circle cx="1456" cy="266" r="2.5" />
+        <circle cx="1494" cy="348" r="2.2" />
+      </g>
+      <g fill="#f0d99e" class="city-twinkle-slow">
+        <circle cx="1014" cy="360" r="1.5" opacity="0.7" />
+        <circle cx="1038" cy="378" r="1.2" opacity="0.52" />
+        <circle cx="1184" cy="398" r="1.3" opacity="0.58" />
+        <circle cx="1328" cy="368" r="1.5" opacity="0.74" />
+        <circle cx="1352" cy="384" r="1.2" opacity="0.5" />
+        <circle cx="1488" cy="394" r="1.4" opacity="0.66" />
+        <circle cx="1512" cy="406" r="1.2" opacity="0.5" />
+      </g>
+    </g>
+
+    <!-- ================= CENTRAL GATEWAY CITADEL TOWER (Interactive Doorway to Majastic Web) ================= -->
+    <g data-city-gateway class="gateway-tower">
+      <!-- Hover awakening halo -->
+      <ellipse
+        cx="800"
+        cy="280"
+        rx="110"
+        ry="150"
+        fill="url(#city-core-glow)"
+        class="gateway-aura opacity-0 transition-opacity duration-500"
+      />
+      <path
+        d="M726 480 V360 L748 326 V226 L768 190 L782 110 L800 54 L818 110 L832 190 L852 226 V326 L874 360 V480 Z"
+        fill="url(#city-fore-body)"
+        stroke="#a9f3f8"
+        stroke-opacity="0.34"
+        stroke-width="1.2"
+        class="gateway-outline transition-[stroke-opacity] duration-500"
+      />
+      <path
+        d="M768 480 V192 M832 480 V192 M748 326 H852 M768 226 H832"
+        stroke="#a9f3f8"
+        stroke-opacity="0.2"
+        stroke-width="0.95"
+      />
+      <!-- Vertical cyan sanctuary beam -->
+      <line
+        x1="800"
+        y1="14"
+        x2="800"
+        y2="410"
+        stroke="url(#city-cyan-beam)"
+        stroke-width="3.6"
+        filter="url(#city-glow)"
+        class="gateway-beam transition-[stroke-width] duration-500"
+      />
+      <line x1="800" y1="28" x2="800" y2="390" stroke="#e8fdff" stroke-opacity="0.72" stroke-width="1.1" />
+
+      <!-- Upper Spire Beacon -->
+      <g transform="translate(800 132)" class="city-twinkle-slow">
+        <circle r="22" fill="url(#city-core-glow)" />
+        <circle r="4.8" fill="#e8fdff" filter="url(#city-glow)" />
+      </g>
+      <!-- Central Majastic Diamond Crest Core -->
+      <g transform="translate(800 228)">
+        <circle r="24" fill="url(#city-core-glow)" opacity="0.9" />
+        <polygon points="0,-11 7.5,0 0,11 -7.5,0" fill="#ccf8fb" filter="url(#city-glow)" />
+      </g>
+      <!-- Lower Gateway Ring Portal (zoom anchor for entering the doorway!) -->
+      <g data-city-door-anchor transform="translate(800 318)">
+        <circle r="30" fill="url(#city-core-glow)" opacity="0.72" />
+        <circle
+          r="17"
+          stroke="#a9f3f8"
+          stroke-opacity="0.65"
+          stroke-width="1.15"
+          class="gateway-portal-ring transition-[stroke-opacity,stroke-width] duration-500"
+        />
+        <circle r="6" fill="#ccf8fb" filter="url(#city-glow)" />
+      </g>
+
+      <g fill="#f0d99e" class="city-twinkle-slow">
+        <circle cx="776" cy="386" r="1.4" opacity="0.62" />
+        <circle cx="824" cy="386" r="1.4" opacity="0.62" />
+      </g>
+    </g>
+  </svg>
+
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#030508] via-[#030508]/72 to-transparent"
+  >
+  </div>
+</div>
+
+<style is:global>
+  .city-skyline-mask {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 100%);
+  }
+
+  /* Stay completely hidden while the Hero M-crest intro plays */
+  body[data-intro-state='playing'] [data-city-skyline] {
+    opacity: 0 !important;
+  }
+
+  /* Unclip soaring Gateway Tower & parting city wings while entering Majastic Web */
+  [data-city-skyline][data-gateway-entering='true'] {
+    opacity: 1 !important;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Diegetic hover & desktop spotlight illumination on the central Gateway Tower */
+  [data-city-skyline][data-gateway-hover='true'] .gateway-aura,
+  [data-city-skyline][data-gateway-spotlight='true'] .gateway-aura {
+    opacity: 0.5;
+  }
+
+  [data-city-skyline][data-gateway-hover='true'] .gateway-outline,
+  [data-city-skyline][data-gateway-spotlight='true'] .gateway-outline {
+    stroke-opacity: 0.84;
+  }
+
+  [data-city-skyline][data-gateway-hover='true'] .gateway-beam,
+  [data-city-skyline][data-gateway-spotlight='true'] .gateway-beam {
+    stroke-width: 6;
+  }
+
+  [data-city-skyline][data-gateway-hover='true'] .gateway-portal-ring,
+  [data-city-skyline][data-gateway-spotlight='true'] .gateway-portal-ring {
+    stroke-opacity: 1;
+    stroke-width: 2;
+  }
+
+  [data-city-skyline][data-gateway-spotlight='true'] .gateway-portal-ring {
+    animation: gateway-ring-breathe 2.4s ease-in-out infinite;
+  }
+
+  @keyframes gateway-ring-breathe {
+    0%,
+    100% {
+      stroke-opacity: 0.72;
+      stroke-width: 1.6;
+    }
+    50% {
+      stroke-opacity: 1;
+      stroke-width: 2.5;
+    }
+  }
+
+  .city-twinkle {
+    animation: city-pulse 4.2s ease-in-out infinite;
+  }
+
+  .city-twinkle-slow {
+    animation: city-pulse 6.4s ease-in-out infinite;
+  }
+
+  @keyframes city-pulse {
+    0%,
+    100% {
+      opacity: 0.62;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .city-twinkle,
+    .city-twinkle-slow {
+      animation: none !important;
+    }
+  }
+</style>

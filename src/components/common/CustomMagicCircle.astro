@@ -1,0 +1,209 @@
+---
+/**
+ * Faithful vector recreation of the user's custom 3-fold Nusantara Magic Circle:
+ * - Outer double concentric ring + 36 radial diamond ("songket/tumpal") beads
+ * - 3-fold rotational symmetry (NO Star of David / 6-point hexagram)
+ * - 3 curved leaf/gunungan teardrop sigils at 120° vertices with inner dots
+ * - Bold upright primary triangle + subtle thinner inner jade/pale-sage triangle
+ * - 3 inward diamond-kite arrowheads with glowing dots
+ * - Inner sanctuary circle + pale sage concave delta ("kujang/arrowhead") core
+ */
+interface Props {
+  variant?: 'gold' | 'cyan';
+  class?: string;
+}
+
+const { variant = 'gold', class: className = '' } = Astro.props;
+
+const isGold = variant === 'gold';
+const primary = isGold ? '#d4c27f' : '#a9f3f8';
+const secondary = isGold ? '#9ab89c' : '#bfcdff';
+const coreFill = isGold ? '#cfe0b7' : '#d5fbfe';
+const petalFill = isGold ? '#10201a' : '#081824';
+const dotFill = isGold ? '#e8d79b' : '#ccf8fb';
+
+// 36 evenly spaced slender diamond beads around the outer border band
+const diamondAngles = Array.from({ length: 36 }, (_, i) => i * 10);
+
+// 3-fold vertices: top (0°), bottom-right (120°), bottom-left (240°)
+const triadAngles = [0, 120, 240];
+const uid = `nmc-${variant}`;
+---
+
+<svg
+  viewBox="-210 -210 420 420"
+  class:list={['overflow-visible', className]}
+  fill="none"
+  aria-hidden="true"
+>
+  <defs>
+    <radialGradient id={`${uid}-glow`} cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color={coreFill} stop-opacity="0.34" />
+      <stop offset="45%" stop-color={primary} stop-opacity="0.1" />
+      <stop offset="100%" stop-color={primary} stop-opacity="0" />
+    </radialGradient>
+    <filter id={`${uid}-soft`} x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Soft atmospheric radial glow behind the sigil -->
+  <circle r="198" fill={`url(#${uid}-glow)`} opacity="0.55" />
+
+  <!-- Outer double concentric rings + inner framing ring -->
+  <circle r="186" stroke={primary} stroke-width="2.1" stroke-opacity="0.88" />
+  <circle r="176" stroke={primary} stroke-width="1.05" stroke-opacity="0.62" />
+  <circle r="154" stroke={primary} stroke-width="1.5" stroke-opacity="0.72" />
+  <circle r="108" stroke={primary} stroke-width="1.05" stroke-opacity="0.52" />
+
+  <!-- Rotating radial diamond-bead ("songket") band between r=154 and r=176 -->
+  <g class="nmc-spin-diamonds">
+    {
+      diamondAngles.map((deg) => (
+        <polygon
+          points="0,-172 4.3,-165 0,-158 -4.3,-165"
+          transform={`rotate(${deg})`}
+          stroke={primary}
+          stroke-width="1.15"
+          stroke-opacity="0.78"
+        />
+      ))
+    }
+  </g>
+
+  <!-- Main 3-fold sacred geometry group (spins slowly as one balanced emblem) -->
+  <g class="nmc-spin-core">
+    <!-- Bold upright equilateral triangle connecting the 3 corner sigils -->
+    <polygon
+      points="0,-154 133.4,77 -133.4,77"
+      stroke={primary}
+      stroke-width="2.4"
+      stroke-linejoin="round"
+      stroke-opacity="0.92"
+    />
+
+    <!-- Subtle inner sage/periwinkle structural triangle lines -->
+    <polygon
+      points="0,-128 110.8,64 -110.8,64"
+      stroke={secondary}
+      stroke-width="1.1"
+      stroke-opacity="0.58"
+      stroke-linejoin="round"
+    />
+
+    <!-- 3 organic curved leaf / gunungan-teardrop sigils at 0°, 120°, 240° -->
+    {
+      triadAngles.map((deg) => (
+        <g transform={`rotate(${deg})`}>
+          <path
+            d="M0,-186 C16,-168 18,-144 6,-126 C11,-116 20,-108 26,-102 C10,-104 -14,-114 -21,-134 C-28,-154 -16,-172 0,-186 Z"
+            fill={petalFill}
+            fill-opacity="0.86"
+            stroke={primary}
+            stroke-width="1.85"
+            stroke-linejoin="round"
+          />
+          {/* Subtle inner leaf vein curve */}
+          <path
+            d="M-3,-168 C6,-152 4,-134 -6,-122"
+            stroke={primary}
+            stroke-width="0.9"
+            stroke-opacity="0.45"
+            stroke-linecap="round"
+          />
+          {/* Luminous dot inside each curved leaf */}
+          <circle cx="-4" cy="-148" r="3.6" fill={dotFill} filter={`url(#${uid}-soft)`} />
+        </g>
+      ))
+    }
+
+    <!-- 3 inward-pointing diamond-kite arrowheads aligned on the 3 axes -->
+    {
+      triadAngles.map((deg) => (
+        <g transform={`rotate(${deg})`}>
+          <polygon
+            points="0,-116 14,-80 12,-44 0,-36 -12,-44 -14,-80"
+            fill={petalFill}
+            fill-opacity="0.55"
+            stroke={secondary}
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+          {/* Luminous orb dot centered inside kite */}
+          <circle cx="0" cy="-78" r="4.6" fill={dotFill} filter={`url(#${uid}-soft)`} />
+          {/* Tiny pin bead right where kite meets the central circle */}
+          <circle cx="0" cy="-38" r="4.2" fill={dotFill} opacity="0.95" />
+        </g>
+      ))
+    }
+
+    <!-- Central sanctuary circle -->
+    <circle
+      r="36"
+      fill={petalFill}
+      fill-opacity="0.9"
+      stroke={primary}
+      stroke-width="1.45"
+      stroke-opacity="0.88"
+    />
+
+    <!-- Sharp concave delta arrowhead ("gunungan/kujang" core) -->
+    <path
+      d="M0,-35 L31,19 C16,12 8,10 0,10 C-8,10 -16,12 -31,19 Z"
+      fill={coreFill}
+      fill-opacity="0.92"
+      stroke={primary}
+      stroke-width="0.9"
+      stroke-linejoin="round"
+      filter={`url(#${uid}-soft)`}
+      class="nmc-pulse"
+    />
+  </g>
+</svg>
+
+<style>
+  .nmc-spin-diamonds {
+    transform-origin: 0px 0px;
+    animation: nmc-rotate 80s linear infinite reverse;
+  }
+
+  .nmc-spin-core {
+    transform-origin: 0px 0px;
+    animation: nmc-rotate 64s linear infinite;
+  }
+
+  .nmc-pulse {
+    animation: nmc-breathe 4.2s ease-in-out infinite;
+  }
+
+  @keyframes nmc-rotate {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes nmc-breathe {
+    0%,
+    100% {
+      opacity: 0.8;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nmc-spin-diamonds,
+    .nmc-spin-core,
+    .nmc-pulse {
+      animation: none !important;
+    }
+  }
+</style>

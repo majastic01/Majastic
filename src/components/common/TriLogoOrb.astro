@@ -1,0 +1,541 @@
+---
+import type { Locale } from '@i18n/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isId = locale === 'id';
+
+interface CrestItem {
+  id: 'game' | 'studio' | 'web';
+  label: string;
+  title: string;
+  desc: string;
+  accent: string;
+  accentRgb: string;
+  webp: string;
+  png: string;
+  width: number;
+  height: number;
+}
+
+const crests: CrestItem[] = [
+  {
+    id: 'game',
+    label: 'Games',
+    title: 'Majastic Games',
+    desc: isId
+      ? 'IP game orisinal fantasi Nusantara — internal.'
+      : 'Original Nusantara fantasy game IP — internal.',
+    accent: '#ef6b6b',
+    accentRgb: '220, 62, 62',
+    webp: '/images/majastic-mark-game.webp',
+    png: '/images/majastic-mark-game.png',
+    width: 396,
+    height: 440,
+  },
+  {
+    id: 'studio',
+    label: 'Studio',
+    title: 'Majastic Studio',
+    desc: isId
+      ? 'Identitas induk yang menyatukan kedua divisi.'
+      : 'Parent identity uniting both creative divisions.',
+    accent: '#f4f1ea',
+    accentRgb: '228, 224, 214',
+    webp: '/images/majastic-mark.webp',
+    png: '/images/majastic-mark.png',
+    width: 345,
+    height: 383,
+  },
+  {
+    id: 'web',
+    label: 'Web',
+    title: 'Majastic Web',
+    desc: isId
+      ? 'Rekayasa website modern untuk mitra & brand.'
+      : 'Modern web engineering for partners & brands.',
+    accent: '#5cb4ff',
+    accentRgb: '72, 152, 245',
+    webp: '/images/majastic-mark-web.webp',
+    png: '/images/majastic-mark-web.png',
+    width: 396,
+    height: 440,
+  },
+];
+
+const ariaGroupLabel = isId
+  ? 'Segel tiga identitas logo Majastic'
+  : 'Majastic tri-identity logo seal';
+---
+
+<div
+  data-tri-orb
+  data-active-id="studio"
+  class="tri-orb relative mx-auto flex w-full max-w-[420px] flex-col items-center select-none lg:mr-0 lg:ml-auto"
+  role="group"
+  aria-label={ariaGroupLabel}
+>
+  <!-- Interactive Astrolabe Stage (seamless over starry WebGL sky, no boxed card) -->
+  <div data-tri-stage class="tri-orb-stage relative flex aspect-square w-full max-w-[360px] items-center justify-center sm:max-w-[390px]">
+    <!-- Dynamic elemental aura synced to active crest -->
+    <div
+      data-tri-aura
+      class="tri-orb-aura pointer-events-none absolute inset-[6%] rounded-full"
+      aria-hidden="true"
+    >
+    </div>
+
+    <!-- Resonance pulse ring (briefly ripples when crest switches) -->
+    <div data-tri-pulse class="tri-orb-pulse pointer-events-none absolute inset-[18%] rounded-full" aria-hidden="true"></div>
+
+    <!-- Counter-rotating Nusantara astrolabe filigree (inspired by Hero magic circles, pure geometry) -->
+    <div data-tri-tilt class="tri-orb-tilt relative flex h-full w-full items-center justify-center">
+      <svg
+        viewBox="0 0 360 360"
+        class="tri-ring-outer pointer-events-none absolute inset-0 h-full w-full"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle cx="180" cy="180" r="164" stroke="#f4f1ea" stroke-opacity="0.08" stroke-width="1" />
+        <circle
+          cx="180"
+          cy="180"
+          r="152"
+          stroke="#d4c27f"
+          stroke-opacity="0.26"
+          stroke-width="1"
+          stroke-dasharray="2 9"
+        />
+        <!-- 8 cardinal Nusantara diamond ticks -->
+        <g fill="#d4c27f" fill-opacity="0.55">
+          <polygon points="180,10 183.5,16 180,22 176.5,16" />
+          <polygon points="180,338 183.5,344 180,350 176.5,344" />
+          <polygon points="10,180 16,176.5 22,180 16,183.5" />
+          <polygon points="338,180 344,176.5 350,180 344,183.5" />
+        </g>
+        <g fill="#a9f3f8" fill-opacity="0.38">
+          <circle cx="64" cy="64" r="2" />
+          <circle cx="296" cy="64" r="2" />
+          <circle cx="64" cy="296" r="2" />
+          <circle cx="296" cy="296" r="2" />
+        </g>
+      </svg>
+
+      <!-- Inclined elliptical orbital path linking the 3 identities -->
+      <svg
+        viewBox="0 0 360 360"
+        class="tri-ring-inner pointer-events-none absolute inset-0 h-full w-full"
+        fill="none"
+        aria-hidden="true"
+      >
+        <ellipse
+          cx="180"
+          cy="184"
+          rx="132"
+          ry="56"
+          stroke="var(--tri-accent, #f4f1ea)"
+          stroke-opacity="0.28"
+          stroke-width="1"
+          stroke-dasharray="5 6"
+          transform="rotate(-8 180 184)"
+        />
+        <circle
+          cx="180"
+          cy="180"
+          r="98"
+          stroke="var(--tri-accent, #f4f1ea)"
+          stroke-opacity="0.16"
+          stroke-width="1"
+        />
+      </svg>
+
+      <!-- Subtle center throne circle behind the active crest -->
+      <div
+        class="tri-throne-ring pointer-events-none absolute h-[176px] w-[176px] rounded-full border sm:h-[192px] sm:w-[192px]"
+        aria-hidden="true"
+      >
+      </div>
+
+      <!-- Whisper-quiet orbiting arcane motes (GPU transform only) -->
+      <span class="tri-mote tri-mote-1" aria-hidden="true"></span>
+      <span class="tri-mote tri-mote-2" aria-hidden="true"></span>
+      <span class="tri-mote tri-mote-3" aria-hidden="true"></span>
+      <span class="tri-mote tri-mote-4" aria-hidden="true"></span>
+
+      <!-- The 3 Elemental Majastic Crests orbiting in smooth 3D depth -->
+      <div class="tri-orbit-plane relative h-full w-full">
+        {
+          crests.map((crest, index) => (
+            <button
+              type="button"
+              data-tri-node={crest.id}
+              data-slot={index === 1 ? 'center' : index === 0 ? 'left' : 'right'}
+              aria-label={`${crest.title} — ${crest.desc}`}
+              aria-pressed={crest.id === 'studio' ? 'true' : 'false'}
+              style={`--node-accent:${crest.accent};--node-rgb:${crest.accentRgb};`}
+              class="tri-node absolute top-1/2 left-1/2 flex cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9f3f8]"
+            >
+              <span class="tri-node-halo pointer-events-none absolute inset-[-14%] rounded-full" aria-hidden="true" />
+              <span class="tri-node-float relative flex h-full w-full items-center justify-center">
+                <picture class="flex h-full w-full items-center justify-center">
+                  <source srcset={crest.webp} type="image/webp" />
+                  <img
+                    src={crest.png}
+                    alt={crest.title}
+                    width={crest.width}
+                    height={crest.height}
+                    loading="eager"
+                    decoding="async"
+                    draggable="false"
+                    class="tri-node-img h-[86%] w-auto object-contain"
+                  />
+                </picture>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiet Interactive Selector Pills + Active Identity Caption -->
+  <div class="mt-2 flex flex-col items-center gap-3 text-center">
+    <div
+      class="inline-flex items-center gap-1 rounded-full border border-white/[0.1] bg-[#070a10]/75 p-1"
+      role="tablist"
+      aria-label={isId ? 'Pilih identitas logo' : 'Select logo identity'}
+    >
+      {
+        crests.map((crest) => (
+          <button
+            type="button"
+            role="tab"
+            data-tri-tab={crest.id}
+            aria-selected={crest.id === 'studio' ? 'true' : 'false'}
+            style={`--tab-accent:${crest.accent};`}
+            class="tri-tab inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.12em] uppercase transition-colors duration-300"
+          >
+            <span class="tri-tab-dot h-1.5 w-1.5 rounded-full" aria-hidden="true" />
+            <span>{crest.label}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="min-h-[42px] max-w-[320px] space-y-0.5" aria-live="polite">
+      <p data-tri-title class="font-[family-name:var(--font-display)] text-sm font-medium tracking-[0.01em] text-[#f4f1ea]">
+        Majastic Studio
+      </p>
+      <p data-tri-desc class="text-[12.5px] leading-snug text-[#a8a298]">
+        {isId ? 'Identitas induk yang menyatukan kedua divisi.' : 'Parent identity uniting both creative divisions.'}
+      </p>
+    </div>
+
+    <!-- Embed localized metadata cleanly for script (no innerHTML) -->
+    <div class="hidden" data-tri-meta-store>
+      {
+        crests.map((c) => (
+          <span
+            data-tri-meta={c.id}
+            data-title={c.title}
+            data-desc={c.desc}
+            data-accent={c.accent}
+            data-rgb={c.accentRgb}
+          />
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .tri-orb {
+    --tri-accent: #f4f1ea;
+    --tri-rgb: 228, 224, 214;
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+  }
+
+  .tri-orb-stage {
+    perspective: 980px;
+  }
+
+  .tri-orb-tilt {
+    transform-style: preserve-3d;
+    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tri-orb-aura {
+    background: radial-gradient(
+      56% 56% at 50% 50%,
+      rgba(var(--tri-rgb), 0.24) 0%,
+      rgba(var(--tri-rgb), 0.08) 44%,
+      transparent 74%
+    );
+    transition: background 0.65s ease;
+  }
+
+  .tri-orb-pulse {
+    border: 1px solid rgba(var(--tri-rgb), 0.55);
+    opacity: 0;
+    transform: scale(0.76);
+  }
+
+  .tri-orb-pulse.is-pulsing {
+    animation: tri-seal-pulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .tri-throne-ring {
+    border-color: rgba(var(--tri-rgb), 0.22);
+    background: radial-gradient(
+      circle at 50% 48%,
+      rgba(var(--tri-rgb), 0.08),
+      transparent 70%
+    );
+    transition:
+      border-color 0.55s ease,
+      background 0.55s ease;
+  }
+
+  .tri-ring-outer {
+    animation: tri-spin-cw 44s linear infinite;
+  }
+
+  .tri-ring-inner {
+    animation: tri-spin-ccw 34s linear infinite;
+  }
+
+  .tri-orb:hover .tri-ring-outer,
+  .tri-orb:hover .tri-ring-inner {
+    animation-play-state: paused;
+  }
+
+  /* Orbital Nodes — smooth 3D depth slots */
+  .tri-node {
+    width: 148px;
+    height: 148px;
+    margin-left: -74px;
+    margin-top: -74px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    transform-origin: center center;
+    transition:
+      transform 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 640px) {
+    .tri-node {
+      width: 162px;
+      height: 162px;
+      margin-left: -81px;
+      margin-top: -81px;
+    }
+  }
+
+  .tri-node-halo {
+    background: radial-gradient(
+      52% 52% at 50% 50%,
+      rgba(var(--node-rgb), 0.3) 0%,
+      rgba(var(--node-rgb), 0.06) 58%,
+      transparent 78%
+    );
+    opacity: 0.45;
+    transition: opacity 0.55s ease;
+  }
+
+  .tri-node[data-slot='center'] {
+    z-index: 30;
+    opacity: 1;
+    transform: translate3d(0, 4px, 40px) scale(1);
+  }
+
+  .tri-node[data-slot='center'] .tri-node-halo {
+    opacity: 1;
+  }
+
+  .tri-node[data-slot='center'] .tri-node-float {
+    animation: tri-levitate 4.8s ease-in-out infinite;
+  }
+
+  .tri-node[data-slot='left'] {
+    z-index: 15;
+    opacity: 0.58;
+    transform: translate3d(-112px, -30px, -40px) scale(0.5);
+  }
+
+  .tri-node[data-slot='right'] {
+    z-index: 15;
+    opacity: 0.58;
+    transform: translate3d(112px, -30px, -40px) scale(0.5);
+  }
+
+  @media (min-width: 640px) {
+    .tri-node[data-slot='left'] {
+      transform: translate3d(-126px, -32px, -40px) scale(0.52);
+    }
+
+    .tri-node[data-slot='right'] {
+      transform: translate3d(126px, -32px, -40px) scale(0.52);
+    }
+  }
+
+  .tri-node[data-slot='left']:hover,
+  .tri-node[data-slot='right']:hover {
+    opacity: 0.92;
+  }
+
+  .tri-node[data-slot='left']:hover .tri-node-halo,
+  .tri-node[data-slot='right']:hover .tri-node-halo {
+    opacity: 0.95;
+  }
+
+  .tri-node-img {
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tri-node:hover .tri-node-img {
+    transform: scale(1.06);
+  }
+
+  /* Arcane Motes — lightweight opacity + transform specks */
+  .tri-mote {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--tri-accent);
+    opacity: 0.65;
+    pointer-events: none;
+    transition: background-color 0.55s ease;
+  }
+
+  .tri-mote-1 {
+    top: 22%;
+    left: 26%;
+    animation: tri-mote-drift 5.6s ease-in-out infinite;
+  }
+
+  .tri-mote-2 {
+    top: 24%;
+    right: 24%;
+    width: 3px;
+    height: 3px;
+    background: #d4c27f;
+    animation: tri-mote-drift 6.4s ease-in-out -1.8s infinite;
+  }
+
+  .tri-mote-3 {
+    bottom: 24%;
+    left: 22%;
+    width: 3px;
+    height: 3px;
+    background: #a9f3f8;
+    animation: tri-mote-drift 5.2s ease-in-out -2.9s infinite;
+  }
+
+  .tri-mote-4 {
+    bottom: 22%;
+    right: 28%;
+    animation: tri-mote-drift 6.1s ease-in-out -0.9s infinite;
+  }
+
+  /* Selector Tabs */
+  .tri-tab {
+    color: #8e8a82;
+    border: 1px solid transparent;
+  }
+
+  .tri-tab-dot {
+    background-color: var(--tab-accent);
+    opacity: 0.5;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .tri-tab:hover {
+    color: #f4f1ea;
+  }
+
+  .tri-tab[aria-selected='true'] {
+    color: #f4f1ea;
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .tri-tab[aria-selected='true'] .tri-tab-dot {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  @keyframes tri-spin-cw {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes tri-spin-ccw {
+    from {
+      transform: rotate(360deg);
+    }
+    to {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes tri-levitate {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -7px, 0);
+    }
+  }
+
+  @keyframes tri-mote-drift {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: translate3d(0, 2px, 0) scale(0.8);
+    }
+    50% {
+      opacity: 0.85;
+      transform: translate3d(0, -8px, 0) scale(1.15);
+    }
+  }
+
+  @keyframes tri-seal-pulse {
+    0% {
+      opacity: 0.72;
+      transform: scale(0.76);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.38);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tri-ring-outer,
+    .tri-ring-inner,
+    .tri-node[data-slot='center'] .tri-node-float,
+    .tri-mote,
+    .tri-orb-pulse.is-pulsing {
+      animation: none !important;
+    }
+
+    .tri-node,
+    .tri-orb-tilt {
+      transition: opacity 0.25s ease !important;
+    }
+  }
+</style>

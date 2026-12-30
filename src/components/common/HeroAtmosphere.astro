@@ -1,0 +1,173 @@
+---
+import CustomMagicCircle from '@components/common/CustomMagicCircle.astro';
+
+// Restored Prototype Framing Composition:
+// - Left: User's custom 3-fold gold Nusantara magic circle + rising gold cyber-circuit traces
+// - Right: Mystical Candi/Citadel spires ("gedung") with glowing vertical cyan beams & portal cores
+//          + user's custom 3-fold cyan Nusantara magic circle + rising cyan circuit traces
+---
+
+<div
+  class="hero-atmosphere hero-bottom-mask pointer-events-none absolute inset-0 overflow-hidden"
+  aria-hidden="true"
+>
+
+  <!-- ================= LEFT FLANK: Custom Gold Nusantara Magic Circle (clean, unobstructed) ================= -->
+  <div
+    data-hero-parallax="72"
+    class="absolute bottom-[-36px] left-[-110px] hidden w-[440px] max-w-[36vw] opacity-90 will-change-transform lg:block xl:left-[-72px]"
+  >
+    <CustomMagicCircle variant="gold" class="h-auto w-full" />
+  </div>
+
+  <!-- ================= RIGHT FLANK: Mystical Candi/Citadel Spires + Custom Cyan Magic Circle + Circuits ================= -->
+  <div
+    data-hero-parallax="54"
+    class="absolute right-[-78px] bottom-[-42px] hidden w-[490px] max-w-[39vw] opacity-94 will-change-transform lg:block xl:right-[-44px]"
+  >
+    <svg
+      viewBox="0 0 500 620"
+      class="h-auto w-full overflow-visible"
+      fill="none"
+    >
+      <defs>
+        <linearGradient id="citadel-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#192a3d" stop-opacity="0.92" />
+          <stop offset="55%" stop-color="#0f1826" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#05070b" stop-opacity="0.98" />
+        </linearGradient>
+        <linearGradient id="cyan-beam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ccf8fb" stop-opacity="0" />
+          <stop offset="28%" stop-color="#ccf8fb" stop-opacity="0.82" />
+          <stop offset="72%" stop-color="#a9f3f8" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#a9f3f8" stop-opacity="0" />
+        </linearGradient>
+        <radialGradient id="cyan-portal-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#e8fdff" stop-opacity="0.85" />
+          <stop offset="32%" stop-color="#a9f3f8" stop-opacity="0.42" />
+          <stop offset="100%" stop-color="#a9f3f8" stop-opacity="0" />
+        </radialGradient>
+        <filter id="soft-cyan-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="3.8" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+
+      <!-- Distant ambient citadel mist -->
+      <ellipse cx="265" cy="390" rx="220" ry="150" fill="url(#cyan-portal-glow)" opacity="0.16" />
+
+      <!-- Secondary background spires -->
+      <g opacity="0.76">
+        <path
+          d="M92 620 V415 L106 365 L114 295 L122 365 L136 415 V620 Z"
+          fill="url(#citadel-body)"
+          stroke="#a9f3f8"
+          stroke-opacity="0.2"
+        />
+        <line x1="114" y1="210" x2="114" y2="495" stroke="url(#cyan-beam)" stroke-width="2" />
+        <circle cx="114" cy="410" r="10" fill="url(#cyan-portal-glow)" opacity="0.7" />
+        <circle cx="114" cy="410" r="3" fill="#e8fdff" />
+
+        <path
+          d="M358 620 V360 L374 300 L386 242 L398 300 L414 360 V620 Z"
+          fill="url(#citadel-body)"
+          stroke="#bfcdff"
+          stroke-opacity="0.22"
+        />
+        <line x1="386" y1="168" x2="386" y2="425" stroke="url(#cyan-beam)" stroke-width="2.2" />
+        <circle cx="386" cy="276" r="12" fill="url(#cyan-portal-glow)" opacity="0.75" />
+        <circle cx="386" cy="276" r="3.2" fill="#e8fdff" class="atmosphere-pulse" />
+      </g>
+
+      <!-- Skybridge arches -->
+      <path
+        d="M130 478 H198 M290 462 H368"
+        stroke="#a9f3f8"
+        stroke-opacity="0.24"
+        stroke-width="2"
+      />
+      <path
+        d="M136 490 Q164 472 192 490 M302 476 Q334 456 364 476"
+        stroke="#a9f3f8"
+        stroke-opacity="0.18"
+        stroke-width="1.2"
+      />
+
+      <!-- Main Mystical Candi / Arcane Citadel Spire -->
+      <g>
+        <path
+          d="M188 620 V455 L206 426 V322 L222 286 L232 196 L246 128 L260 196 L270 286 L286 322 V426 L304 455 V620 Z"
+          fill="url(#citadel-body)"
+          stroke="#a9f3f8"
+          stroke-opacity="0.36"
+          stroke-width="1.15"
+        />
+        <path
+          d="M224 620 V290 M268 620 V290 M206 426 H286 M222 322 H270"
+          stroke="#a9f3f8"
+          stroke-opacity="0.2"
+          stroke-width="0.9"
+        />
+        <line
+          x1="246"
+          y1="44"
+          x2="246"
+          y2="460"
+          stroke="url(#cyan-beam)"
+          stroke-width="3.6"
+          filter="url(#soft-cyan-glow)"
+        />
+        <line x1="246" y1="68" x2="246" y2="440" stroke="#e8fdff" stroke-opacity="0.72" stroke-width="1.1" />
+
+        <g transform="translate(246 220)" class="atmosphere-pulse">
+          <circle r="22" fill="url(#cyan-portal-glow)" />
+          <circle r="5.5" fill="#e8fdff" filter="url(#soft-cyan-glow)" />
+        </g>
+        <g transform="translate(246 326)">
+          <circle r="18" fill="url(#cyan-portal-glow)" opacity="0.85" />
+          <polygon points="0,-10 7,0 0,10 -7,0" fill="#ccf8fb" fill-opacity="0.9" filter="url(#soft-cyan-glow)" />
+        </g>
+        <g transform="translate(246 402)">
+          <circle r="26" fill="url(#cyan-portal-glow)" opacity="0.7" />
+          <circle r="16" stroke="#a9f3f8" stroke-opacity="0.65" stroke-width="1.1" />
+          <circle r="6" fill="#ccf8fb" filter="url(#soft-cyan-glow)" />
+        </g>
+      </g>
+    </svg>
+
+    <div class="absolute right-[-18px] bottom-[-6px] w-[320px] xl:w-[350px]">
+      <CustomMagicCircle variant="cyan" class="h-auto w-full opacity-92" />
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Dissolve bottom edges of spires & circles smoothly into transparency (keeps WebGL sky 100% seamless) */
+  .hero-bottom-mask {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  }
+
+  .atmosphere-pulse {
+    animation: hero-node-pulse 3.8s ease-in-out infinite;
+  }
+
+  @keyframes hero-node-pulse {
+    0%,
+    100% {
+      opacity: 0.65;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .atmosphere-pulse {
+      animation: none !important;
+    }
+  }
+</style>

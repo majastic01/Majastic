@@ -1,0 +1,185 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+import { localizePath, type Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const activities = (await getCollection('activities', (entry) => entry.data.locale === locale)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const activitiesBase = localizePath('/kegiatan', locale);
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.domain;
+const allCategoryKeys = ['game-ip', 'web', 'education', 'collaboration'] as const;
+const categoryKeys = allCategoryKeys.filter((cat) =>
+  activities.some((item) => item.data.category === cat)
+);
+
+const extraJsonLd = [
+  {
+    '@type': 'CollectionPage',
+    name: t.meta.workTitle,
+    description: t.meta.workDescription,
+    url: `${siteOrigin}${activitiesBase}`,
+    isPartOf: { '@id': `${siteOrigin}/#website` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}${localizePath('/', locale)}` },
+      { '@type': 'ListItem', position: 2, name: t.work.title, item: `${siteOrigin}${activitiesBase}` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={t.meta.workTitle}
+  description={t.meta.workDescription}
+  sceneMood="detail"
+  extraJsonLd={extraJsonLd}
+>
+  <section class="section-pad">
+    <div class="container-majastic space-y-12">
+      <div class="space-y-4">
+        <a
+          href={localizePath('/', locale)}
+          class="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-xs text-[#a8a298] transition-colors hover:text-[#ccf8fb]"
+        >
+          <span aria-hidden="true">←</span>
+          <span>{t.work.backToHome}</span>
+        </a>
+
+        <h1
+          data-split-reveal="hero"
+          class="font-[family-name:var(--font-display)] text-[length:var(--text-h1)] font-medium tracking-tight text-[#f4f1ea]"
+        >
+          {t.work.title}
+        </h1>
+        <p data-reveal="hero" data-delay="0.12" class="max-w-2xl text-[length:var(--text-lead)] text-[#a8a298]">
+          {t.work.subtitle}
+        </p>
+      </div>
+
+      <!-- Category Filters -->
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label={t.work.eyebrow}>
+        <button
+          type="button"
+          data-activity-filter="all"
+          data-active="true"
+          aria-pressed="true"
+          class="activity-filter-pill cursor-pointer rounded-full border border-white/14 bg-white/[0.03] px-4 py-1.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[#a8a298] uppercase transition-colors"
+        >
+          {t.work.allCategories}
+        </button>
+        {
+          categoryKeys.map((cat) => (
+            <button
+              type="button"
+              data-activity-filter={cat}
+              data-active="false"
+              aria-pressed="false"
+              class="activity-filter-pill cursor-pointer rounded-full border border-white/14 bg-white/[0.03] px-4 py-1.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[#a8a298] uppercase transition-colors"
+            >
+              {t.work.categories[cat]}
+            </button>
+          ))
+        }
+      </div>
+
+      <div data-stagger-group data-activity-grid class="grid gap-6 md:grid-cols-2">
+        {
+          activities.map((activity) => (
+            <a
+              data-stagger-item
+              data-activity-card={activity.data.category}
+              href={`${activitiesBase}/${activity.data.slugKey}`}
+              class:list={[
+                'studio-card group relative flex flex-col justify-between overflow-hidden rounded-xl p-8',
+                activity.data.isTemplate && 'border-dashed border-white/[0.16]',
+              ]}
+            >
+              <div
+                class="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full opacity-18 blur-3xl transition-opacity duration-500 group-hover:opacity-35"
+                style={`background: ${activity.data.accentColor};`}
+                aria-hidden="true"
+              />
+
+              <div class="relative space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 font-[family-name:var(--font-mono)] text-[11px] text-[#8e8a82]">
+                  <span>
+                    {t.work.categories[activity.data.category]} • {activity.data.client}
+                  </span>
+                  <span>{activity.data.statusLabel ?? activity.data.year}</span>
+                </div>
+                <h2 class="font-[family-name:var(--font-display)] text-2xl font-medium text-[#f4f1ea] transition-colors group-hover:text-[#ccf8fb]">
+                  {activity.data.title}
+                </h2>
+                <p class="text-sm leading-relaxed text-[#a8a298]">{activity.data.summary}</p>
+              </div>
+
+              <div class="relative mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#27272a] pt-5">
+                <div class="flex flex-wrap gap-2">
+                  {activity.data.stack.map((tech) => (
+                    <span class="rounded border border-[#27272a] bg-[#0e1014] px-2.5 py-1 font-[family-name:var(--font-display)] text-[11px] text-[#f4f1ea]">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+                <span class="text-gradient text-xs font-semibold">{t.work.viewCaseStudy} →</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function bindActivityFilters() {
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-activity-filter]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-activity-card]'));
+    if (!buttons.length || !cards.length) return;
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.activityFilter ?? 'all';
+        for (const b of buttons) {
+          const active = b === btn;
+          b.dataset.active = active ? 'true' : 'false';
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+        for (const card of cards) {
+          const matches = filter === 'all' || card.dataset.activityCard === filter;
+          card.hidden = !matches;
+        }
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', bindActivityFilters);
+  bindActivityFilters();
+</script>
+
+<style>
+  .activity-filter-pill[data-active='true'] {
+    border-color: rgba(169, 243, 248, 0.55);
+    background-color: rgba(169, 243, 248, 0.12);
+    color: #ccf8fb;
+  }
+
+  .activity-filter-pill:hover {
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #f4f1ea;
+  }
+</style>

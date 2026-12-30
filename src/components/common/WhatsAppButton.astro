@@ -1,0 +1,55 @@
+---
+import type { Locale } from '@i18n/config';
+
+interface Props {
+  locale: Locale;
+  variant?: 'pill' | 'compact';
+  class?: string;
+}
+
+const { locale, variant = 'pill', class: className = '' } = Astro.props;
+const isId = locale === 'id';
+
+const label =
+  variant === 'compact'
+    ? 'WhatsApp'
+    : isId
+      ? 'Chat via WhatsApp'
+      : 'Chat on WhatsApp';
+
+const greeting = isId
+  ? 'Halo tim Majastic Studio, saya ingin berdiskusi mengenai proyek website atau kolaborasi.'
+  : 'Hello Majastic Studio team, I would like to discuss a website project or collaboration.';
+
+const ariaLabel = isId
+  ? 'Buka percakapan WhatsApp resmi Majastic Studio'
+  : 'Open official Majastic Studio WhatsApp chat';
+---
+
+<button
+  type="button"
+  data-whatsapp-trigger
+  data-wa-message={greeting}
+  aria-label={ariaLabel}
+  class:list={[
+    'group inline-flex cursor-pointer items-center gap-2 transition-all',
+    variant === 'pill'
+      ? 'rounded-full border border-[#a9f3f8]/34 bg-[#07121b]/88 px-5 py-2.5 font-[family-name:var(--font-display)] text-sm font-medium text-[#ccf8fb] hover:border-[#ccf8fb]/70 hover:bg-[#0d2230] hover:shadow-[0_0_24px_-8px_rgba(169,243,248,0.45)]'
+      : 'font-[family-name:var(--font-display)] text-xs font-medium text-[#c2bdb3] hover:text-[#ccf8fb]',
+    className,
+  ]}
+>
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class:list={[
+      'shrink-0 text-[#a9f3f8] transition-transform duration-300 group-hover:scale-105',
+      variant === 'pill' ? 'h-4 w-4' : 'h-3.5 w-3.5',
+    ]}
+  >
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.79 14.07c-.24.67-1.42 1.29-1.95 1.37-.5.07-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.8-4.18-4.95-4.38-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.09.19-.14.31-.29.48-.14.17-.31.38-.44.5-.14.14-.3.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.02 1.27 2.31 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.69-.17 1.36Z" />
+  </svg>
+  <span>{label}</span>
+  <span class="text-[#a9f3f8]/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
+</button>

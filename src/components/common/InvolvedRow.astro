@@ -1,0 +1,283 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { TEAM } from '@data/team';
+import { localizePath, type Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+type InvolvedItem = CollectionEntry<'activities'>['data']['involved'][number];
+
+interface Props {
+  items: InvolvedItem[];
+  locale: Locale;
+  accentColor?: string;
+}
+
+const { items, locale, accentColor = '#a9f3f8' } = Astro.props;
+const t = getDictionary(locale);
+const teamUrl = localizePath('/team', locale);
+
+interface ResolvedItem {
+  type: 'person' | 'org';
+  name: string;
+  role: string;
+  note?: string;
+  tag?: string;
+  initials: string;
+  isPlaceholder: boolean;
+  // Person visual
+  cutoutWebp?: string;
+  cutoutPng?: string;
+  cutoutWidth?: number;
+  cutoutHeight?: number;
+  // Org visual
+  logoSrc?: string;
+  logoAlt?: string;
+  // Optional destination
+  href?: string;
+  external?: boolean;
+  ctaLabel?: string;
+}
+
+function getInitials(label: string): string {
+  return label
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? '')
+    .join('');
+}
+
+const resolved: ResolvedItem[] = items.map((entry) => {
+  if (entry.type === 'org') {
+    const isExternal = Boolean(entry.url && /^https?:\/\//.test(entry.url));
+    return {
+      type: 'org',
+      name: entry.name,
+      role: entry.role,
+      note: entry.note,
+      tag: entry.tag,
+      initials: getInitials(entry.name),
+      isPlaceholder: entry.isPlaceholder,
+      logoSrc: entry.logoSrc,
+      logoAlt: entry.logoAlt ?? entry.name,
+      href: entry.url,
+      external: isExternal,
+      ctaLabel: t.work.visitSite,
+    };
+  }
+
+  const member = entry.teamId ? TEAM.find((m) => m.id === entry.teamId) : undefined;
+  const resolvedName = entry.name ?? member?.name ?? 'TBA';
+  const resolvedRole = entry.role ?? member?.role[locale] ?? 'Contributor';
+  const href = entry.url ?? (member ? `${teamUrl}#${member.id}` : undefined);
+  const isExternal = Boolean(href && /^https?:\/\//.test(href));
+
+  return {
+    type: 'person',
+    name: resolvedName,
+    role: resolvedRole,
+    note: entry.note,
+    tag: entry.tag ?? member?.skills[0],
+    initials: member?.initials ?? getInitials(resolvedName),
+    isPlaceholder: entry.isPlaceholder || (!member && !entry.portraitWebp && !entry.portraitPng),
+    cutoutWebp: entry.portraitWebp ?? member?.cutoutWebp,
+    cutoutPng: entry.portraitPng ?? member?.cutoutPng,
+    cutoutWidth: entry.portraitWidth ?? member?.cutoutWidth,
+    cutoutHeight: entry.portraitHeight ?? member?.cutoutHeight,
+    href,
+    external: isExternal,
+    ctaLabel: isExternal ? t.team.linkedinLabel : t.work.viewProfile,
+  };
+});
+
+// Keep people & partner logos balanced neatly on the SAME row on desktop
+const gridColsClass =
+  resolved.length >= 4
+    ? 'sm:grid-cols-2 lg:grid-cols-4'
+    : resolved.length === 3
+      ? 'sm:grid-cols-2 lg:grid-cols-3'
+      : 'sm:grid-cols-2';
+---
+
+{
+  resolved.length > 0 && (
+    <section class="space-y-8 border-t border-white/[0.1] pt-14" aria-labelledby="involved-heading">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div class="space-y-2.5">
+          <p class="inline-flex items-center gap-2.5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.2em] text-[#a9f3f8] uppercase">
+            <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+            <span>{t.work.involvedEyebrow}</span>
+          </p>
+          <h2
+            id="involved-heading"
+            class="font-[family-name:var(--font-display)] text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.12] font-medium tracking-[-0.025em] text-[#f4f1ea]"
+          >
+            {t.work.involvedTitle}
+          </h2>
+          <p class="max-w-xl text-sm leading-relaxed text-[#a8a298]">{t.work.involvedSubtitle}</p>
+        </div>
+      </div>
+
+      <!-- Unified Option-B Grid Row: People (cutout portrait) + Partner Organizations (centered logo) side by side -->
+      <div data-stagger-group class:list={['grid gap-5', gridColsClass]}>
+        {resolved.map((item) => {
+          const isOrg = item.type === 'org';
+          const ringStroke = isOrg ? '#d4c27f' : accentColor;
+          return (
+            <article
+              data-stagger-item
+              class:list={[
+                'group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-2xl border bg-[#070a10] p-6 transition-colors duration-300',
+                item.isPlaceholder
+                  ? 'border-dashed border-white/[0.16] hover:border-white/[0.3]'
+                  : 'border-white/[0.1] hover:border-[#a9f3f8]/40',
+              ]}
+            >
+              {/* Soft radial stage aura matching /team */}
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 opacity-85 transition-opacity duration-500 group-hover:opacity-100"
+                style={`background: radial-gradient(64% 58% at 50% ${isOrg ? '42%' : '38%'}, ${ringStroke}1e, transparent 72%);`}
+              />
+
+              {/* Subtle giant ghost display watermark behind visual */}
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 top-10 z-0 overflow-hidden px-3 text-center select-none"
+              >
+                <span class="block font-[family-name:var(--font-display)] text-[clamp(2rem,3.4vw,2.9rem)] leading-none font-semibold tracking-[-0.04em] whitespace-nowrap text-[#f4f1ea]/[0.07]">
+                  {item.name}
+                </span>
+              </div>
+
+              {/* Thin concentric orbital rings echoing /team profile stage */}
+              <svg
+                viewBox="0 0 260 260"
+                aria-hidden="true"
+                class="pointer-events-none absolute top-[44%] left-1/2 z-[1] h-[210px] w-[210px] -translate-x-1/2 -translate-y-1/2"
+                fill="none"
+              >
+                <circle cx="130" cy="130" r="112" stroke="#f4f1ea" stroke-opacity="0.08" stroke-width="1" />
+                <circle
+                  cx="130"
+                  cy="130"
+                  r="82"
+                  stroke={ringStroke}
+                  stroke-opacity="0.18"
+                  stroke-dasharray="4 7"
+                  stroke-width="1"
+                />
+                <circle cx="130" cy="130" r="52" stroke="#f4f1ea" stroke-opacity="0.06" stroke-width="1" />
+              </svg>
+
+              {/* Top Row: Type badge + optional tag */}
+              <div class="relative z-20 flex flex-wrap items-center justify-between gap-2">
+                <span
+                  class:list={[
+                    'rounded-full border px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.14em] uppercase',
+                    isOrg
+                      ? 'border-[#d4c27f]/35 bg-[#161209]/85 text-[#e6c989]'
+                      : 'border-[#a9f3f8]/30 bg-[#08151d]/85 text-[#ccf8fb]',
+                  ]}
+                >
+                  {isOrg ? t.work.orgBadge : t.work.personBadge}
+                </span>
+
+                {item.tag && (
+                  <span class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#8e8a82]">
+                    {item.tag}
+                  </span>
+                )}
+              </div>
+
+              {/* Center Stage: EITHER full-color cutout portrait (person) OR clean centered logo mark (org) */}
+              {isOrg ? (
+                <div class="relative z-10 my-6 flex h-[150px] items-center justify-center">
+                  {item.logoSrc ? (
+                    <div class="flex h-24 w-full max-w-[168px] items-center justify-center p-2 transition-transform duration-500 group-hover:scale-105">
+                      <img
+                        src={item.logoSrc}
+                        alt={item.logoAlt ?? item.name}
+                        loading="lazy"
+                        decoding="async"
+                        class="max-h-full max-w-full object-contain brightness-110"
+                      />
+                    </div>
+                  ) : (
+                    <div class="flex h-28 w-28 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-[#d4c27f]/38 bg-[#0b0e14]/88 text-center">
+                      <span class="font-[family-name:var(--font-display)] text-xl font-medium tracking-[0.08em] text-[#e6c989]">
+                        {item.initials}
+                      </span>
+                      <span class="px-2 font-[family-name:var(--font-mono)] text-[8.5px] leading-tight tracking-[0.08em] text-[#8e8a82] uppercase">
+                        {t.work.logoSlotLabel}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div class="relative z-10 mx-auto my-2 flex h-[180px] w-full items-end justify-center overflow-hidden">
+                  {item.cutoutWebp || item.cutoutPng ? (
+                    <picture class="flex h-full w-full items-end justify-center">
+                      {item.cutoutWebp && <source srcset={item.cutoutWebp} type="image/webp" />}
+                      <img
+                        src={item.cutoutPng ?? item.cutoutWebp}
+                        alt={item.name}
+                        width={item.cutoutWidth}
+                        height={item.cutoutHeight}
+                        loading="lazy"
+                        decoding="async"
+                        class="involved-cutout max-h-full w-auto object-contain object-bottom transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    </picture>
+                  ) : (
+                    <div class="mb-4 flex h-28 w-28 flex-col items-center justify-center gap-1 rounded-full border border-dashed border-[#a9f3f8]/34 bg-[#0b0e14]/88 text-center">
+                      <span class="font-[family-name:var(--font-display)] text-xl font-medium tracking-[0.08em] text-[#ccf8fb]">
+                        {item.initials}
+                      </span>
+                      <span class="px-2 font-[family-name:var(--font-mono)] text-[8.5px] leading-tight tracking-[0.08em] text-[#8e8a82] uppercase">
+                        {t.work.portraitSlotLabel}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Bottom Metadata Block */}
+              <div class="relative z-20 space-y-2 border-t border-white/[0.08] pt-4">
+                <h3 class="font-[family-name:var(--font-display)] text-base leading-snug font-medium text-[#f4f1ea]">
+                  {item.name}
+                </h3>
+                <p class="font-[family-name:var(--font-mono)] text-[10.5px] leading-snug tracking-[0.04em] text-[#a8a298]">
+                  {item.role}
+                </p>
+                {item.note && (
+                  <p class="pt-0.5 text-[12px] leading-relaxed text-[#8e8a82]">{item.note}</p>
+                )}
+                {item.href && (
+                  <div class="pt-2">
+                    <a
+                      href={item.href}
+                      target={item.external ? '_blank' : undefined}
+                      rel={item.external ? 'noopener noreferrer' : undefined}
+                      class="inline-flex items-center gap-1.5 font-[family-name:var(--font-display)] text-xs font-medium text-[#ccf8fb] transition-colors hover:text-white"
+                    >
+                      <span>{item.ctaLabel}</span>
+                      <span aria-hidden="true">{item.external ? '↗' : '→'}</span>
+                    </a>
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .involved-cutout {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+  }
+</style>

@@ -1,0 +1,272 @@
+---
+import ServiceArtwork from '@components/common/ServiceArtwork.astro';
+import { SERVICES } from '@data/services';
+import { SITE } from '@data/site';
+import type { Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const chapterMeta: Record<
+  'game' | 'web' | 'creative',
+  { tintA: string; tintB: string; accent: string }
+> = {
+  game: {
+    tintA: '#0a1f2b',
+    tintB: '#185e72',
+    accent: '#a9f3f8',
+  },
+  web: {
+    tintA: '#0c1326',
+    tintB: '#2d4172',
+    accent: '#bfcdff',
+  },
+  creative: {
+    tintA: '#161108',
+    tintB: '#4a3d20',
+    accent: '#e6c989',
+  },
+};
+
+const shortNames = SERVICES.map((s) => s.eyebrow[locale].replace(/^0\d\s*\/\s*/, ''));
+const prevLabel = locale === 'id' ? 'Divisi sebelumnya' : 'Previous division';
+const nextLabel = locale === 'id' ? 'Divisi berikutnya' : 'Next division';
+---
+
+<section
+  id="services"
+  data-services-stage
+  data-active-chapter="0"
+  class="relative z-10 py-24 sm:py-32 lg:py-36"
+>
+  <div class="container-majastic relative z-10 space-y-12 lg:space-y-14">
+    <!-- Section Header + Counter & Prev/Next Controls -->
+    <div data-reveal class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div class="max-w-2xl space-y-3">
+        <p class="inline-flex items-center gap-2.5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.2em] text-[#a9f3f8] uppercase">
+          <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+          <span>{t.services.eyebrow}</span>
+        </p>
+        <h2
+          data-split-reveal
+          class="font-[family-name:var(--font-display)] text-[length:var(--text-h2)] leading-[1.14] font-medium tracking-[-0.025em] text-[#f4f1ea]"
+        >
+          {t.services.title}
+        </h2>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 font-[family-name:var(--font-mono)] text-xs tracking-[0.16em]">
+          <span data-chapter-counter class="text-[#f4f1ea]">01</span>
+          <span class="text-white/25">/</span>
+          <span class="text-[#8e8a82]">0{SERVICES.length}</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-chapter-prev
+            aria-label={prevLabel}
+            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#080b10]/88 text-sm text-[#f4f1ea] transition-colors hover:border-[#a9f3f8]/55 hover:text-[#ccf8fb]"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            data-chapter-next
+            aria-label={nextLabel}
+            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#080b10]/88 text-sm text-[#f4f1ea] transition-colors hover:border-[#a9f3f8]/55 hover:text-[#ccf8fb]"
+          >
+            →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Chapter Tabs with Animated Sliding Glow Indicator -->
+    <div data-reveal class="relative border-b border-white/[0.1]">
+      <div class="grid grid-cols-3 gap-2 sm:gap-6" role="tablist" aria-label={t.services.eyebrow}>
+        {
+          SERVICES.map((service, index) => {
+            const meta = chapterMeta[service.visual];
+            return (
+              <button
+                type="button"
+                role="tab"
+                data-chapter-tab={index}
+                data-tint-a={meta.tintA}
+                data-tint-b={meta.tintB}
+                data-platform-label={service.platforms[locale]}
+                aria-selected={index === 0 ? 'true' : 'false'}
+                class="chapter-tab group flex cursor-pointer flex-col gap-1 pb-4 text-left transition-opacity duration-300 sm:flex-row sm:items-center sm:gap-3"
+              >
+                <span
+                  class="font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.14em]"
+                  style={`color: ${meta.accent};`}
+                >
+                  0{index + 1}
+                </span>
+                <span class="font-[family-name:var(--font-display)] text-xs font-medium tracking-[0.02em] text-[#f4f1ea] sm:text-sm">
+                  {shortNames[index]}
+                </span>
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <!-- Sliding Active Bar (animated smoothly via GSAP on switch) -->
+      <div
+        data-chapter-indicator
+        class="pointer-events-none absolute bottom-0 left-0 h-[2px] w-1/3 bg-gradient-to-r from-[#a9f3f8] via-[#bfcdff] to-[#e6c989]"
+      >
+      </div>
+    </div>
+
+    <!-- Unified 1-Screen Focus Stage (Natural scroll, zero forced lock, rich GSAP transition on switch) -->
+    <div data-reveal class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Left: Choreographed Copy Panes (using CSS grid stack so height adapts smoothly without clipping!) -->
+      <div class="grid lg:col-span-6">
+        {
+          SERVICES.map((service, index) => {
+            const meta = chapterMeta[service.visual];
+            const isComingSoon = service.actionMode === 'coming-soon';
+            const externalUrl =
+              service.actionMode === 'web-unit' && SITE.webMarketingUrl
+                ? SITE.webMarketingUrl
+                : isComingSoon && SITE.gameSiteUrl
+                  ? SITE.gameSiteUrl
+                  : '';
+
+            return (
+              <div
+                data-chapter-copy={index}
+                class="chapter-copy col-start-1 row-start-1 flex flex-col justify-center space-y-6"
+                style={index === 0 ? undefined : 'opacity: 0; pointer-events: none; visibility: hidden;'}
+              >
+                <div data-anim-item>
+                  <span class="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[#f4f1ea]/80 uppercase">
+                    <span
+                      class="h-1.5 w-1.5 rounded-full"
+                      style={`background: ${meta.accent};`}
+                      aria-hidden="true"
+                    />
+                    <span>{service.status[locale]}</span>
+                  </span>
+                </div>
+
+                <h3
+                  data-anim-item
+                  class="font-[family-name:var(--font-display)] text-[clamp(1.95rem,3.6vw,3.25rem)] leading-[1.08] font-medium tracking-[-0.028em] text-[#f4f1ea]"
+                >
+                  {service.title[locale]}
+                </h3>
+
+                <p data-anim-item class="max-w-lg text-[15.5px] leading-[1.72] text-[#a8a298]">
+                  {service.description[locale]}
+                </p>
+
+                <ul
+                  data-anim-item
+                  class="flex flex-wrap gap-x-6 gap-y-2.5 pt-1 font-[family-name:var(--font-display)] text-xs text-[#f4f1ea]/75"
+                >
+                  {service.highlights[locale].map((point) => (
+                    <li class="inline-flex items-center gap-2">
+                      <span
+                        class="h-1.5 w-1.5 rotate-45"
+                        style={`background: ${meta.accent};`}
+                        aria-hidden="true"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div data-anim-item class="pt-2">
+                  {
+                    isComingSoon && !externalUrl ? (
+                      <span class="inline-flex items-center gap-3 rounded-full border border-white/14 bg-white/[0.03] px-5 py-2.5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.1em] text-[#f4f1ea]/65 uppercase">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#d4c27f]" aria-hidden="true" />
+                        <span>{service.actionLabel[locale]}</span>
+                      </span>
+                    ) : externalUrl ? (
+                      <a
+                        href={externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-magnetic
+                        class="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/[0.07] px-6 py-3 font-[family-name:var(--font-display)] text-sm font-medium text-[#f4f1ea] transition-colors hover:border-white/45 hover:bg-white/[0.12]"
+                      >
+                        <span>{service.actionLabel[locale]}</span>
+                        <span style={`color: ${meta.accent};`} aria-hidden="true">↗</span>
+                      </a>
+                    ) : service.actionMode === 'web-unit' ? (
+                      <button
+                        type="button"
+                        data-gateway-trigger="services"
+                        data-magnetic
+                        class="inline-flex cursor-pointer items-center gap-3 rounded-full border border-[#a9f3f8]/35 bg-[#a9f3f8]/[0.09] px-6 py-3 font-[family-name:var(--font-display)] text-sm font-medium text-[#ccf8fb] transition-colors hover:border-[#ccf8fb]/70 hover:bg-[#a9f3f8]/16"
+                      >
+                        <span>{service.actionLabel[locale]}</span>
+                        <span class="hidden md:inline" aria-hidden="true">↓</span>
+                        <span class="md:hidden" aria-hidden="true">↗</span>
+                      </button>
+                    ) : (
+                      <a
+                        href="#contact"
+                        data-select-topic={service.topicValue}
+                        data-magnetic
+                        class="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/[0.07] px-6 py-3 font-[family-name:var(--font-display)] text-sm font-medium text-[#f4f1ea] transition-colors hover:border-white/45 hover:bg-white/[0.12]"
+                      >
+                        <span>{service.actionLabel[locale]}</span>
+                        <span style={`color: ${meta.accent};`} aria-hidden="true">→</span>
+                      </a>
+                    )
+                  }
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      <!-- Right: Calm Dark Glass Visual Stage with 3D Morph Artwork Transition -->
+      <div class="lg:col-span-6" style="perspective: 1000px;">
+        <div class="relative aspect-[5/4] max-h-[450px] w-full overflow-hidden rounded-3xl border border-white/[0.09] bg-[#070a10]/86">
+          {
+            SERVICES.map((service, index) => (
+              <div
+                data-chapter-art={index}
+                class="chapter-art absolute inset-0 flex items-center justify-center p-4"
+                style={index === 0 ? undefined : 'opacity: 0; pointer-events: none; visibility: hidden;'}
+              >
+                <ServiceArtwork variant={service.visual} size="stage" />
+              </div>
+            ))
+          }
+
+          <div class="pointer-events-none absolute right-5 bottom-4 left-5 flex items-center justify-between border-t border-white/[0.08] pt-3 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[#8e8a82] uppercase">
+            <span>MAJASTIC STUDIO</span>
+            <span data-chapter-platform>{SERVICES[0].platforms[locale]}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .chapter-tab {
+    opacity: 0.42;
+  }
+
+  .chapter-tab:hover,
+  .chapter-tab[aria-selected='true'] {
+    opacity: 1;
+  }
+</style>

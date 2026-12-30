@@ -1,0 +1,249 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/spline-sans-mono';
+import '@fontsource-variable/raleway';
+import '@styles/global.css';
+
+import WebGLCanvas from '@components/common/WebGLCanvas.astro';
+import FooterCitySkyline from '@components/common/FooterCitySkyline.astro';
+import IntroOverlay from '@components/common/IntroOverlay.astro';
+import GatewayTransition from '@components/common/GatewayTransition.astro';
+import Navbar from '@components/common/Navbar.astro';
+import Footer from '@components/common/Footer.astro';
+import { SITE } from '@data/site';
+import { LOCALES, LOCALE_LABELS, localizePath, type Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+import type { SceneMood } from '@scripts/webgl/World';
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  sceneMood?: SceneMood;
+  flushTop?: boolean;
+  playIntro?: boolean;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  extraJsonLd?: Array<Record<string, unknown>>;
+}
+
+const {
+  locale,
+  title,
+  description,
+  sceneMood = 'home',
+  flushTop = false,
+  playIntro = sceneMood === 'home',
+  noindex = false,
+  ogType = 'website',
+  extraJsonLd = [],
+} = Astro.props;
+const t = getDictionary(locale);
+
+const pageTitle = title ?? t.meta.siteTitle;
+const pageDescription = description ?? t.meta.siteDescription;
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.domain;
+const canonicalUrl = `${siteOrigin}${Astro.url.pathname}`;
+const ogImageUrl = `${siteOrigin}/images/og-majastic.png`;
+const ogImageAlt = `${SITE.legalName} — Independent Game & Web Studio, Jakarta`;
+
+const analyticsUrl = import.meta.env.PUBLIC_ANALYTICS_SCRIPT_URL as string | undefined;
+const analyticsId = import.meta.env.PUBLIC_ANALYTICS_WEBSITE_ID as string | undefined;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${siteOrigin}/#organization`,
+      name: SITE.legalName,
+      alternateName: SITE.name,
+      url: siteOrigin,
+      logo: `${siteOrigin}/images/majastic-logo.png`,
+      email: SITE.email,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Jakarta',
+        addressCountry: 'ID',
+      },
+      sameAs: SITE.socials.map((s) => s.href),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteOrigin}/#website`,
+      url: siteOrigin,
+      name: SITE.legalName,
+      inLanguage: LOCALE_LABELS[locale].htmlLang,
+      publisher: { '@id': `${siteOrigin}/#organization` },
+    },
+    ...extraJsonLd,
+  ],
+};
+
+// Escape `<` to prevent breaking out of `<script type="application/ld+json">`
+const serializedJsonLd = JSON.stringify(structuredData).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={LOCALE_LABELS[locale].htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#080a0e" />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonicalUrl} />
+          {LOCALES.map((alt) => (
+            <link
+              rel="alternate"
+              hreflang={LOCALE_LABELS[alt].htmlLang}
+              href={`${siteOrigin}${localizePath(Astro.url.pathname, alt)}`}
+            />
+          ))}
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={`${siteOrigin}${localizePath(Astro.url.pathname, 'id')}`}
+          />
+        </>
+      )
+    }
+
+    <!-- Open Graph / Social -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.legalName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:locale" content={LOCALE_LABELS[locale].htmlLang.replace('-', '_')} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <script is:inline type="application/ld+json" set:html={serializedJsonLd} />
+
+    {
+      analyticsUrl && analyticsId && (
+        <script is:inline defer src={analyticsUrl} data-website-id={analyticsId} />
+      )
+    }
+
+    <!-- Critical byte-0 paint guard: prevents any Hero/magic-circle/Navbar flash before WebGL & intro boot -->
+    <style is:inline>
+      html,
+      body {
+        background-color: #05070b;
+      }
+      html:has(body[data-intro-state='playing']),
+      body[data-intro-state='playing'] {
+        overflow: hidden;
+      }
+      body[data-intro-state='playing'] header[data-site-header],
+      body[data-intro-state='playing'] #main-content,
+      body[data-intro-state='playing'] footer,
+      body[data-intro-state='playing'] [data-city-skyline] {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: none !important;
+      }
+      body[data-intro-state='playing'][data-intro-phase='reveal'] header[data-site-header],
+      body[data-intro-state='playing'][data-intro-phase='reveal'] #main-content,
+      body[data-intro-state='playing'][data-intro-phase='reveal'] footer {
+        visibility: visible;
+      }
+    </style>
+
+    <ClientRouter />
+
+    <noscript>
+      <style>
+        #majastic-intro {
+          display: none !important;
+        }
+        body[data-intro-state='playing'] {
+          overflow: auto !important;
+        }
+        body[data-intro-state='playing'] header[data-site-header],
+        body[data-intro-state='playing'] #main-content,
+        body[data-intro-state='playing'] footer {
+          opacity: 1 !important;
+          visibility: visible !important;
+          pointer-events: auto !important;
+        }
+      </style>
+    </noscript>
+  </head>
+
+  <body
+    data-scene-mood={sceneMood}
+    data-intro-state={playIntro ? 'playing' : 'done'}
+    data-intro-phase={playIntro ? 'boot' : undefined}
+  >
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:rounded focus:bg-[#a9f3f8] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0d1623]"
+    >
+      {t.nav.skipToContent}
+    </a>
+
+    <!-- Persistent WebGL Starfield & Faceted 3D Crystals Canvas -->
+    <WebGLCanvas />
+
+    <!-- Grounded Panoramic Citadel Horizon (stays anchored on the floor, emerging softly from dusk mist) -->
+    <FooterCitySkyline />
+
+    <!-- Simple M-crest awakening intro over starry Hero night sky -->
+    <IntroOverlay locale={locale} />
+
+    <!-- Option D Citadel Gateway Doors transition -> Majastic Web -->
+    <GatewayTransition locale={locale} />
+
+    <!-- Subtle page transition curtain synced with ClientRouter -->
+    <div
+      id="page-transition-curtain"
+      aria-hidden="true"
+      transition:persist="curtain"
+      class="pointer-events-none fixed inset-0 z-[80] bg-[#080a0e]/80 opacity-0 backdrop-blur-sm"
+    >
+    </div>
+
+    <!-- Pointer-only custom cursor -->
+    <div id="majastic-cursor" class="custom-cursor" aria-hidden="true" transition:persist="cursor">
+    </div>
+
+    <Navbar locale={locale} currentPath={Astro.url.pathname} />
+
+    <main id="main-content" class:list={['relative z-10', !flushTop && 'pt-20']}>
+      <slot />
+    </main>
+
+    <Footer locale={locale} />
+
+    <script>
+      import '@scripts/app';
+    </script>
+  </body>
+</html>

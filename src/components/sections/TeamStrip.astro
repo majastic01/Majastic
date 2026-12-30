@@ -1,0 +1,354 @@
+---
+import { TEAM, TEAM_DIVISIONS } from '@data/team';
+import { localizePath, type Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const teamPageUrl = localizePath('/team', locale);
+const initialMember = TEAM.find((m) => m.division === 'web') ?? TEAM[0];
+
+const disciplines = [
+  'Game Worldbuilding',
+  'Narrative Design',
+  'Web Engineering',
+  'UI/UX Systems',
+  'Creative Direction',
+];
+---
+
+<section
+  id="team"
+  data-team-showcase
+  data-default-filter="web"
+  data-initial-member={initialMember.id}
+  class="relative z-10 py-24 sm:py-32 lg:py-36"
+>
+  <div class="container-majastic space-y-14">
+    <!-- Section Header + Link to Dedicated /team Editorial Page -->
+    <div data-reveal class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div class="max-w-2xl space-y-3">
+        <p class="inline-flex items-center gap-2.5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.2em] text-[#a9f3f8] uppercase">
+          <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+          <span>{t.team.eyebrow}</span>
+        </p>
+        <h2
+          data-split-reveal
+          class="font-[family-name:var(--font-display)] text-[length:var(--text-h2)] leading-[1.14] font-medium tracking-[-0.025em] text-[#f4f1ea]"
+        >
+          {t.team.title}
+        </h2>
+        <p class="max-w-lg text-sm leading-relaxed text-[#a8a298]">{t.team.subtitle}</p>
+      </div>
+
+      <a
+        href={teamPageUrl}
+        data-magnetic
+        class="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-white/18 bg-white/[0.04] px-6 py-3 font-[family-name:var(--font-display)] text-sm font-medium text-[#f4f1ea] transition-all hover:border-[#a9f3f8]/55 hover:bg-[#a9f3f8]/10 hover:text-[#ccf8fb]"
+      >
+        <span>{t.team.viewAllPage}</span>
+      </a>
+    </div>
+
+    <!-- Interactive Split Roster: Left Name Bars (Hover/Click) + Right Cutout Portrait Stage -->
+    <div data-reveal class="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+      <!-- Left: Division Filter Pills + Sleek Horizontal Name Bars -->
+      <div class="flex flex-col justify-between gap-8 lg:col-span-5">
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center gap-2.5" role="group" aria-label={t.team.eyebrow}>
+            <button
+              type="button"
+              data-team-filter="web"
+              data-active="true"
+              aria-pressed="true"
+              class="team-filter-pill cursor-pointer rounded-full border border-white/14 bg-white/[0.03] px-4 py-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.12em] text-[#a8a298] uppercase transition-all"
+            >
+              {TEAM_DIVISIONS.web.shortLabel[locale]}
+            </button>
+            <button
+              type="button"
+              data-team-filter="game"
+              data-active="false"
+              aria-pressed="false"
+              class="team-filter-pill cursor-pointer rounded-full border border-white/14 bg-white/[0.03] px-4 py-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.12em] text-[#a8a298] uppercase transition-all"
+            >
+              {TEAM_DIVISIONS.game.shortLabel[locale]}
+            </button>
+          </div>
+
+          <div class="divide-y divide-white/[0.08] border-y border-white/[0.08]" role="tablist">
+            {
+              TEAM.map((member) => {
+                const divIndex =
+                  TEAM.filter((m) => m.division === member.division).findIndex(
+                    (m) => m.id === member.id
+                  ) + 1;
+                const isGame = member.division === 'game';
+
+                return (
+                  <button
+                    type="button"
+                    role="tab"
+                    data-member-row={member.id}
+                    data-member-division={member.division}
+                    data-active={member.id === initialMember.id ? 'true' : 'false'}
+                    aria-selected={member.id === initialMember.id ? 'true' : 'false'}
+                    hidden={isGame}
+                    class="team-row group relative flex w-full cursor-pointer items-center justify-between gap-4 py-5 pr-3 pl-5 text-left transition-all duration-300"
+                  >
+                    {/* Animated vertical indicator accent */}
+                    <span
+                      class:list={[
+                        'team-row-bar absolute top-3 bottom-3 left-0 w-[2px] origin-center scale-y-0 transition-transform duration-300',
+                        isGame ? 'bg-[#d4c27f]' : 'bg-[#a9f3f8]',
+                      ]}
+                      aria-hidden="true"
+                    />
+
+                    <div class="flex items-baseline gap-4">
+                      <span class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-[#8e8a82] transition-colors">
+                        0{divIndex}
+                      </span>
+                      <div>
+                        <span class="team-row-name block font-[family-name:var(--font-display)] text-xl font-medium tracking-[-0.015em] text-[#f4f1ea]/72 transition-colors sm:text-2xl">
+                          {member.name}
+                        </span>
+                        <span class="mt-0.5 block font-[family-name:var(--font-mono)] text-[11px] text-[#8e8a82]">
+                          {member.role[locale]}
+                        </span>
+                      </div>
+                    </div>
+
+                    <span
+                      class="team-row-arrow font-[family-name:var(--font-display)] text-sm text-[#8e8a82] transition-transform duration-300"
+                      aria-hidden="true"
+                    >
+                      →
+                    </span>
+                  </button>
+                );
+              })
+            }
+          </div>
+        </div>
+
+        <p class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.12em] text-[#8e8a82] uppercase">
+          {t.team.hoverHint}
+        </p>
+      </div>
+
+      <!-- Right: Atmospheric Editorial Cutout Stage (Ghost Typography -> Rings -> Cutout Portrait -> Floating Details) -->
+      <div
+        data-member-stage
+        class="relative min-h-[460px] overflow-hidden rounded-3xl border border-white/[0.09] bg-[#070a10] sm:min-h-[500px] lg:col-span-7"
+      >
+        <!-- Subtle cursor lens highlight -->
+        <div
+          data-stage-lens
+          aria-hidden="true"
+          class="pointer-events-none absolute top-0 left-0 z-15 h-44 w-44 rounded-full border border-white/[0.18] bg-[#bfcdff]/[0.07] opacity-0 transition-opacity duration-300"
+        >
+        </div>
+
+        {
+          TEAM.map((member) => {
+            const isInitial = member.id === initialMember.id;
+            const isGame = member.division === 'game';
+
+            return (
+              <div
+                data-member-pane={member.id}
+                class="absolute inset-0 overflow-hidden"
+                style={isInitial ? undefined : 'opacity: 0; pointer-events: none; visibility: hidden;'}
+              >
+                {/* Ambient directional backlight behind shoulders */}
+                <div
+                  class="pointer-events-none absolute inset-0"
+                  style={
+                    isGame
+                      ? 'background: radial-gradient(60% 60% at 64% 48%, rgba(212,194,127,0.16), transparent 72%);'
+                      : 'background: radial-gradient(60% 60% at 64% 46%, rgba(169,243,248,0.14), rgba(191,205,255,0.06) 44%, transparent 72%);'
+                  }
+                  aria-hidden="true"
+                />
+
+                {/* Layer 0: Giant Background Display Typography behind portrait */}
+                <div
+                  data-member-ghost
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-x-0 top-6 z-0 overflow-hidden px-6 text-center select-none sm:top-8"
+                >
+                  <span class="block font-[family-name:var(--font-display)] text-[clamp(3.2rem,7.2vw,6.2rem)] leading-[0.95] font-semibold tracking-[-0.04em] whitespace-nowrap text-[#f4f1ea]/[0.11]">
+                    {member.displayBg}
+                  </span>
+                </div>
+
+                {/* Layer 1: Thin Concentric Orbital Rings (reference + Majastic geometry) */}
+                <svg
+                  data-member-rings
+                  viewBox="0 0 420 420"
+                  class="pointer-events-none absolute top-1/2 left-[60%] z-[1] h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 sm:h-[420px] sm:w-[420px]"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="210" cy="210" r="186" stroke="#f4f1ea" stroke-opacity="0.08" stroke-width="1" />
+                  <circle
+                    cx="210"
+                    cy="210"
+                    r="138"
+                    stroke={isGame ? '#d4c27f' : '#a9f3f8'}
+                    stroke-opacity="0.16"
+                    stroke-dasharray="4 8"
+                    stroke-width="1"
+                  />
+                  <circle cx="210" cy="210" r="92" stroke="#f4f1ea" stroke-opacity="0.07" stroke-width="1" />
+                </svg>
+
+                {/* Layer 2: Cutout Transparent Portrait anchored flush bottom-right with smooth waist fade */}
+                <div
+                  data-member-portrait
+                  class="pointer-events-none absolute right-2 bottom-0 z-10 flex h-[86%] w-[72%] items-end justify-center sm:right-4 sm:w-[62%]"
+                >
+                  {member.cutoutWebp ? (
+                    <picture class="flex h-full w-full items-end justify-center">
+                      <source srcset={member.cutoutWebp} type="image/webp" />
+                      <img
+                        src={member.cutoutPng}
+                        alt={member.name}
+                        width={member.cutoutWidth}
+                        height={member.cutoutHeight}
+                        loading="lazy"
+                        decoding="async"
+                        class="cutout-portrait max-h-full w-auto object-contain object-bottom select-none"
+                      />
+                    </picture>
+                  ) : (
+                    <div class="mb-14 flex h-56 w-56 flex-col items-center justify-center rounded-full border border-dashed border-[#d4c27f]/30 bg-[#0b0e14]/88">
+                      <span class="font-[family-name:var(--font-mono)] text-2xl tracking-[0.18em] text-[#d4c27f]/80">
+                        {member.initials}
+                      </span>
+                      <span class="mt-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+                        {t.team.comingSoonBadge}
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Soft bottom vignette so foreground details stay razor-readable */}
+                <div
+                  class="pointer-events-none absolute inset-x-0 bottom-0 z-[12] h-52 bg-gradient-to-t from-[#05070b] via-[#05070b]/82 to-transparent"
+                  aria-hidden="true"
+                />
+
+                {/* Layer 3: Staggered Editorial Details (Role, Name, Skills, LinkedIn & Full Profile link) */}
+                <div class="relative z-20 flex h-full flex-col justify-between p-6 sm:p-8">
+                  {/* Top floating skill pills */}
+                  <div data-member-detail class="flex max-w-[260px] flex-wrap gap-1.5">
+                    {member.skills.slice(0, 3).map((skill) => (
+                      <span class="rounded-full border border-white/[0.12] bg-[#0b0e14]/88 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#f4f1ea]/85">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Bottom foreground profile block */}
+                  <div class="max-w-md space-y-3">
+                    <p
+                      data-member-detail
+                      class:list={[
+                        'font-[family-name:var(--font-mono)] text-[10px] tracking-[0.18em] uppercase',
+                        isGame ? 'text-[#d4c27f]' : 'text-[#a9f3f8]',
+                      ]}
+                    >
+                      {TEAM_DIVISIONS[member.division].eyebrow[locale]} • {member.role[locale]}
+                    </p>
+
+                    <h3
+                      data-member-detail
+                      class="font-[family-name:var(--font-display)] text-2xl font-medium tracking-[-0.02em] text-[#f4f1ea] sm:text-3xl"
+                    >
+                      {member.name}
+                    </h3>
+
+                    <p data-member-detail class="text-sm leading-relaxed text-[#a8a298]">
+                      {member.specialty[locale]}
+                    </p>
+
+                    <div data-member-detail class="flex flex-wrap items-center gap-3 pt-2">
+                      {member.linkedinUrl && (
+                        <a
+                          href={member.linkedinUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex items-center gap-2 rounded-full bg-[#f4f1ea] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-semibold text-[#0b0e14] transition-opacity hover:opacity-85"
+                        >
+                          <span>{t.team.linkedinLabel}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+
+                      <a
+                        href={`${teamPageUrl}#${member.id}`}
+                        class="inline-flex items-center gap-2 rounded-full border border-white/18 bg-[#0b0e14]/88 px-4 py-2 font-[family-name:var(--font-display)] text-xs font-medium text-[#f4f1ea] transition-colors hover:border-[#a9f3f8]/55 hover:text-[#ccf8fb]"
+                      >
+                        <span>{t.team.viewProfile}</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <!-- Calm Discipline Footer Strip -->
+    <div class="space-y-4 border-t border-white/[0.08] pt-10">
+      <p class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.18em] text-[#8e8a82] uppercase">
+        {t.team.partnersLabel}
+      </p>
+      <div class="flex flex-wrap items-center gap-x-9 gap-y-3 font-[family-name:var(--font-display)] text-sm font-medium tracking-[0.05em] text-[#f4f1ea]/42">
+        {disciplines.map((name) => <span class="transition-colors hover:text-[#f4f1ea]/85">{name}</span>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .cutout-portrait {
+    filter: contrast(1.04) brightness(0.98);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
+  }
+
+  .team-filter-pill[data-active='true'] {
+    border-color: rgba(169, 243, 248, 0.55);
+    background-color: rgba(169, 243, 248, 0.12);
+    color: #ccf8fb;
+  }
+
+  .team-row[data-active='true'] {
+    background-color: rgba(255, 255, 255, 0.025);
+  }
+
+  .team-row[data-active='true'] .team-row-bar {
+    transform: scaleY(1);
+  }
+
+  .team-row[data-active='true'] .team-row-name,
+  .team-row:hover .team-row-name {
+    color: #f4f1ea;
+  }
+
+  .team-row[data-active='true'] .team-row-arrow,
+  .team-row:hover .team-row-arrow {
+    color: #ccf8fb;
+    transform: translateX(4px);
+  }
+</style>

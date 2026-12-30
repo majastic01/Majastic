@@ -1,0 +1,175 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import InvolvedRow from '@components/common/InvolvedRow.astro';
+import ActivityGallery from '@components/common/ActivityGallery.astro';
+import { SITE } from '@data/site';
+import { localizePath, type Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+  activity: CollectionEntry<'activities'>;
+  nextActivity?: CollectionEntry<'activities'>;
+}
+
+const { locale, activity, nextActivity } = Astro.props;
+const t = getDictionary(locale);
+const { Content } = await render(activity);
+const activitiesBase = localizePath('/kegiatan', locale);
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? SITE.domain;
+
+const extraJsonLd = [
+  {
+    '@type': 'CreativeWork',
+    name: activity.data.title,
+    description: activity.data.summary,
+    url: `${siteOrigin}${activitiesBase}/${activity.data.slugKey}`,
+    creator: { '@id': `${siteOrigin}/#organization` },
+    keywords: activity.data.stack.join(', '),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteOrigin}${localizePath('/', locale)}` },
+      { '@type': 'ListItem', position: 2, name: t.work.title, item: `${siteOrigin}${activitiesBase}` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: activity.data.title,
+        item: `${siteOrigin}${activitiesBase}/${activity.data.slugKey}`,
+      },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${activity.data.title} — Majastic Studio`}
+  description={activity.data.summary}
+  sceneMood="detail"
+  ogType="article"
+  extraJsonLd={extraJsonLd}
+>
+  <article class="section-pad">
+    <div class="container-majastic max-w-5xl space-y-12">
+      <div class="space-y-6">
+        <a
+          href={activitiesBase}
+          class="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-xs text-[#a8a298] transition-colors hover:text-[#ccf8fb]"
+        >
+          <span aria-hidden="true">←</span>
+          <span>{t.work.backToWork}</span>
+        </a>
+
+        <p class="inline-flex items-center gap-2.5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.18em] text-[#a9f3f8] uppercase">
+          <span class="h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+          <span>{t.work.categories[activity.data.category]}</span>
+          {activity.data.statusLabel && <span class="text-[#8e8a82]">• {activity.data.statusLabel}</span>}
+        </p>
+
+        <h1
+          data-split-reveal="hero"
+          class="font-[family-name:var(--font-display)] text-[length:var(--text-h1)] leading-[1.1] font-medium tracking-tight text-[#f4f1ea]"
+        >
+          {activity.data.title}
+        </h1>
+
+        <p data-reveal="hero" data-delay="0.14" class="max-w-3xl text-[length:var(--text-lead)] leading-relaxed text-[#a8a298]">
+          {activity.data.summary}
+        </p>
+      </div>
+
+      <!-- Metadata grid -->
+      <div
+        data-reveal="hero"
+        data-delay="0.22"
+        class="studio-card grid gap-6 rounded-xl p-6 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <div>
+          <p class="font-[family-name:var(--font-display)] text-[11px] text-[#8e8a82] uppercase">
+            {t.work.clientLabel}
+          </p>
+          <p class="mt-1 text-sm font-semibold text-[#f4f1ea]">{activity.data.client}</p>
+        </div>
+        <div>
+          <p class="font-[family-name:var(--font-display)] text-[11px] text-[#8e8a82] uppercase">
+            {t.work.yearLabel}
+          </p>
+          <p class="mt-1 text-sm font-semibold text-[#f4f1ea]">
+            {activity.data.statusLabel ?? activity.data.year}
+          </p>
+        </div>
+        <div>
+          <p class="font-[family-name:var(--font-display)] text-[11px] text-[#8e8a82] uppercase">
+            {t.work.roleLabel}
+          </p>
+          <p class="mt-1 text-sm font-semibold text-[#f4f1ea]">{activity.data.role}</p>
+        </div>
+        <div>
+          <p class="font-[family-name:var(--font-display)] text-[11px] text-[#8e8a82] uppercase">
+            {t.work.stackLabel}
+          </p>
+          <p class="mt-1 text-sm font-semibold text-[#f4f1ea]">{activity.data.stack.join(', ')}</p>
+        </div>
+      </div>
+
+      {
+        activity.data.metrics.length > 0 && (
+          <div data-stagger-group class="grid gap-4 sm:grid-cols-3">
+            {activity.data.metrics.map((metric) => (
+              <div data-stagger-item class="studio-card rounded-xl p-5">
+                <div class="font-[family-name:var(--font-display)] text-2xl font-medium text-[#ccf8fb]">
+                  {metric.value}
+                </div>
+                <div class="mt-1 text-xs text-[#a8a298]">{metric.label}</div>
+              </div>
+            ))}
+          </div>
+        )
+      }
+
+      <!-- 2-Photo Activity Documentation Gallery -->
+      <ActivityGallery
+        items={activity.data.gallery}
+        locale={locale}
+        accentColor={activity.data.accentColor}
+      />
+
+      <!-- MDX Content Body -->
+      <div
+        data-reveal
+        class="max-w-3xl space-y-6 text-base leading-relaxed text-[#f4f1ea]/85 [&_code]:rounded [&_code]:bg-white/[0.06] [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-[family-name:var(--font-mono)] [&_code]:text-[0.85em] [&_code]:text-[#ccf8fb] [&_h2]:mt-10 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-2xl [&_h2]:font-medium [&_h2]:text-[#f4f1ea] [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-[#f4f1ea] [&_ul]:space-y-2.5"
+      >
+        <Content />
+      </div>
+
+      <!-- Unified People + Partner Organization Row (Option B, matching /team visual DNA) -->
+      <InvolvedRow
+        items={activity.data.involved}
+        locale={locale}
+        accentColor={activity.data.accentColor}
+      />
+
+      {
+        nextActivity && (
+          <div class="border-t border-white/[0.1] pt-10">
+            <p class="font-[family-name:var(--font-display)] text-xs text-[#8e8a82] uppercase">
+              {t.work.nextProject}
+            </p>
+            <a
+              href={`${activitiesBase}/${nextActivity.data.slugKey}`}
+              class="group mt-2 inline-flex items-center gap-3 font-[family-name:var(--font-display)] text-2xl font-medium text-[#f4f1ea] transition-colors hover:text-[#ccf8fb]"
+            >
+              <span>{nextActivity.data.title}</span>
+              <span class="transition-transform group-hover:translate-x-1" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>

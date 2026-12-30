@@ -1,0 +1,157 @@
+---
+import type { Locale } from '@i18n/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isId = locale === 'id';
+
+const copy = {
+  status: isId
+    ? 'Dalam masa pengembangan & pemeliharaan sistem.'
+    : 'Currently in development & system maintenance.',
+  back: isId ? 'Kembali ke Majastic' : 'Back to Majastic',
+};
+---
+
+<!--
+  True Layered Gateway Transition (Option D):
+  1. Left & right city wings part outward while the central Citadel Gateway Tower zooms toward its ring portal
+  2. Two dark obsidian monolith sanctuary doors slide apart revealing a bright vertical corridor of light
+  3. Corridor widens into serene white (#f6f9fb), cleanly revealing the centered Majastic logo,
+     development/maintenance notice, and return button
+-->
+<div
+  id="majastic-gateway"
+  data-gateway-overlay
+  transition:persist="gateway"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 z-[95] hidden overflow-hidden"
+>
+  <!-- Luminous Vertical Corridor of Light behind the parting monolith doors -->
+  <div
+    data-gateway-corridor
+    class="pointer-events-none fixed inset-0 opacity-0"
+    style="background: linear-gradient(90deg, #06121b 0%, #0f3644 18%, #b9f4fa 44%, #f8fbfc 50%, #b9f4fa 56%, #0f3644 82%, #06121b 100%);"
+  >
+    <!-- Inner architectural depth frames hinting at stepping through a tall corridor -->
+    <div
+      data-gateway-depth-frame
+      class="absolute inset-y-0 left-1/2 w-[28vw] min-w-[200px] -translate-x-1/2 border-x border-[#e8fdff]/80 shadow-[0_0_90px_rgba(204,248,251,0.75)]"
+      style="background: linear-gradient(180deg, #d7f8fb 0%, #ffffff 48%, #e4f8fa 100%);"
+    >
+    </div>
+  </div>
+
+  <!-- Vertical Sanctuary Light-Seam bridging the Citadel Tower beam into the parting doors -->
+  <div
+    data-gateway-seam
+    class="pointer-events-none fixed inset-y-0 left-1/2 w-[10px] -translate-x-1/2 opacity-0 will-change-[transform,opacity]"
+    style="background: linear-gradient(180deg, rgba(169,243,248,0) 0%, rgba(204,248,251,0.92) 38%, #ffffff 55%, rgba(204,248,251,0.9) 76%, rgba(169,243,248,0) 100%); box-shadow: 0 0 42px 14px rgba(169,243,248,0.68);"
+  >
+  </div>
+
+  <!-- Physical Obsidian Monolith Sanctuary Doors (slide apart left & right!) -->
+  <div
+    data-gateway-door-left
+    class="pointer-events-none fixed inset-y-0 left-0 w-1/2 opacity-0 will-change-transform"
+    style="background: linear-gradient(90deg, #04070b 0%, #0a121e 86%, #132838 100%); border-right: 2px solid rgba(204,248,251,0.82); box-shadow: 16px 0 60px rgba(169,243,248,0.28);"
+  >
+    <!-- Subtle vertical sanctuary engraving line -->
+    <div class="absolute inset-y-12 right-7 w-px bg-gradient-to-b from-transparent via-[#a9f3f8]/45 to-transparent"></div>
+  </div>
+  <div
+    data-gateway-door-right
+    class="pointer-events-none fixed inset-y-0 right-0 w-1/2 opacity-0 will-change-transform"
+    style="background: linear-gradient(270deg, #04070b 0%, #0a121e 86%, #132838 100%); border-left: 2px solid rgba(204,248,251,0.82); box-shadow: -16px 0 60px rgba(169,243,248,0.28);"
+  >
+    <div class="absolute inset-y-12 left-7 w-px bg-gradient-to-b from-transparent via-[#a9f3f8]/45 to-transparent"></div>
+  </div>
+
+  <!-- Calm Pure White Settling Veil -->
+  <div
+    data-gateway-white
+    class="pointer-events-none fixed inset-0 bg-[#f6f9fb] opacity-0 will-change-[opacity]"
+  >
+  </div>
+
+  <!-- Minimal Majastic Web Maintenance Screen: logo + status text + return button only -->
+  <div
+    data-gateway-landing
+    role="dialog"
+    aria-modal="true"
+    aria-label="Majastic Web"
+    class="pointer-events-none fixed inset-0 z-20 flex flex-col items-center justify-center bg-[#f6f9fb] px-6 text-center text-[#0b0e14] opacity-0"
+  >
+    <div class="flex max-w-md flex-col items-center gap-7">
+      <div class="relative w-[190px] sm:w-[232px]" style="aspect-ratio: 597 / 399;">
+        <picture class="block h-full w-full">
+          <source srcset="/images/majastic-logo.webp" type="image/webp" />
+          <img
+            data-gateway-mark-img
+            src="/images/majastic-logo.png"
+            alt="Majastic"
+            width="597"
+            height="399"
+            class="gateway-dark-mark block h-full w-full object-contain will-change-transform"
+          />
+        </picture>
+        <div class="gateway-sheen-mask pointer-events-none absolute inset-0" aria-hidden="true">
+          <div data-gateway-sheen class="gateway-sheen-beam"></div>
+        </div>
+      </div>
+
+      <p
+        data-gateway-reveal
+        class="font-[family-name:var(--font-display)] text-sm font-medium tracking-[0.02em] text-[#4c4f57] sm:text-base"
+      >
+        {copy.status}
+      </p>
+
+      <div data-gateway-reveal>
+        <button
+          type="button"
+          data-gateway-close
+          class="pointer-events-auto inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[#0b0e14] px-7 py-3 font-[family-name:var(--font-display)] text-sm font-medium text-[#f6f9fb] transition-colors hover:bg-[#192334]"
+        >
+          <span aria-hidden="true">←</span>
+          <span>{copy.back}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .gateway-dark-mark {
+    filter: brightness(0) saturate(100%) opacity(0.92);
+  }
+
+  .gateway-sheen-mask {
+    overflow: hidden;
+    -webkit-mask-image: url('/images/majastic-logo.png');
+    mask-image: url('/images/majastic-logo.png');
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  .gateway-sheen-beam {
+    position: absolute;
+    inset: -40%;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(12, 127, 138, 0.55) 48%,
+      rgba(169, 243, 248, 0.92) 52%,
+      transparent 65%
+    );
+    transform: translate3d(-115%, 0, 0);
+    opacity: 0;
+  }
+</style>

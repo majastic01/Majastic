@@ -1,0 +1,769 @@
+---
+import type { Locale } from '@i18n/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isId = locale === 'id';
+
+const labels = isId
+  ? {
+      regionLabel: 'Asisten Sihir Majastic AI',
+      summonCta: 'Sentuh segel untuk memanggil Majastic AI',
+      summonSub: 'Tanya seputar studio, kegiatan, atau konsultasi website secara santai',
+      summoningText: 'Memanggil Majastic AI...',
+      title: 'Majastic AI',
+      subtitleIdle: 'Siap ngobrol santai',
+      subtitleThinking: 'Sedang merangkai jawaban...',
+      subtitleResting: 'Beristirahat • Memulihkan energi',
+      quotaPrefix: 'Kuota',
+      cooldownPrefix: 'Aktif lagi dalam',
+      sealBtnLabel: 'Lipat kembali ke lingkaran sihir',
+      sealBtnText: 'Tutup',
+      inputPlaceholderReady: 'Tanya apa aja soal Majastic atau rencana web kamu...',
+      inputPlaceholderEmpty: 'Kuota 24 jam habis — lanjut lewat WhatsApp ya Kak!',
+      sendLabel: 'Kirim pesan',
+      waCta: 'Kirim Ringkasan ke WhatsApp',
+      hintShort: 'Maks. 500 karakter • Kuota 6 pesan / 24 jam per perangkat',
+      needWebLead: 'Butuh website?',
+      needWebAction: 'Lihat gerbang Majastic Web',
+      sealedQuotaLabel: 'Energi siap dipakai',
+    }
+  : {
+      regionLabel: 'Majastic AI Arcane Assistant',
+      summonCta: 'Touch the seal to summon Majastic AI',
+      summonSub: 'Chat casually about our studio, activities, or website plans',
+      summoningText: 'Summoning Majastic AI...',
+      title: 'Majastic AI',
+      subtitleIdle: 'Ready for a casual chat',
+      subtitleThinking: 'Weaving a reply...',
+      subtitleResting: 'Resting • Recharging arcane energy',
+      quotaPrefix: 'Quota',
+      cooldownPrefix: 'Back in',
+      sealBtnLabel: 'Fold back into magic circle',
+      sealBtnText: 'Seal',
+      inputPlaceholderReady: 'Ask anything about Majastic or your web plans...',
+      inputPlaceholderEmpty: '24h device quota spent — continue on WhatsApp!',
+      sendLabel: 'Send message',
+      waCta: 'Send Summary to WhatsApp',
+      hintShort: 'Max 500 chars • 6 messages / 24h per device',
+      needWebLead: 'Need a website?',
+      needWebAction: 'Explore Majastic Web gateway',
+      sealedQuotaLabel: 'Energy available',
+    };
+---
+
+<div
+  data-chatbot
+  data-chat-state="sealed"
+  data-mascot-mood="idle"
+  data-mascot-element="studio"
+  data-locale={locale}
+  data-max-quota="6"
+  class="chatbot-root relative flex min-h-[560px] w-full items-center justify-center sm:min-h-[585px]"
+  role="region"
+  aria-label={labels.regionLabel}
+>
+  <!-- STAGE 1: SEALED NUSANTARA MAGIC CIRCLE (Floats seamlessly over live WebGL night sky) -->
+  <div
+    data-chat-seal-stage
+    class="seal-stage flex w-full flex-col items-center justify-center py-6 text-center"
+  >
+    <button
+      type="button"
+      data-chat-summon
+      aria-label={labels.summonCta}
+      class="seal-trigger group relative flex h-[310px] w-[310px] cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#a9f3f8] sm:h-[348px] sm:w-[348px]"
+    >
+      <!-- Ambient mystical radial aura -->
+      <span class="seal-aura pointer-events-none absolute inset-[-6%] rounded-full" aria-hidden="true"></span>
+
+      <!-- Expanding ritual shockwave ring on click -->
+      <span class="seal-shockwave pointer-events-none absolute inset-[14%] rounded-full" aria-hidden="true"></span>
+
+      <!-- Outer Nusantara Filigree Ring (clockwise) -->
+      <svg
+        viewBox="0 0 360 360"
+        class="seal-ring-outer pointer-events-none absolute inset-0 h-full w-full"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle cx="180" cy="180" r="168" stroke="#d4c27f" stroke-opacity="0.28" stroke-width="1" />
+        <circle
+          cx="180"
+          cy="180"
+          r="156"
+          stroke="#a9f3f8"
+          stroke-opacity="0.34"
+          stroke-width="1.1"
+          stroke-dasharray="3 9"
+        />
+        <circle cx="180" cy="180" r="142" stroke="#f4f1ea" stroke-opacity="0.1" stroke-width="1" />
+        <!-- 8 Nusantara cardinal & diagonal diamond ticks -->
+        <g fill="#d4c27f" fill-opacity="0.72">
+          <polygon points="180,6 184,13 180,20 176,13" />
+          <polygon points="180,340 184,347 180,354 176,347" />
+          <polygon points="6,180 13,176 20,180 13,184" />
+          <polygon points="340,180 347,176 354,180 347,184" />
+        </g>
+        <g fill="#a9f3f8" fill-opacity="0.58">
+          <polygon points="66,66 71,68 68,73 63,71" />
+          <polygon points="294,66 297,71 292,73 289,68" />
+          <polygon points="66,294 71,292 68,287 63,289" />
+          <polygon points="294,294 297,289 292,287 289,292" />
+        </g>
+      </svg>
+
+      <!-- Inner Sacred Triangle-Petal Sigil (counter-clockwise, matching Hero Nusantara circles) -->
+      <svg
+        viewBox="0 0 360 360"
+        class="seal-ring-inner pointer-events-none absolute inset-0 h-full w-full"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="180"
+          cy="180"
+          r="116"
+          stroke="#a9f3f8"
+          stroke-opacity="0.32"
+          stroke-width="1"
+          stroke-dasharray="14 8"
+        />
+        <!-- Triad lotus-tip arcs inspired by Majastic's Nusantara circle -->
+        <path
+          d="M180 68 L276 234 L84 234 Z"
+          stroke="#d4c27f"
+          stroke-opacity="0.3"
+          stroke-width="1.1"
+          stroke-linejoin="round"
+        />
+        <circle cx="180" cy="68" r="4" fill="#a9f3f8" fill-opacity="0.82" />
+        <circle cx="276" cy="234" r="4" fill="#d4c27f" fill-opacity="0.82" />
+        <circle cx="84" cy="234" r="4" fill="#a9f3f8" fill-opacity="0.82" />
+        <circle cx="180" cy="180" r="72" stroke="#f4f1ea" stroke-opacity="0.16" stroke-width="1" />
+      </svg>
+
+      <!-- Rising Arcane Motes -->
+      <span class="seal-mote seal-mote-1" aria-hidden="true"></span>
+      <span class="seal-mote seal-mote-2" aria-hidden="true"></span>
+      <span class="seal-mote seal-mote-3" aria-hidden="true"></span>
+      <span class="seal-mote seal-mote-4" aria-hidden="true"></span>
+      <span class="seal-mote seal-mote-5" aria-hidden="true"></span>
+      <span class="seal-mote seal-mote-6" aria-hidden="true"></span>
+
+      <!-- Slumbering Majastic Logo Mascot inside the Heart of the Seal -->
+      <span class="seal-core relative z-10 flex h-[120px] w-[120px] items-center justify-center rounded-full border border-[#a9f3f8]/30 bg-[#070b12]/80 sm:h-[132px] sm:w-[132px]">
+        <picture class="flex h-[74px] w-[74px] items-center justify-center sm:h-[82px] sm:w-[82px]">
+          <source srcset="/images/majastic-mark.webp" type="image/webp" />
+          <img
+            src="/images/majastic-mark.png"
+            alt=""
+            width="82"
+            height="91"
+            aria-hidden="true"
+            draggable="false"
+            class="seal-mascot-img h-full w-auto object-contain"
+          />
+        </picture>
+      </span>
+    </button>
+
+    <!-- Whisper-Clean Summon Prompt + Live 24h Quota Pill -->
+    <div class="mt-5 flex flex-col items-center gap-2.5">
+      <p
+        data-seal-prompt
+        data-prompt-idle={labels.summonCta}
+        data-prompt-summoning={labels.summoningText}
+        class="inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.16em] text-[#ccf8fb] uppercase"
+      >
+        <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+        <span data-seal-prompt-text>{labels.summonCta}</span>
+        <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+      </p>
+      <p class="max-w-sm text-[13px] leading-relaxed text-[#a8a298]">
+        {labels.summonSub}
+      </p>
+      <span
+        data-seal-quota-badge
+        data-sealed-prefix={labels.sealedQuotaLabel}
+        class="mt-1 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#070b12]/85 px-3.5 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#a8a298]"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+        <span data-seal-quota-text>{labels.sealedQuotaLabel}: 6/6</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- STAGE 2: AWAKENED SANCTUM CHAT CONSOLE WITH LIVE FLOATING MASCOT -->
+  <div
+    data-chat-console
+    aria-hidden="true"
+    class="chatbot-shell relative hidden h-[565px] w-full flex-col overflow-hidden rounded-3xl border border-white/[0.13] bg-[#070a10]/92 sm:h-[585px]"
+  >
+    <!-- Elemental top glow synced to active topic / mascot mood -->
+    <div aria-hidden="true" class="mascot-stage-glow pointer-events-none absolute inset-x-0 top-0 h-44"></div>
+
+    <!-- Top Mascot Altar Header -->
+    <div class="relative z-10 flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3.5">
+        <!-- Live Floating Majastic Logo Mascot inside Mini Arcane Sigil -->
+        <div class="mascot-altar relative flex h-14 w-14 shrink-0 items-center justify-center">
+          <span class="mascot-aura pointer-events-none absolute inset-[-10%] rounded-full" aria-hidden="true"></span>
+          <span class="mascot-ripple pointer-events-none absolute inset-[2%] rounded-full" aria-hidden="true"></span>
+          <svg
+            viewBox="0 0 64 64"
+            class="mascot-mini-ring pointer-events-none absolute inset-0 h-full w-full"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="32"
+              cy="32"
+              r="29"
+              stroke="var(--mascot-accent, #a9f3f8)"
+              stroke-opacity="0.45"
+              stroke-width="1"
+              stroke-dasharray="4 5"
+            />
+            <polygon points="32,1 34,4 32,7 30,4" fill="#d4c27f" fill-opacity="0.85" />
+            <polygon points="32,57 34,60 32,63 30,60" fill="#d4c27f" fill-opacity="0.85" />
+          </svg>
+          <span class="mascot-float relative z-10 flex h-9 w-9 items-center justify-center">
+            <picture class="flex h-full w-full items-center justify-center">
+              <source srcset="/images/majastic-mark.webp" type="image/webp" />
+              <img
+                src="/images/majastic-mark.png"
+                alt=""
+                width="36"
+                height="40"
+                aria-hidden="true"
+                draggable="false"
+                class="mascot-logo-img h-full w-auto object-contain"
+              />
+            </picture>
+          </span>
+        </div>
+
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="font-[family-name:var(--font-display)] text-sm font-semibold text-[#f4f1ea]">
+              {labels.title}
+            </h3>
+            <span
+              data-chat-quota-pill
+              data-quota-prefix={labels.quotaPrefix}
+              data-cooldown-prefix={labels.cooldownPrefix}
+              class="rounded-full border border-[#a9f3f8]/25 bg-[#0a1822] px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#ccf8fb]"
+            >
+              {labels.quotaPrefix}: 6/6
+            </span>
+          </div>
+          <p
+            data-mascot-status
+            data-status-idle={labels.subtitleIdle}
+            data-status-thinking={labels.subtitleThinking}
+            data-status-resting={labels.subtitleResting}
+            class="flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#8e8a82] uppercase"
+          >
+            <span data-mascot-dot class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+            <span data-mascot-status-text>{labels.subtitleIdle}</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Clean Header Controls: Quick WA + Seal Collapse (NO Reset button!) -->
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          data-chat-wa-header
+          aria-label={labels.waCta}
+          title={labels.waCta}
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-emerald-400/25 bg-emerald-500/10 text-emerald-300 transition-colors hover:border-emerald-400/55 hover:bg-emerald-500/20"
+        >
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-chat-seal-close
+          aria-label={labels.sealBtnLabel}
+          title={labels.sealBtnLabel}
+          class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.03] px-3 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#a8a298] uppercase transition-colors hover:border-[#d4c27f]/45 hover:text-[#f4f1ea]"
+        >
+          <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+          <span class="hidden sm:inline">{labels.sealBtnText}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Conversation Stream -->
+    <div
+      data-chat-messages
+      data-lenis-prevent
+      aria-live="polite"
+      aria-relevant="additions"
+      class="chat-scroll relative z-10 flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6"
+    >
+      <!-- Populated safely via DOM textContent in contactChatbot.ts -->
+    </div>
+
+    <!-- Subtle Preview / Cooldown Banner -->
+    <div
+      data-chat-mode-banner
+      class="relative z-10 hidden border-t border-white/[0.06] bg-[#0c121b]/90 px-5 py-2 text-center font-[family-name:var(--font-mono)] text-[10px] tracking-[0.04em] text-[#d4c27f]/90"
+    >
+    </div>
+
+    <!-- Bottom Composer Bar (Unlocked immediately after summon while quota > 0) -->
+    <form data-chat-form class="relative z-10 border-t border-white/[0.08] bg-[#05080d]/92 px-4 py-3.5 sm:px-5" novalidate>
+      <div class="flex items-center gap-2.5">
+        <input
+          type="text"
+          data-chat-input
+          maxlength="500"
+          autocomplete="off"
+          placeholder={labels.inputPlaceholderReady}
+          data-placeholder-ready={labels.inputPlaceholderReady}
+          data-placeholder-empty={labels.inputPlaceholderEmpty}
+          data-wa-cta={labels.waCta}
+          class="h-11 flex-1 rounded-full border border-white/[0.12] bg-[#0b1018] px-4 font-[family-name:var(--font-sans)] text-sm text-[#f4f1ea] placeholder-[#8e8a82]/80 transition-colors focus:border-[#a9f3f8]/55 focus:outline-none disabled:cursor-not-allowed disabled:opacity-55"
+        />
+        <button
+          type="submit"
+          data-chat-send
+          aria-label={labels.sendLabel}
+          class="btn-majastic-primary inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+        <p class="font-[family-name:var(--font-mono)] text-[10px] text-[#8e8a82]/90">
+          {labels.hintShort}
+        </p>
+        <button
+          type="button"
+          data-gateway-spotlight-trigger
+          class="hidden cursor-pointer items-center gap-1.5 font-[family-name:var(--font-mono)] text-[10px] text-[#a9f3f8]/88 transition-colors hover:text-[#ccf8fb] md:inline-flex"
+        >
+          <span class="text-[#8e8a82]">{labels.needWebLead}</span>
+          <span class="underline decoration-[#a9f3f8]/40 underline-offset-4">
+            {labels.needWebAction}
+          </span>
+          <span aria-hidden="true">↓</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .chatbot-root {
+    --mascot-accent: #a9f3f8;
+    --mascot-rgb: 169, 243, 248;
+  }
+
+  .chatbot-root[data-mascot-element='web'] {
+    --mascot-accent: #5cb4ff;
+    --mascot-rgb: 72, 152, 245;
+  }
+
+  .chatbot-root[data-mascot-element='game'] {
+    --mascot-accent: #ef6b6b;
+    --mascot-rgb: 224, 72, 72;
+  }
+
+  .chatbot-root[data-mascot-element='gold'],
+  .chatbot-root[data-mascot-mood='resting'] {
+    --mascot-accent: #d4c27f;
+    --mascot-rgb: 212, 194, 127;
+  }
+
+  /* ---- STAGE 1: MAGIC CIRCLE SEAL ---- */
+  .seal-stage {
+    transition:
+      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seal-aura {
+    background: radial-gradient(
+      55% 55% at 50% 50%,
+      rgba(var(--mascot-rgb), 0.22) 0%,
+      rgba(212, 194, 127, 0.08) 46%,
+      transparent 74%
+    );
+    transition:
+      opacity 0.4s ease,
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seal-trigger:hover .seal-aura {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+
+  .seal-ring-outer {
+    animation: seal-spin-cw 38s linear infinite;
+  }
+
+  .seal-ring-inner {
+    animation: seal-spin-ccw 26s linear infinite;
+  }
+
+  .seal-core {
+    box-shadow: 0 0 42px -14px rgba(169, 243, 248, 0.45);
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s ease,
+      box-shadow 0.45s ease;
+  }
+
+  .seal-trigger:hover .seal-core {
+    transform: translate3d(0, -4px, 0) scale(1.06);
+    border-color: rgba(169, 243, 248, 0.65);
+    box-shadow: 0 0 58px -10px rgba(169, 243, 248, 0.72);
+  }
+
+  .seal-mascot-img {
+    opacity: 0.9;
+    transition:
+      opacity 0.35s ease,
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .seal-trigger:hover .seal-mascot-img {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+
+  .seal-shockwave {
+    border: 1.5px solid rgba(169, 243, 248, 0.72);
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  /* Summoning ritual state */
+  .chatbot-root[data-chat-state='summoning'] .seal-ring-outer {
+    animation: seal-spin-cw 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .chatbot-root[data-chat-state='summoning'] .seal-ring-inner {
+    animation: seal-spin-ccw 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .chatbot-root[data-chat-state='summoning'] .seal-shockwave {
+    animation: seal-burst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .chatbot-root[data-chat-state='summoning'] .seal-core {
+    transform: translate3d(0, -24px, 0) scale(1.22);
+    border-color: rgba(212, 194, 127, 0.85);
+    box-shadow: 0 0 80px -6px rgba(169, 243, 248, 0.9);
+  }
+
+  .chatbot-root[data-chat-state='summoning'] .seal-stage {
+    animation: seal-stage-exit 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .chatbot-root[data-chat-state='open'] .seal-stage {
+    display: none;
+  }
+
+  .chatbot-root[data-chat-state='open'] .chatbot-shell {
+    display: flex;
+    animation: console-awaken 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Arcane motes */
+  .seal-mote {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: #a9f3f8;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .seal-mote-1 {
+    top: 18%;
+    left: 24%;
+    animation: mote-rise 4.8s ease-in-out infinite;
+  }
+  .seal-mote-2 {
+    top: 24%;
+    right: 22%;
+    width: 3px;
+    height: 3px;
+    background: #d4c27f;
+    animation: mote-rise 5.4s ease-in-out -1.4s infinite;
+  }
+  .seal-mote-3 {
+    bottom: 22%;
+    left: 20%;
+    width: 3px;
+    height: 3px;
+    background: #d4c27f;
+    animation: mote-rise 5.1s ease-in-out -2.6s infinite;
+  }
+  .seal-mote-4 {
+    bottom: 20%;
+    right: 24%;
+    animation: mote-rise 4.6s ease-in-out -0.8s infinite;
+  }
+  .seal-mote-5 {
+    top: 50%;
+    left: 10%;
+    width: 3px;
+    height: 3px;
+    animation: mote-rise 6s ease-in-out -3.1s infinite;
+  }
+  .seal-mote-6 {
+    top: 46%;
+    right: 10%;
+    width: 3px;
+    height: 3px;
+    background: #d4c27f;
+    animation: mote-rise 5.8s ease-in-out -2s infinite;
+  }
+
+  /* ---- STAGE 2: AWAKENED CONSOLE & LIVING MASCOT ---- */
+  .chatbot-shell {
+    box-shadow: 0 32px 84px -36px rgba(0, 0, 0, 0.88);
+  }
+
+  .mascot-stage-glow {
+    background: radial-gradient(
+      70% 100% at 24% 0%,
+      rgba(var(--mascot-rgb), 0.16),
+      rgba(212, 194, 127, 0.04) 58%,
+      transparent 100%
+    );
+    transition: background 0.65s ease;
+  }
+
+  .mascot-aura {
+    background: radial-gradient(
+      55% 55% at 50% 50%,
+      rgba(var(--mascot-rgb), 0.34),
+      transparent 74%
+    );
+    transition: background 0.6s ease, opacity 0.4s ease;
+  }
+
+  .mascot-mini-ring {
+    animation: seal-spin-cw 18s linear infinite;
+  }
+
+  .mascot-float {
+    animation: mascot-levitate 4.4s ease-in-out infinite;
+  }
+
+  .mascot-ripple {
+    border: 1px solid rgba(var(--mascot-rgb), 0.65);
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  .chatbot-root[data-mascot-mood='thinking'] .mascot-mini-ring {
+    animation: seal-spin-cw 2.8s linear infinite;
+  }
+
+  .chatbot-root[data-mascot-mood='thinking'] .mascot-aura {
+    animation: mascot-pulse 1.1s ease-in-out infinite;
+  }
+
+  .chatbot-root[data-mascot-mood='replying'] .mascot-ripple {
+    animation: mascot-reply-ping 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .chatbot-root[data-mascot-mood='resting'] .mascot-float {
+    animation: none;
+  }
+
+  .chatbot-root[data-mascot-mood='resting'] .mascot-logo-img {
+    opacity: 0.55;
+  }
+
+  .chatbot-root[data-mascot-mood='resting'] .mascot-mini-ring {
+    animation-duration: 48s;
+    opacity: 0.5;
+  }
+
+  .chat-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(169, 243, 248, 0.22) transparent;
+  }
+
+  .chat-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .chat-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background-color: rgba(169, 243, 248, 0.22);
+  }
+
+  :global(.chat-msg-enter) {
+    animation: chat-fade-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  :global(.chat-typing-dot) {
+    animation: chat-pulse-dot 1.2s ease-in-out infinite;
+  }
+
+  :global(.chat-typing-dot:nth-child(2)) {
+    animation-delay: 0.16s;
+  }
+
+  :global(.chat-typing-dot:nth-child(3)) {
+    animation-delay: 0.32s;
+  }
+
+  @keyframes seal-spin-cw {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes seal-spin-ccw {
+    from {
+      transform: rotate(360deg);
+    }
+    to {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes seal-burst {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.7);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.65);
+    }
+  }
+
+  @keyframes seal-stage-exit {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    55% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+
+  @keyframes console-awaken {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes mascot-levitate {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -4px, 0);
+    }
+  }
+
+  @keyframes mascot-pulse {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.92);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.16);
+    }
+  }
+
+  @keyframes mascot-reply-ping {
+    0% {
+      opacity: 0.85;
+      transform: scale(0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.55);
+    }
+  }
+
+  @keyframes mote-rise {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: translate3d(0, 4px, 0) scale(0.8);
+    }
+    50% {
+      opacity: 0.85;
+      transform: translate3d(0, -10px, 0) scale(1.15);
+    }
+  }
+
+  @keyframes chat-fade-up {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes chat-pulse-dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.85);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seal-ring-outer,
+    .seal-ring-inner,
+    .seal-mote,
+    .mascot-mini-ring,
+    .mascot-float,
+    .seal-shockwave,
+    .mascot-ripple,
+    :global(.chat-msg-enter),
+    :global(.chat-typing-dot) {
+      animation: none !important;
+    }
+  }
+</style>

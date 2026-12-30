@@ -1,0 +1,27 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ActivityDetailPage from '@components/sections/ActivityDetailPage.astro';
+
+export async function getStaticPaths() {
+  const activities = (await getCollection('activities', (entry) => entry.data.locale === 'id')).sort(
+    (a, b) => a.data.order - b.data.order
+  );
+
+  return activities.map((activity, index) => ({
+    params: { slug: activity.data.slugKey },
+    props: {
+      activity,
+      nextActivity: activities[(index + 1) % activities.length],
+    },
+  }));
+}
+
+interface Props {
+  activity: CollectionEntry<'activities'>;
+  nextActivity?: CollectionEntry<'activities'>;
+}
+
+const { activity, nextActivity } = Astro.props;
+---
+
+<ActivityDetailPage locale="id" activity={activity} nextActivity={nextActivity} />

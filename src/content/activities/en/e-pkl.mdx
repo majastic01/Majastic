@@ -1,0 +1,89 @@
+---
+slugKey: 'e-pkl'
+locale: 'en'
+division: 'web'
+category: 'web'
+statusLabel: 'WEB PROJECT • VOCATIONAL PARTNER'
+isTemplate: false
+title: 'E-PKL — Vocational Internship Information System'
+client: 'SMKN 1 Majalengka'
+year: 'Version 1.0'
+role: 'Web Engineering & Vocational Talent Development'
+summary: 'A web platform improving annual vocational internship (PKL) operations at SMKN 1 Majalengka while directly involving capable students as co-developers.'
+stack: ['Laravel', 'Inertia & Vue', 'PostgreSQL', 'Cloud Storage']
+featured: true
+order: 2
+accentColor: '#a9f3f8'
+metrics:
+  - value: '~100 Students'
+    label: 'Daily attendance photo uploads (1 department)'
+  - value: '~5 Months'
+    label: 'Full operational capacity in Version 1.0'
+  - value: '6 Builders'
+    label: '3 Majastic Core Team + 3 Student Contributors'
+gallery:
+  - src: '/images/kegiatan/e-pkl/pkl1.webp'
+    alt: 'Requirements and internship data coordination meeting between the Majastic team and SMKN 1 Majalengka staff.'
+    caption: 'Internship data & workflow alignment session with school representatives'
+    position: 'center'
+  - src: '/images/kegiatan/e-pkl/pkl2.webp'
+    alt: 'E-PKL Laravel & Inertia development task board coordinated through Majastic Sentry.'
+    caption: 'E-PKL engineering task board tracked via Majastic Sentry'
+    position: 'top'
+involved:
+  - type: 'org'
+    name: 'SMKN 1 Majalengka'
+    role: 'Education Partner & Platform User'
+    note: 'Partner vocational school for annual PKL operations and student co-development.'
+    tag: 'Partner School'
+    logoSrc: '/images/kegiatan/mitra/smkn1-majalengka.png'
+    logoAlt: 'SMKN 1 Majalengka Logo'
+    isPlaceholder: false
+  - type: 'person'
+    teamId: 'adri-hidayat'
+    role: 'Founder & Web Developer'
+    tag: 'Core Team'
+  - type: 'person'
+    teamId: 'nova-apriani'
+    role: 'Project Manager'
+    tag: 'Core Team'
+  - type: 'person'
+    teamId: 'febian-eldriano'
+    role: 'UI/UX Designer'
+    tag: 'Core Team'
+  - type: 'person'
+    name: 'SMK Contributor 01'
+    role: 'Full-Stack Developer'
+    note: 'Student project contributor from SMKN 1 Majalengka.'
+    tag: 'Student Contributor'
+    isPlaceholder: true
+  - type: 'person'
+    name: 'SMK Contributor 02'
+    role: 'Full-Stack Developer'
+    note: 'Student project contributor from SMKN 1 Majalengka.'
+    tag: 'Student Contributor'
+    isPlaceholder: true
+  - type: 'person'
+    name: 'SMK Contributor 03'
+    role: 'UI / Frontend Developer'
+    note: 'Student project contributor from SMKN 1 Majalengka.'
+    tag: 'Student Contributor'
+    isPlaceholder: true
+---
+
+## Background & Goals
+
+**E-PKL** is a web application built with **SMKN 1 Majalengka** to improve the performance and efficiency of the school’s annual **Field Work Practice (PKL)** internship program.
+
+Beyond software delivery, the project doubles as a **talent development initiative** — welcoming capable vocational students directly into the engineering workflow alongside Majastic’s core team (2 Full-Stack contributors and 1 UI/Frontend contributor).
+
+## Core Functional Scope
+
+The platform supports the end-to-end internship lifecycle:
+- **Pre-Internship Screening & Industry Placement:** structured document workflows and partner industry quota placement.
+- **Daily Attendance & Geofencing:** server-timestamped check-in/check-out, GPS radius validation, real-time compressed web camera photos (*WebP*), and teacher approval workflows for leave or sick requests.
+- **Daily Logbooks & Teacher Monitoring:** student activity journals, report guidance, on-site teacher visits, final grading, and completion records.
+
+## Architecture & Storage Efficiency
+
+Version 1.0 pairs a **relational database (PostgreSQL)** for structured operational records with dedicated **cloud storage** optimized for compressed *WebP* attendance photos — engineered to reliably handle a full **single-department cohort (~100 students)** uploading daily attendance photos across an approximately **5-month** internship cycle.

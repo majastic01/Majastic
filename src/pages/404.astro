@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getDictionary } from '@i18n/dictionaries';
+
+const t = getDictionary('id');
+---
+
+<BaseLayout locale="id" title={t.meta.notFoundTitle} sceneMood="detail" noindex={true}>
+  <section class="flex min-h-[75svh] items-center">
+    <div class="container-majastic max-w-2xl space-y-6 text-center">
+      <p class="font-[family-name:var(--font-display)] text-xs tracking-[0.25em] text-[#ccf8fb]">
+        ERROR 404
+      </p>
+      <h1 class="hero-title-gradient font-[family-name:var(--font-display)] text-5xl font-semibold sm:text-6xl">
+        Halaman Tidak Ditemukan
+      </h1>
+      <p class="text-sm text-[#a8a298]">
+        Halaman yang Anda cari tidak tersedia atau telah dipindahkan.
+      </p>
+      <div class="flex justify-center gap-4 pt-2">
+        <a
+          href="/"
+          class="btn-majastic-primary rounded-[5px] px-6 py-3 text-sm font-semibold"
+        >
+          Beranda (ID)
+        </a>
+        <a
+          href="/en/"
+          class="btn-majastic-secondary rounded-[5px] px-6 py-3 text-sm font-semibold"
+        >
+          Home (EN)
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

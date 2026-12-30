@@ -1,0 +1,162 @@
+---
+import { getCollection } from 'astro:content';
+import { localizePath, type Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const activities = (await getCollection('activities', (entry) => entry.data.locale === locale))
+  .filter((item) => item.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const leadActivity = activities[0];
+const secondaryActivities = activities.slice(1);
+const activitiesBase = localizePath('/kegiatan', locale);
+---
+
+<section id="kegiatan" class="relative z-10">
+  <!-- Featured Internal Game IP Teaser Banner -->
+  {
+    leadActivity && (
+      <a
+        href={`${activitiesBase}/${leadActivity.data.slugKey}`}
+        class="group relative flex min-h-[76svh] flex-col justify-between overflow-hidden"
+      >
+        <div
+          class="pointer-events-none absolute inset-0 opacity-85 transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
+          style={`background: radial-gradient(48% 48% at 72% 46%, ${leadActivity.data.accentColor}22, transparent 70%);`}
+          aria-hidden="true"
+        />
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute right-[6vw] bottom-[-2vw] font-[family-name:var(--font-display)] text-[clamp(10rem,24vw,22rem)] leading-none font-semibold tracking-[-0.06em] text-white/[0.04] transition-colors duration-700 group-hover:text-white/[0.07]"
+        >
+          01
+        </span>
+
+        <div class="container-majastic relative z-10 flex flex-wrap items-center justify-between gap-4 pt-14 pb-8">
+          <p class="inline-flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.18em] text-[#e6c989] uppercase">
+            <span class="h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+            <span>{leadActivity.data.statusLabel ?? t.work.featuredLabel}</span>
+          </p>
+          <span class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.12em] text-[#f4f1ea]/55">
+            {leadActivity.data.client} / {leadActivity.data.year}
+          </span>
+        </div>
+
+        <div class="container-majastic relative z-10 flex flex-col justify-between gap-10 pb-16 sm:pb-24 lg:flex-row lg:items-end">
+          <div class="max-w-3xl space-y-5">
+            <h2
+              data-split-reveal
+              class="font-[family-name:var(--font-display)] text-[clamp(2.35rem,5.2vw,4.6rem)] leading-[1.05] font-medium tracking-[-0.03em] text-[#f4f1ea] transition-colors group-hover:text-[#f0dfab]"
+            >
+              {leadActivity.data.title}
+            </h2>
+            <p class="max-w-xl text-base leading-relaxed text-[#f4f1ea]/72">
+              {leadActivity.data.summary}
+            </p>
+            <div class="pt-3">
+              <span class="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-[#0b0e14]/88 px-6 py-3 font-[family-name:var(--font-display)] text-sm font-medium text-[#f4f1ea] transition-colors group-hover:border-[#d4c27f]/60 group-hover:bg-[#19150b]">
+                <span>{t.work.viewCaseStudy}</span>
+                <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 lg:justify-end">
+            {leadActivity.data.stack.slice(0, 4).map((tech) => (
+              <span class="rounded-full border border-white/14 bg-[#05070b]/84 px-3.5 py-1.5 font-[family-name:var(--font-mono)] text-[11px] text-[#f4f1ea]/72">
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+      </a>
+    )
+  }
+
+  <!-- Activities & Collaborations Slots (Projects, Education/Mentoring, Game Collabs) -->
+  <div class="container-majastic space-y-20 py-24 sm:py-32">
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div class="space-y-2">
+        <p class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.18em] text-[#a9f3f8] uppercase">
+          {t.work.eyebrow}
+        </p>
+        <p class="max-w-xl font-[family-name:var(--font-display)] text-xl leading-snug text-[#f4f1ea]/82 sm:text-2xl">
+          {t.work.subtitle}
+        </p>
+      </div>
+
+      <a
+        href={activitiesBase}
+        data-magnetic
+        class="inline-flex shrink-0 items-center gap-2 font-[family-name:var(--font-display)] text-sm text-[#ccf8fb] transition-colors hover:text-white"
+      >
+        {t.work.viewAll}
+      </a>
+    </div>
+
+    <div class="space-y-16">
+      {
+        secondaryActivities.map((activity, idx) => {
+          const offsetRight = idx % 2 === 0;
+          const catLabel = t.work.categories[activity.data.category];
+          return (
+            <div class:list={['flex', offsetRight ? 'lg:justify-end' : 'lg:justify-start']}>
+              <a
+                data-reveal
+                href={`${activitiesBase}/${activity.data.slugKey}`}
+                class:list={[
+                  'group studio-card relative block w-full overflow-hidden rounded-2xl p-2 lg:w-[68%]',
+                  activity.data.isTemplate && 'border-dashed border-white/[0.16]',
+                ]}
+              >
+                <div class="relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-xl bg-[#080b10] p-8 sm:min-h-[300px] sm:p-10">
+                  <div
+                    class="pointer-events-none absolute inset-0 opacity-75 transition-transform duration-700 ease-out group-hover:scale-105"
+                    style={`background: radial-gradient(65% 65% at 70% 35%, ${activity.data.accentColor}20, transparent 70%);`}
+                    aria-hidden="true"
+                  />
+
+                  <div class="relative flex flex-wrap items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-[#a8a298]">
+                    <span>0{idx + 2} / {catLabel.toUpperCase()} / {activity.data.year}</span>
+                    {activity.data.statusLabel && (
+                      <span class="rounded-full border border-white/12 bg-white/[0.04] px-3 py-0.5 text-[10px] tracking-[0.12em] text-[#ccf8fb]/85">
+                        {activity.data.statusLabel}
+                      </span>
+                    )}
+                  </div>
+
+                  <div class="relative space-y-4 pt-10">
+                    <h3 class="font-[family-name:var(--font-display)] text-[clamp(1.65rem,3vw,2.6rem)] leading-[1.1] font-medium tracking-[-0.025em] text-[#f4f1ea] transition-colors group-hover:text-[#ccf8fb]">
+                      {activity.data.title}
+                    </h3>
+                    <p class="max-w-xl text-[15px] leading-relaxed text-[#a8a298]">
+                      {activity.data.summary}
+                    </p>
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-4">
+                      <div class="flex flex-wrap gap-3 font-[family-name:var(--font-mono)] text-[11px] text-[#8e8a82]">
+                        {activity.data.stack.slice(0, 3).map((tech) => (
+                          <span>{tech}</span>
+                        ))}
+                      </div>
+                      <span class="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-sm font-medium text-[#ccf8fb]">
+                        <span>{t.work.viewCaseStudy}</span>
+                        <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

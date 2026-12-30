@@ -1,0 +1,204 @@
+---
+import { WORKFLOW_STEPS } from '@data/workflow';
+import type { Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<section id="workflow" class="relative z-10 py-24 sm:py-32">
+  <div class="container-majastic space-y-16 sm:space-y-20">
+    <div data-reveal class="max-w-3xl space-y-4">
+      <p class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.2em] text-[#a9f3f8] uppercase">
+        {t.workflow.eyebrow}
+      </p>
+      <h2
+        data-split-reveal
+        class="font-[family-name:var(--font-display)] text-[length:var(--text-h2)] leading-[1.15] font-medium tracking-[-0.02em] text-[#f4f1ea]"
+      >
+        {t.workflow.title}
+      </h2>
+    </div>
+
+    <!-- True Winding ("nguler") Serpentine SVG Track on BOTH Desktop and Mobile! -->
+    <div data-workflow-track class="relative">
+      <svg
+        data-workflow-svg
+        class="pointer-events-none absolute inset-0 z-0 block h-full w-full overflow-visible"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="serpentine-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e6c989" />
+            <stop offset="48%" stop-color="#a9f3f8" />
+            <stop offset="100%" stop-color="#bfcdff" />
+          </linearGradient>
+          <radialGradient id="node-halo-grad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ccf8fb" stop-opacity="0.72" />
+            <stop offset="55%" stop-color="#a9f3f8" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#a9f3f8" stop-opacity="0" />
+          </radialGradient>
+          <filter id="serpentine-glow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g data-workflow-layer></g>
+      </svg>
+
+      <!-- Alternating Left / Right Serpentine Cards on BOTH Mobile (w-[86%]) & Desktop (w-[42%]) -->
+      <div class="relative z-10 flex flex-col gap-16 md:gap-20">
+        {
+          WORKFLOW_STEPS.map((step) => {
+            const isRight = step.side === 'right';
+            const isHighlight = step.variant === 'highlight';
+
+            return (
+              <div
+                class:list={[
+                  'relative flex w-full',
+                  isRight ? 'justify-end' : 'justify-start',
+                ]}
+              >
+                <article
+                  data-workflow-card
+                  data-side={step.side}
+                  data-lit="false"
+                  class:list={[
+                    'serpentine-card flex flex-col justify-between gap-6 rounded-xl border border-white/[0.09] bg-[#080b10]/85 p-6 backdrop-blur-sm sm:p-8',
+                    isHighlight
+                      ? 'w-[86%] sm:w-[76%] md:w-[36%] md:min-w-[300px] md:min-h-[290px]'
+                      : 'w-[86%] sm:w-[78%] md:w-[42%] md:min-w-[340px]',
+                  ]}
+                >
+                  <div class="space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-white/[0.08] pb-3.5">
+                      <div class="flex items-center gap-2.5">
+                        <span class="font-[family-name:var(--font-mono)] text-sm font-medium tracking-[0.1em] text-[#a9f3f8]">
+                          {step.number}
+                        </span>
+                        {step.badge && (
+                          <span class="rounded-full border border-[#e6c989]/35 bg-[#e6c989]/8 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#f0d79e]">
+                            {step.badge[locale]}
+                          </span>
+                        )}
+                      </div>
+                      <span class="font-[family-name:var(--font-mono)] text-[11px] text-[#8e8a82]">
+                        {step.timeline[locale]}
+                      </span>
+                    </div>
+
+                    <h3 class="font-[family-name:var(--font-display)] text-xl leading-[1.22] font-medium tracking-[-0.015em] text-[#f4f1ea] sm:text-2xl">
+                      {step.title[locale]}
+                    </h3>
+
+                    <p class="text-[14px] leading-[1.7] text-[#a8a298] sm:text-[14.5px]">
+                      {step.description[locale]}
+                    </p>
+                  </div>
+                </article>
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .serpentine-card {
+    opacity: 0.52;
+    transform: translateY(12px);
+    transition:
+      opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.45s ease,
+      background-color 0.35s ease;
+  }
+
+  .serpentine-card[data-lit='true'] {
+    opacity: 1;
+    transform: translateY(0);
+    border-color: rgba(169, 243, 248, 0.34);
+    background-color: rgba(11, 16, 24, 0.92);
+  }
+
+  .serpentine-node .node-halo {
+    opacity: 0;
+    transform: scale(0.6);
+    transform-origin: 0px 0px;
+    transition:
+      opacity 0.45s ease,
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .serpentine-node .node-dash {
+    opacity: 0.24;
+    transform-origin: 0px 0px;
+    animation: serpentine-node-spin 18s linear infinite;
+    transition: opacity 0.4s ease;
+  }
+
+  .serpentine-node .node-outer {
+    stroke-opacity: 0.42;
+    transition:
+      stroke-opacity 0.35s ease,
+      stroke-width 0.35s ease;
+  }
+
+  .serpentine-node .node-core {
+    opacity: 0.38;
+    transform-origin: 0px 0px;
+    transition:
+      opacity 0.35s ease,
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .serpentine-node[data-lit='true'] .node-halo {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  .serpentine-node[data-lit='true'] .node-dash {
+    opacity: 0.9;
+  }
+
+  .serpentine-node[data-lit='true'] .node-outer {
+    stroke-opacity: 1;
+    stroke-width: 1.75;
+  }
+
+  .serpentine-node[data-lit='true'] .node-core {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+
+  @keyframes serpentine-node-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .serpentine-card {
+      opacity: 1;
+      transform: none;
+    }
+
+    .serpentine-node .node-dash {
+      animation: none;
+    }
+  }
+</style>

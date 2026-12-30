@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme {
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --color-bg: var(--color-bg);
+  --color-bg-elevated: var(--color-bg-elevated);
+  --color-card: var(--color-card);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-2: var(--color-accent-2);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: rgba(169, 243, 248, 0.28);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* ==========================================================================
+   Lenis Smooth Scroll Base Styles
+   ========================================================================== */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ==========================================================================
+   Layout Helpers & Figma-Matched Components
+   ========================================================================== */
+.container-majastic {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section-pad {
+  padding-block: var(--section-space);
+}
+
+.glass-panel {
+  background: rgba(12, 16, 22, 0.88);
+  border: 1px solid var(--color-border);
+}
+
+.studio-card {
+  position: relative;
+  background: rgba(12, 15, 20, 0.92);
+  border: 1px solid var(--color-border);
+  transition:
+    border-color 0.35s var(--ease-expo),
+    background-color 0.35s var(--ease-expo),
+    transform 0.4s var(--ease-expo),
+    box-shadow 0.35s var(--ease-expo);
+}
+
+.studio-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(169, 243, 248, 0.09),
+    transparent 65%
+  );
+  transition: opacity 0.35s ease;
+}
+
+.studio-card:hover {
+  border-color: rgba(169, 243, 248, 0.38);
+  background: rgba(19, 22, 28, 0.92);
+  box-shadow: 0 22px 48px -28px rgba(169, 243, 248, 0.22);
+}
+
+.studio-card:hover::before {
+  opacity: 1;
+}
+
+.btn-majastic-primary {
+  background: var(--gradient-cta);
+  color: var(--color-ink-dark);
+  border: 1px solid rgba(0, 78, 83, 0.55);
+  box-shadow: 0 0 28px -12px rgba(169, 243, 248, 0.55);
+  transition:
+    transform 0.25s var(--ease-expo),
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.btn-majastic-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 0 36px -8px rgba(169, 243, 248, 0.72);
+}
+
+.btn-majastic-secondary {
+  background: rgba(12, 21, 36, 0.88);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-cyan);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.btn-majastic-secondary:hover {
+  background: rgba(19, 34, 56, 0.9);
+  border-color: rgba(204, 248, 251, 0.72);
+}
+
+.text-gradient {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-title-gradient {
+  background: var(--gradient-hero);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Keep Hero chrome, spires, circles, and text hidden during logo intro while live WebGL starfield glows behind */
+body[data-intro-state='playing'] header[data-site-header],
+body[data-intro-state='playing'] #main-content,
+body[data-intro-state='playing'] footer,
+body[data-intro-state='playing'] [data-city-skyline] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: none !important;
+}
+
+body[data-intro-state='playing'][data-intro-phase='reveal'] header[data-site-header],
+body[data-intro-state='playing'][data-intro-phase='reveal'] #main-content,
+body[data-intro-state='playing'][data-intro-phase='reveal'] footer {
+  visibility: visible;
+}
+
+/* SplitText line clip mask for clean editorial reveal */
+.split-line-mask {
+  overflow: hidden;
+  display: block;
+}
+
+/* Fallback background when WebGL is disabled or reduced-motion is active */
+.webgl-fallback-bg {
+  background:
+    radial-gradient(52% 46% at 50% 34%, rgba(169, 243, 248, 0.14), transparent 72%),
+    radial-gradient(48% 42% at 25% 75%, rgba(191, 205, 255, 0.11), transparent 70%),
+    var(--color-bg);
+}
+
+/* Pointer-only custom cursor */
+.custom-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .custom-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(204, 248, 251, 0.72);
+    background: rgba(169, 243, 248, 0.14);
+    pointer-events: none;
+    z-index: var(--z-cursor);
+    transform: translate3d(-100px, -100px, 0);
+    transition:
+      width 0.25s var(--ease-expo),
+      height 0.25s var(--ease-expo),
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      opacity 0.25s ease;
+    will-change: transform;
+  }
+
+  .custom-cursor[data-active='true'] {
+    width: 44px;
+    height: 44px;
+    background: rgba(191, 205, 255, 0.14);
+    border-color: var(--color-accent-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .custom-cursor {
+    display: none !important;
+  }
+}

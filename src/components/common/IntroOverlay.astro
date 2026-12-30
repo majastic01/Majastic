@@ -1,0 +1,127 @@
+---
+import type { Locale } from '@i18n/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const skipLabel = locale === 'id' ? 'LEWATI' : 'SKIP';
+---
+
+<!--
+  Simple Logo Awakening Intro (no ritual circle, pure starry Hero sky behind):
+  1. Crest "M" only appears dimly as a dark silhouette over the live WebGL night sky
+  2. Diagonal luminous sheen sweeps across the crest mask while it brightens & glows
+  3. Crest shrinks & FLIP-docks onto [data-navbar-mark]; wordmark "MAJASTIC studio" wipes out beside it
+  4. Citadel spires, 4 crystals, flanking circles, Navbar & Hero ease in seamlessly (zero flicker)
+-->
+<div
+  id="majastic-intro"
+  data-intro-overlay
+  transition:persist="intro"
+  class="pointer-events-none fixed inset-0 z-[100] hidden items-center justify-center overflow-hidden"
+>
+  <!-- Soft multi-stop radial aura behind crest (GPU-friendly: zero CSS filter: blur()!) -->
+  <div
+    data-intro-halo
+    aria-hidden="true"
+    class="pointer-events-none absolute h-[380px] w-[380px] scale-75 rounded-full opacity-0 will-change-[transform,opacity] sm:h-[500px] sm:w-[500px]"
+    style="background: radial-gradient(circle, rgba(204, 248, 251, 0.24) 0%, rgba(169, 243, 248, 0.12) 28%, rgba(169, 243, 248, 0.035) 56%, rgba(5, 7, 11, 0) 78%);"
+  >
+  </div>
+
+  <!-- Centered Crest "M" Stage (no text! Two static GPU-composited layers — zero filter animation!) -->
+  <div
+    data-intro-mark-stage
+    class="relative z-10 flex items-center justify-center will-change-transform"
+  >
+    <div
+      data-intro-mark
+      class="relative w-[150px] select-none will-change-[transform,opacity] sm:w-[192px]"
+      style="aspect-ratio: 345 / 383;"
+    >
+      <!-- Static dim silhouette layer -->
+      <picture class="pointer-events-none absolute inset-0 block h-full w-full" aria-hidden="true">
+        <source srcset="/images/majastic-mark.webp" type="image/webp" />
+        <img
+          data-intro-mark-dim
+          src="/images/majastic-mark.png"
+          alt=""
+          width="345"
+          height="383"
+          decoding="sync"
+          class="intro-mark-dim block h-full w-full object-contain opacity-0"
+        />
+      </picture>
+
+      <!-- Bright luminous layer fading in via pure GPU opacity (zero repaint!) -->
+      <picture class="block h-full w-full">
+        <source srcset="/images/majastic-mark.webp" type="image/webp" />
+        <img
+          data-intro-mark-img
+          src="/images/majastic-mark.png"
+          alt="Majastic Studio"
+          width="345"
+          height="383"
+          decoding="sync"
+          class="intro-mark-img block h-full w-full object-contain opacity-0 will-change-[opacity]"
+        />
+      </picture>
+
+      <!-- Specular sheen band masked strictly to the exact silhouette of the crest "M" -->
+      <div class="intro-sheen-mask pointer-events-none absolute inset-0" aria-hidden="true">
+        <div data-intro-sheen class="intro-sheen-beam will-change-[transform,opacity]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiet skip button -->
+  <button
+    type="button"
+    data-intro-skip
+    class="pointer-events-auto fixed bottom-8 left-1/2 -translate-x-1/2 cursor-pointer rounded-full border border-white/14 bg-[#05070b]/82 px-4 py-1.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.22em] text-[#8e8a82] transition-colors hover:border-[#a9f3f8]/50 hover:text-[#f4f1ea]"
+  >
+    {skipLabel}
+  </button>
+</div>
+
+<style>
+  /* Static filters applied once — NEVER tweened per frame */
+  .intro-mark-dim {
+    filter: brightness(0.24) contrast(1.08);
+    opacity: 0;
+  }
+
+  .intro-mark-img {
+    filter: brightness(1.12);
+    opacity: 0;
+  }
+
+  .intro-sheen-mask {
+    overflow: hidden;
+    -webkit-mask-image: url('/images/majastic-mark.png');
+    mask-image: url('/images/majastic-mark.png');
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  .intro-sheen-beam {
+    position: absolute;
+    inset: -40%;
+    background: linear-gradient(
+      115deg,
+      transparent 34%,
+      rgba(204, 248, 251, 0.72) 48%,
+      rgba(255, 255, 255, 0.96) 51%,
+      rgba(230, 201, 137, 0.48) 55%,
+      transparent 68%
+    );
+    transform: translate3d(-110%, 0, 0);
+    opacity: 0;
+  }
+</style>

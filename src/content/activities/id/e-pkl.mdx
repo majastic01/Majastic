@@ -1,0 +1,89 @@
+---
+slugKey: 'e-pkl'
+locale: 'id'
+division: 'web'
+category: 'web'
+statusLabel: 'PROYEK WEB • MITRA SMK'
+isTemplate: false
+title: 'E-PKL — Sistem Informasi Praktik Kerja Lapangan'
+client: 'SMKN 1 Majalengka'
+year: 'Versi 1.0'
+role: 'Pengembangan Web & Pembinaan SDM SMK'
+summary: 'Platform web pengelolaan program tahunan PKL di SMKN 1 Majalengka yang menggabungkan pembangunan sistem dan pembinaan langsung siswa SMK dalam tim pengembang.'
+stack: ['Laravel', 'Inertia & Vue', 'PostgreSQL', 'Cloud Storage']
+featured: true
+order: 2
+accentColor: '#a9f3f8'
+metrics:
+  - value: '~100 Siswa'
+    label: 'Unggahan foto presensi harian (1 jurusan)'
+  - value: '~5 Bulan'
+    label: 'Daya tampung operasional versi pertama'
+  - value: '6 Orang'
+    label: '3 Tim Inti Majastic + 3 Kontributor SMK'
+gallery:
+  - src: '/images/kegiatan/e-pkl/pkl1.webp'
+    alt: 'Diskusi koordinasi kebutuhan data dan alur program PKL antara tim Majastic dan perwakilan SMKN 1 Majalengka.'
+    caption: 'Koordinasi analisis data & kebutuhan sistem E-PKL bersama pihak sekolah'
+    position: 'center'
+  - src: '/images/kegiatan/e-pkl/pkl2.webp'
+    alt: 'Papan tugas pengembangan E-PKL berbasis Laravel dan Inertia yang dikelola melalui Majastic Sentry.'
+    caption: 'Pengelolaan papan tugas pengembangan E-PKL pada Majastic Sentry'
+    position: 'top'
+involved:
+  - type: 'org'
+    name: 'SMKN 1 Majalengka'
+    role: 'Mitra Pendidikan & Pengguna Sistem'
+    note: 'Institusi mitra pelaksanaan program PKL serta pembinaan siswa kontributor.'
+    tag: 'Mitra SMK'
+    logoSrc: '/images/kegiatan/mitra/smkn1-majalengka.png'
+    logoAlt: 'Logo SMKN 1 Majalengka'
+    isPlaceholder: false
+  - type: 'person'
+    teamId: 'adri-hidayat'
+    role: 'Founder & Web Developer'
+    tag: 'Tim Inti'
+  - type: 'person'
+    teamId: 'nova-apriani'
+    role: 'Project Manager'
+    tag: 'Tim Inti'
+  - type: 'person'
+    teamId: 'febian-eldriano'
+    role: 'UI/UX Designer'
+    tag: 'Tim Inti'
+  - type: 'person'
+    name: 'Kontributor SMK 01'
+    role: 'Full-Stack Developer'
+    note: 'Siswa kontributor proyek dari SMKN 1 Majalengka.'
+    tag: 'Kontributor SMK'
+    isPlaceholder: true
+  - type: 'person'
+    name: 'Kontributor SMK 02'
+    role: 'Full-Stack Developer'
+    note: 'Siswa kontributor proyek dari SMKN 1 Majalengka.'
+    tag: 'Kontributor SMK'
+    isPlaceholder: true
+  - type: 'person'
+    name: 'Kontributor SMK 03'
+    role: 'UI / Frontend Developer'
+    note: 'Siswa kontributor proyek dari SMKN 1 Majalengka.'
+    tag: 'Kontributor SMK'
+    isPlaceholder: true
+---
+
+## Latar Belakang & Tujuan
+
+**E-PKL** adalah proyek pengembangan aplikasi berbasis web bersama **SMKN 1 Majalengka** yang dirancang untuk meningkatkan kinerja dan efisiensi pelaksanaan program tahunan **Praktik Kerja Lapangan (PKL)**.
+
+Lebih dari sekadar membangun perangkat lunak, proyek ini juga berfokus pada **pengembangan sumber daya manusia di lingkungan SMK** — Majastic menampung dan melibatkan langsung siswa-siswa SMK yang telah siap untuk terjun mengerjakan proyek nyata bersama tim inti (2 kontributor *Full-Stack* dan 1 kontributor *UI/Frontend*).
+
+## Cakupan Fitur Utama
+
+Sistem mencakup rangkaian proses operasional PKL secara terpadu:
+- **Seleksi Pra-PKL & Penempatan DUDI:** pencatatan berkas seleksi hingga penempatan kuota mitra industri.
+- **Presensi Harian & Geofencing:** pencatatan *check-in* dan *check-out* menggunakan jam server, validasi radius lokasi, foto kamera web terkompresi (*WebP*), serta alur persetujuan izin/sakit oleh guru pembimbing.
+- **Jurnal Kegiatan & Monitoring Guru:** pencatatan logbook harian siswa, bimbingan laporan, kunjungan monitoring, hingga penilaian dan kelulusan akhir.
+
+## Arsitektur & Efisiensi Penyimpanan
+
+Untuk menjaga kinerja dan efisiensi ruang penyimpanan, versi pertama E-PKL memadukan **basis data relasional (PostgreSQL)** untuk data terstruktur dengan **cloud storage** khusus media foto terkompresi *WebP*. Pendekatan ini dirancang agar mampu menampung operasional penuh **1 jurusan** selama sekitar **5 bulan**, termasuk unggahan foto presensi harian dari sekitar **100 siswa**.

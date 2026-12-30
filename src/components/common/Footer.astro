@@ -1,0 +1,147 @@
+---
+import WhatsAppButton from '@components/common/WhatsAppButton.astro';
+import { SITE } from '@data/site';
+import { localizePath, type Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const homeUrl = localizePath('/', locale);
+const workUrl = localizePath('/kegiatan', locale);
+const teamUrl = localizePath('/team', locale);
+
+const isId = locale === 'id';
+const gatewayLabel = isId ? 'Masuk ke Majastic Web' : 'Enter Majastic Web';
+
+const footerLinks = [
+  { label: t.nav.work, href: workUrl },
+  { label: t.nav.services, href: `${homeUrl}#services` },
+  { label: t.nav.about, href: `${homeUrl}#about` },
+  { label: t.nav.team, href: teamUrl },
+  { label: t.nav.contact, href: `${homeUrl}#contact` },
+];
+---
+
+<!-- Night Horizon Footer: transparent overlay aligned with the grounded Citadel horizon -->
+<footer
+  data-site-footer
+  class="relative z-10 bg-transparent text-[#f4f1ea]"
+>
+  <!-- Diegetic Interactive Hit Target over the Central Gateway Tower (Desktop + Tablet) -->
+  <button
+    type="button"
+    data-gateway-trigger="tower"
+    aria-label={gatewayLabel}
+    class="gateway-hotspot group absolute bottom-16 left-1/2 z-20 hidden h-[296px] w-[196px] -translate-x-1/2 cursor-pointer flex-col items-center justify-start pt-0 focus-visible:outline-none md:flex"
+  >
+    <span class="gateway-label flex translate-y-2 flex-col items-center gap-1.5 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+      <span class="font-[family-name:var(--font-mono)] text-[9px] tracking-[0.18em] text-[#a9f3f8]/82 uppercase drop-shadow-[0_2px_10px_rgba(3,5,8,0.95)]">
+        {isId ? 'Klik menara' : 'Click tower'}
+      </span>
+      <span class="gateway-pill inline-flex items-center gap-2 rounded-full border border-[#a9f3f8]/42 bg-[#05080f]/94 px-3.5 py-1.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] whitespace-nowrap text-[#ccf8fb] uppercase transition-all duration-300 group-hover:border-[#ccf8fb]/75">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#a9f3f8] shadow-[0_0_8px_rgba(169,243,248,0.95)]" aria-hidden="true"></span>
+        <span>{gatewayLabel}</span>
+        <span aria-hidden="true">↗</span>
+      </span>
+    </span>
+  </button>
+
+  <div
+    data-footer-content
+    class="container-majastic relative z-10 pt-24 pb-12 sm:pt-36 sm:pb-14 lg:pt-48"
+  >
+    <!-- Direct Copy-Email & Jakarta Clock Row -->
+    <div class="flex flex-col justify-between gap-10 pb-14 lg:flex-row lg:items-end">
+      <div class="space-y-3">
+        <p class="inline-flex items-center gap-2.5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.2em] text-[#d4c27f] uppercase">
+          <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+          <span>{t.footer.ctaEyebrow}</span>
+        </p>
+
+        <button
+          type="button"
+          data-copy-email={SITE.email}
+          data-copy-hint={t.footer.copyHint}
+          data-copied-label={t.footer.copiedLabel}
+          class="group block cursor-pointer text-left"
+        >
+          <span class="hero-title-gradient block font-[family-name:var(--font-display)] text-[clamp(1.6rem,3.8vw,3.1rem)] leading-[1.08] font-medium tracking-[-0.025em] drop-shadow-[0_4px_24px_rgba(3,5,8,0.85)] transition-opacity group-hover:opacity-80">
+            {SITE.email}
+          </span>
+          <span
+            data-copy-status
+            class="mt-2 inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[11px] text-[#a8a298] transition-colors group-hover:text-[#ccf8fb]"
+          >
+            {t.footer.copyHint}
+          </span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-4 lg:items-end">
+        <div class="inline-flex items-center gap-2.5 rounded-full border border-white/[0.14] bg-[#070b12]/72 px-4 py-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.1em] text-[#a9f3f8] backdrop-blur-md">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#a9f3f8] shadow-[0_0_8px_rgba(169,243,248,0.9)]" aria-hidden="true"></span>
+          <span class="text-[#a8a298]">JAKARTA, ID</span>
+          <span aria-hidden="true">•</span>
+          <span data-jakarta-clock>--:--:-- WIB</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 font-[family-name:var(--font-display)] text-xs font-medium text-[#c2bdb3]">
+          {
+            SITE.socials.map((item) => (
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="transition-colors hover:text-[#ccf8fb]"
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <WhatsAppButton locale={locale} variant="compact" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean Horizontal Footer Navigation Bar (includes clear accessible Majastic Web doorway link) -->
+    <div class="flex flex-col items-center justify-between gap-4 border-t border-white/[0.12] pt-7 text-center sm:flex-row sm:text-left">
+      <p class="font-[family-name:var(--font-display)] text-xs text-[#a8a298]">{t.footer.rights}</p>
+
+      <nav aria-label="Footer" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 font-[family-name:var(--font-display)] text-xs text-[#c2bdb3]">
+        {
+          footerLinks.map((link) => (
+            <>
+              <a href={link.href} class="transition-colors hover:text-[#ccf8fb]">
+                {link.label}
+              </a>
+              <span class="text-white/25" aria-hidden="true">•</span>
+            </>
+          ))
+        }
+        <button
+          type="button"
+          data-gateway-trigger="footer"
+          class="cursor-pointer font-medium text-[#a9f3f8] transition-colors hover:text-white"
+        >
+          Majastic Web ↗
+        </button>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  [data-site-footer][data-gateway-spotlight='true'] .gateway-label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  [data-site-footer][data-gateway-spotlight='true'] .gateway-pill {
+    border-color: rgba(204, 248, 251, 0.7);
+    box-shadow: 0 0 28px -4px rgba(169, 243, 248, 0.32);
+  }
+</style>

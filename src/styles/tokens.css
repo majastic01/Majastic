@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Majastic Studio Design Tokens
+   Matched directly to CP MAJASTIC Figma prototype + Moonlit Nusantara Astrolabe
+   ========================================================================== */
+
+:root {
+  /* Base Surfaces (Ultra-Minimal Dark Luxury Obsidian) */
+  --color-bg: #05070b;
+  --color-bg-elevated: #0b0e14;
+  --color-card: #0f1219;
+  --color-pill-bg: #0c1524;
+  --color-surface: rgba(19, 22, 28, 0.78);
+  --color-surface-hover: rgba(24, 29, 38, 0.88);
+
+  /* Borders */
+  --color-border: #27272a;
+  --color-border-subtle: #3a3a3a;
+  --color-border-cyan: rgba(169, 243, 248, 0.4);
+  --color-border-strong: rgba(169, 243, 248, 0.6);
+
+  /* Text Hierarchy (Warm Parchment Ivory + Stone Gray from Figma) */
+  --color-text: #f4f1ea;
+  --color-text-muted: #a8a298;
+  --color-text-subtle: #8e8a82;
+  --color-ink-dark: #0d1623;
+  --color-ink-deep: #1f1700;
+
+  /* Signature Accents (Glacial Cyan + Celestial Periwinkle from Figma) */
+  --color-accent: #a9f3f8;
+  --color-accent-bright: #ccf8fb;
+  --color-accent-2: #bfcdff;
+  --color-accent-warm: #d4a95e; /* Faint antique gold glint inside Nusantara astrolabe */
+
+  --gradient-brand: linear-gradient(90deg, #a9f3f8 0%, #bfcdff 100%);
+  --gradient-cta: linear-gradient(90deg, rgba(204, 248, 251, 1) 0%, rgba(191, 205, 255, 0.9) 100%);
+  --gradient-hero: linear-gradient(155deg, #ffffff 8%, #ccf8fb 54%, #a9f3f8 96%);
+
+  /* Typography (Luxury Editorial Display + Technical Mono + Clean Body) */
+  --font-display: 'Space Grotesk Variable', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Raleway Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Spline Sans Mono Variable', ui-monospace, SFMono-Regular, monospace;
+
+  --text-hero: clamp(2.85rem, 6.8vw, 6.35rem);
+  --text-h1: clamp(2.25rem, 4.6vw, 4.1rem);
+  --text-h2: clamp(1.85rem, 3.2vw, 2.85rem);
+  --text-h3: clamp(1.15rem, 1.6vw, 1.5rem);
+  --text-lead: clamp(1rem, 1.2vw, 1.15rem);
+  --text-body: clamp(0.9375rem, 1vw, 0.98rem);
+
+  /* Layout & Spacing */
+  --container-max: 1440px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --section-space: clamp(5rem, 9vw, 8.5rem);
+
+  /* Motion */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Layering (z-index) */
+  --z-webgl: 0;
+  --z-content: 10;
+  --z-header: 40;
+  --z-cursor: 60;
+  --z-transition: 80;
+  --z-preloader: 100;
+}
+
+/* Ready hook if Majastic adds a light theme toggle in the future */
+:root[data-theme='light'] {
+  --color-bg: #f4f1ea;
+  --color-bg-elevated: #fbf9f4;
+  --color-card: #ffffff;
+  --color-pill-bg: #e7f4f6;
+  --color-surface: rgba(255, 255, 255, 0.85);
+  --color-surface-hover: #ffffff;
+  --color-border: rgba(14, 16, 20, 0.14);
+  --color-text: #0e1014;
+  --color-text-muted: #4c4a45;
+  --color-text-subtle: #736f67;
+  --color-accent: #0c7f8a;
+  --color-accent-bright: #0c6f7a;
+  --color-accent-2: #4158b8;
+}

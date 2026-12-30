@@ -1,0 +1,311 @@
+---
+import { SITE } from '@data/site';
+import { LOCALES, LOCALE_LABELS, localizePath, type Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+const t = getDictionary(locale);
+const homeUrl = localizePath('/', locale);
+const workUrl = localizePath('/kegiatan', locale);
+const teamUrl = localizePath('/team', locale);
+
+const isHome = currentPath === '/' || currentPath === '/en' || currentPath === '/en/';
+const sectionHref = (hash: string) => (isHome ? hash : `${homeUrl}${hash}`);
+
+const drawerLinks = [
+  { num: '01', label: t.nav.home, href: sectionHref('#home') },
+  { num: '02', label: t.nav.about, href: sectionHref('#about') },
+  { num: '03', label: t.nav.services, href: sectionHref('#services') },
+  { num: '04', label: t.nav.work, href: workUrl },
+  { num: '05', label: t.nav.team, href: teamUrl },
+  { num: '06', label: t.nav.contact, href: sectionHref('#contact') },
+];
+---
+
+<header
+  data-site-header
+  data-scrolled="false"
+  data-menu-open="false"
+  class="site-header fixed top-0 right-0 left-0 z-50 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-400"
+>
+  <div class="container-majastic flex h-20 items-center justify-between gap-6">
+    <!-- Official Majastic Studio Logo (split mark + wordmark keeping pixel-exact original kerning) -->
+    <a
+      href={homeUrl}
+      aria-label={`${SITE.legalName} — Home`}
+      class="nav-logo-shell group inline-flex items-center rounded-full border border-transparent bg-transparent transition-all duration-300"
+    >
+      <span
+        data-navbar-logo
+        class="nav-logo relative block h-10 w-auto shrink-0 select-none transition-all duration-300 group-hover:drop-shadow-[0_0_12px_rgba(169,243,248,0.45)] sm:h-11"
+        style="aspect-ratio: 597 / 399;"
+      >
+        <picture
+          data-navbar-mark
+          class="absolute block"
+          style="left: 1.005%; top: 2.005%; width: 57.789%; height: 95.99%;"
+        >
+          <source srcset="/images/majastic-mark.webp" type="image/webp" />
+          <img
+            src="/images/majastic-mark.png"
+            alt=""
+            width="345"
+            height="383"
+            decoding="sync"
+            class="nav-logo-piece block h-full w-full object-contain brightness-110 transition-[filter] duration-300"
+          />
+        </picture>
+
+        <span
+          data-navbar-wordmark-clip
+          class="absolute block overflow-hidden"
+          style="left: 55.779%; top: 44.361%; width: 42.881%; height: 27.318%;"
+        >
+          <picture data-navbar-wordmark class="block h-full w-full will-change-transform">
+            <source srcset="/images/majastic-wordmark.webp" type="image/webp" />
+            <img
+              src="/images/majastic-wordmark.png"
+              alt={SITE.legalName}
+              width="256"
+              height="109"
+              decoding="sync"
+              class="nav-logo-piece block h-full w-full object-contain brightness-110 transition-[filter] duration-300"
+            />
+          </picture>
+        </span>
+      </span>
+    </a>
+
+    <!-- Expanded Primary Links (visible calmly at top y = 0; tucks away on scroll like fantasy.co) -->
+    <nav
+      aria-label="Primary"
+      class="nav-inline-links hidden items-center gap-7 font-[family-name:var(--font-display)] text-[13px] font-medium tracking-[0.02em] text-white/82 transition-all duration-300 lg:flex"
+    >
+      <a href={sectionHref('#home')} class="transition-colors hover:text-[#ccf8fb]">
+        {t.nav.home}
+      </a>
+      <a href={sectionHref('#about')} class="transition-colors hover:text-[#ccf8fb]">
+        {t.nav.about}
+      </a>
+      <a href={sectionHref('#services')} class="transition-colors hover:text-[#ccf8fb]">
+        {t.nav.services}
+      </a>
+      <a href={sectionHref('#workflow')} class="transition-colors hover:text-[#ccf8fb]">
+        {t.nav.workflow}
+      </a>
+      <a href={workUrl} class="transition-colors hover:text-[#ccf8fb]">
+        {t.nav.work}
+      </a>
+      <a href={teamUrl} class="transition-colors hover:text-[#ccf8fb]">
+        {t.nav.team}
+      </a>
+      <a href={sectionHref('#contact')} class="transition-colors hover:text-[#ccf8fb]">
+        {t.nav.contact}
+      </a>
+    </nav>
+
+    <!-- Right Controls: Language Switcher + CTA at top, compact frosted Menu pill when scrolled or mobile -->
+    <div class="flex items-center gap-3">
+      <div
+        class="nav-inline-actions hidden items-center gap-3 transition-all duration-300 lg:flex"
+      >
+        <div
+          class="inline-flex items-center rounded border border-white/[0.12] bg-[#0a0d12]/70 p-0.5 font-[family-name:var(--font-display)] text-[11px] font-medium backdrop-blur-md"
+          aria-label="Language switcher"
+        >
+          {
+            LOCALES.map((targetLocale) => {
+              const active = targetLocale === locale;
+              return (
+                <a
+                  href={localizePath(currentPath, targetLocale)}
+                  hreflang={LOCALE_LABELS[targetLocale].htmlLang}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'rounded-sm px-2.5 py-1 transition-colors',
+                    active
+                      ? 'bg-[#ccf8fb] font-semibold text-[#0d1623]'
+                      : 'text-[#a8a298] hover:text-white',
+                  ]}
+                >
+                  {LOCALE_LABELS[targetLocale].short}
+                </a>
+              );
+            })
+          }
+        </div>
+
+        <a
+          href={sectionHref('#contact')}
+          data-magnetic
+          class="inline-flex items-center gap-2 rounded-[5px] border border-[#a9f3f8]/40 bg-[#0c1524]/70 px-4 py-2 font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.04em] text-[#f4f1ea] backdrop-blur-md transition-colors hover:border-[#ccf8fb] hover:bg-[#a9f3f8]/15"
+        >
+          <span>{t.nav.cta}</span>
+          <span class="text-[#a9f3f8]" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <!-- Compact Frosted Pill Menu Toggle (always on mobile, smoothly appears on desktop scroll) -->
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="majastic-menu-drawer"
+        aria-label={t.nav.menu}
+        class="nav-menu-pill inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white/[0.16] bg-[#14171e]/72 px-4 py-2 font-[family-name:var(--font-display)] text-xs font-medium tracking-[0.06em] text-[#f4f1ea] backdrop-blur-xl transition-all duration-300 hover:border-[#a9f3f8]/55 hover:text-[#ccf8fb]"
+      >
+        <span data-menu-label class="menu-pill-text">{t.nav.menu}</span>
+        <span class="menu-bars flex w-3.5 flex-col gap-[3.5px]" aria-hidden="true">
+          <span class="block h-[1.5px] w-full bg-current transition-transform duration-300"></span>
+          <span class="block h-[1.5px] w-full bg-current transition-transform duration-300"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Full-screen Calm Editorial Menu Drawer -->
+<div
+  id="majastic-menu-drawer"
+  data-menu-drawer
+  aria-hidden="true"
+  class="menu-drawer pointer-events-none fixed inset-0 z-40 flex flex-col justify-between bg-[#05070b]/96 px-6 pt-28 pb-10 opacity-0 backdrop-blur-2xl transition-opacity duration-400 sm:px-12 lg:px-16"
+>
+  <div class="container-majastic flex flex-1 flex-col justify-center">
+    <nav aria-label="Menu" class="grid gap-3 sm:gap-4">
+      {
+        drawerLinks.map((item) => (
+          <a
+            href={item.href}
+            data-menu-link
+            class="group flex items-baseline gap-5 border-b border-white/[0.08] py-3 transition-colors hover:border-[#a9f3f8]/40 sm:py-4"
+          >
+            <span class="font-[family-name:var(--font-mono)] text-xs tracking-[0.14em] text-[#8e8a82] transition-colors group-hover:text-[#d4c27f]">
+              {item.num}
+            </span>
+            <span class="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,4rem)] leading-[1.08] font-medium tracking-[-0.025em] text-[#f4f1ea]/88 transition-all duration-300 group-hover:translate-x-2 group-hover:text-[#ccf8fb]">
+              {item.label}
+            </span>
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+
+  <div class="container-majastic flex flex-col items-start justify-between gap-6 border-t border-white/[0.1] pt-6 sm:flex-row sm:items-center">
+    <div class="flex flex-wrap items-center gap-6">
+      <a
+        href={`mailto:${SITE.email}`}
+        class="font-[family-name:var(--font-display)] text-sm text-[#f4f1ea] transition-colors hover:text-[#ccf8fb]"
+      >
+        {SITE.email}
+      </a>
+      <button
+        type="button"
+        data-gateway-trigger="menu"
+        class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#a9f3f8]/35 bg-[#a9f3f8]/[0.08] px-3.5 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[#ccf8fb] uppercase transition-colors hover:bg-[#a9f3f8]/18"
+      >
+        <span>Majastic Web</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+      <span class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.1em] text-[#8e8a82]">
+        JAKARTA, ID
+      </span>
+    </div>
+
+    <div
+      class="inline-flex items-center rounded border border-white/[0.12] bg-[#0e1014] p-0.5 font-[family-name:var(--font-display)] text-xs font-medium"
+      aria-label="Language switcher"
+    >
+      {
+        LOCALES.map((targetLocale) => {
+          const active = targetLocale === locale;
+          return (
+            <a
+              href={localizePath(currentPath, targetLocale)}
+              hreflang={LOCALE_LABELS[targetLocale].htmlLang}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'rounded-sm px-3 py-1 transition-colors',
+                active
+                  ? 'bg-[#ccf8fb] font-semibold text-[#0d1623]'
+                  : 'text-[#a8a298] hover:text-white',
+              ]}
+            >
+              {LOCALE_LABELS[targetLocale].short}
+            </a>
+          );
+        })
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-header[data-scrolled='false'] {
+    background-color: transparent;
+    border-bottom: 1px solid transparent;
+  }
+
+  /* On desktop at y=0 keep full links visible & Menu pill quietly tucked */
+  @media (min-width: 1024px) {
+    .site-header[data-scrolled='false'] .nav-menu-pill {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+    }
+
+    .site-header[data-scrolled='true'] .nav-inline-links,
+    .site-header[data-scrolled='true'] .nav-inline-actions,
+    .site-header[data-menu-open='true'] .nav-inline-links,
+    .site-header[data-menu-open='true'] .nav-inline-actions {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+    }
+
+    .site-header[data-scrolled='true'] .nav-menu-pill,
+    .site-header[data-menu-open='true'] .nav-menu-pill {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+  }
+
+  /* Compact logo inside a matching frosted pill when scrolled so it never clashes with body text */
+  .site-header[data-scrolled='true'] .nav-logo {
+    height: 2rem;
+  }
+
+  .site-header[data-scrolled='true'][data-menu-open='false'] .nav-logo-shell {
+    border-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(11, 14, 20, 0.74);
+    padding: 0.35rem 0.85rem;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.75);
+  }
+
+  .site-header[data-scrolled='true'] .menu-pill-text {
+    display: none;
+  }
+
+  /* Open menu drawer cross transform */
+  .site-header[data-menu-open='true'] .menu-bars span:first-child {
+    transform: translateY(2.5px) rotate(45deg);
+  }
+
+  .site-header[data-menu-open='true'] .menu-bars span:last-child {
+    transform: translateY(-2.5px) rotate(-45deg);
+  }
+
+  .menu-drawer[data-open='true'] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+</style>

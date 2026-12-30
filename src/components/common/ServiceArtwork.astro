@@ -1,0 +1,152 @@
+---
+interface Props {
+  variant: 'game' | 'web' | 'creative';
+  size?: 'compact' | 'stage';
+}
+
+const { variant, size = 'compact' } = Astro.props;
+const isStage = size === 'stage';
+---
+
+<div
+  class:list={[
+    'relative flex w-full items-center justify-center overflow-hidden',
+    isStage ? 'h-full min-h-[300px] lg:min-h-[460px]' : 'h-56 border-b border-[#27272a] bg-[#06080c]',
+  ]}
+  aria-hidden="true"
+>
+  <!-- Ambient directional glow tuned to Majastic palette -->
+  <div
+    class="pointer-events-none absolute inset-0 opacity-75 transition-opacity duration-700"
+    style={variant === 'game'
+      ? 'background: radial-gradient(58% 58% at 52% 48%, rgba(169,243,248,0.22), rgba(16,50,66,0.12) 48%, transparent 74%);'
+      : variant === 'web'
+        ? 'background: radial-gradient(58% 58% at 52% 46%, rgba(191,205,255,0.24), rgba(24,35,61,0.14) 50%, transparent 74%);'
+        : 'background: radial-gradient(58% 58% at 52% 50%, rgba(212,194,127,0.22), rgba(169,243,248,0.08) 46%, transparent 74%);'}
+  >
+  </div>
+
+  <!-- Whisper-quiet drafting grid -->
+  {
+    !isStage && (
+      <div
+        class="pointer-events-none absolute inset-0 opacity-18"
+        style="background-image: linear-gradient(to right, rgba(169,243,248,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(169,243,248,0.18) 1px, transparent 1px); background-size: 36px 36px;"
+      />
+    )
+  }
+
+  {
+    variant === 'game' && (
+      <svg
+        viewBox="0 0 480 420"
+        class:list={[
+          'relative w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]',
+          isStage ? 'max-w-[540px]' : 'max-w-[300px]',
+        ]}
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="stage-game-core" x1="240" y1="70" x2="240" y2="350" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e8fdff" stop-opacity="0.92" />
+            <stop offset="50%" stop-color="#a9f3f8" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#0b2430" stop-opacity="0.08" />
+          </linearGradient>
+        </defs>
+        {/* Layered orbital rings */}
+        <circle cx="240" cy="210" r="168" stroke="#a9f3f8" stroke-opacity="0.14" stroke-dasharray="3 8" />
+        <circle cx="240" cy="210" r="134" stroke="#bfcdff" stroke-opacity="0.24" />
+        <ellipse cx="240" cy="210" rx="184" ry="62" stroke="#a9f3f8" stroke-opacity="0.22" transform="rotate(-14 240 210)" />
+        {/* Architectural diamond citadel monolith */}
+        <polygon points="240,56 340,178 240,364 140,178" fill="url(#stage-game-core)" stroke="#ccf8fb" stroke-width="1.4" stroke-opacity="0.72" />
+        <polygon points="240,56 290,178 240,364 190,178" stroke="#bfcdff" stroke-width="1" stroke-opacity="0.52" />
+        <line x1="140" y1="178" x2="340" y2="178" stroke="#ccf8fb" stroke-opacity="0.5" />
+        <line x1="240" y1="28" x2="240" y2="392" stroke="#a9f3f8" stroke-opacity="0.28" stroke-dasharray="2 6" />
+        <circle cx="240" cy="178" r="7" fill="#f4f1ea" />
+        <circle cx="240" cy="178" r="20" stroke="#ccf8fb" stroke-opacity="0.45" />
+        <circle cx="76" cy="252" r="4" fill="#ccf8fb" />
+        <circle cx="406" cy="168" r="3.5" fill="#d4c27f" />
+      </svg>
+    )
+  }
+
+  {
+    variant === 'web' && (
+      <svg
+        viewBox="0 0 520 380"
+        class:list={[
+          'relative w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]',
+          isStage ? 'max-w-[580px]' : 'max-w-[320px]',
+        ]}
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="stage-web-wave" x1="88" y1="240" x2="432" y2="140" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#a9f3f8" />
+            <stop offset="1" stop-color="#bfcdff" />
+          </linearGradient>
+          <linearGradient id="stage-web-surface" x1="260" y1="54" x2="260" y2="326" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1a243b" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#090d16" stop-opacity="0.92" />
+          </linearGradient>
+        </defs>
+        {/* Tilted architectural browser stage */}
+        <g transform="rotate(-3 260 190)">
+          <rect x="44" y="54" width="432" height="272" rx="18" fill="url(#stage-web-surface)" stroke="#bfcdff" stroke-opacity="0.34" stroke-width="1.2" />
+          <line x1="44" y1="98" x2="476" y2="98" stroke="#bfcdff" stroke-opacity="0.18" />
+          <circle cx="74" cy="76" r="4" fill="#a9f3f8" fill-opacity="0.82" />
+          <circle cx="92" cy="76" r="4" fill="#bfcdff" fill-opacity="0.6" />
+          <circle cx="110" cy="76" r="4" fill="#f4f1ea" fill-opacity="0.32" />
+          <rect x="336" y="70" width="110" height="12" rx="6" fill="#bfcdff" fill-opacity="0.14" />
+          {/* Editorial grid skeleton */}
+          <rect x="78" y="132" width="154" height="18" rx="4" fill="#f4f1ea" fill-opacity="0.18" />
+          <rect x="78" y="164" width="108" height="9" rx="3" fill="#a9f3f8" fill-opacity="0.28" />
+          <rect x="78" y="218" width="160" height="72" rx="10" stroke="#bfcdff" stroke-opacity="0.22" fill="#0d1424" fill-opacity="0.5" />
+          <rect x="262" y="132" width="180" height="158" rx="10" stroke="#a9f3f8" stroke-opacity="0.2" fill="#0b1120" fill-opacity="0.45" />
+          {/* Fluid motion curve overlay */}
+          <path
+            d="M84 268 C154 166, 232 292, 312 182 C364 114, 412 162, 438 144"
+            stroke="url(#stage-web-wave)"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="312" cy="182" r="6" fill="#ccf8fb" />
+          <circle cx="312" cy="182" r="16" stroke="#a9f3f8" stroke-opacity="0.38" />
+        </g>
+      </svg>
+    )
+  }
+
+  {
+    variant === 'creative' && (
+      <svg
+        viewBox="0 0 480 420"
+        class:list={[
+          'relative w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]',
+          isStage ? 'max-w-[520px]' : 'max-w-[300px]',
+        ]}
+        fill="none"
+      >
+        <defs>
+          <radialGradient id="stage-gold-core" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f0dfab" stop-opacity="0.28" />
+            <stop offset="55%" stop-color="#d4c27f" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="#05070b" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="240" cy="210" r="176" fill="url(#stage-gold-core)" />
+        {/* Restrained 3-fold Nusantara sacred geometry echoing user's custom sigil */}
+        <circle cx="240" cy="210" r="158" stroke="#d4c27f" stroke-opacity="0.46" stroke-width="1.2" />
+        <circle cx="240" cy="210" r="142" stroke="#a9f3f8" stroke-opacity="0.22" stroke-dasharray="3 7" />
+        <circle cx="240" cy="210" r="112" stroke="#d4c27f" stroke-opacity="0.32" />
+        <polygon points="240,68 362,280 118,280" stroke="#d4c27f" stroke-width="1.5" stroke-linejoin="round" stroke-opacity="0.72" />
+        <polygon points="240,104 332,262 148,262" stroke="#9ab89c" stroke-opacity="0.48" stroke-width="1" stroke-linejoin="round" />
+        <circle cx="240" cy="210" r="36" stroke="#a9f3f8" stroke-opacity="0.58" />
+        <path d="M240,180 L266,226 C252,219 245,216 240,216 C235,216 228,219 214,226 Z" fill="#f0dfab" fill-opacity="0.88" />
+        <circle cx="240" cy="68" r="4.5" fill="#f0dfab" />
+        <circle cx="362" cy="280" r="4.5" fill="#d4c27f" />
+        <circle cx="118" cy="280" r="4.5" fill="#d4c27f" />
+      </svg>
+    )
+  }
+</div>

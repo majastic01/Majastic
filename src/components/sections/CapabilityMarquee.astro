@@ -1,0 +1,123 @@
+---
+import type { Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+
+const cards = {
+  id: [
+    { tag: '01', label: 'Worldbuilding & IP', sub: 'Game Fantasi Nusantara (Internal)', tone: 'gold' },
+    { tag: '02', label: 'Interactive Narrative', sub: 'Atmosfer, Mekanika & Cerita', tone: 'gold' },
+    { tag: '03', label: 'Majastic Games', sub: 'Dalam Pengembangan • Bukan Komisi', tone: 'cyan' },
+    { tag: '04', label: 'Majastic Web', sub: 'Layanan Web untuk Klien & Brand', tone: 'periwinkle' },
+    { tag: '05', label: 'Web Engineering', sub: 'Website Modern Cepat & Responsif', tone: 'cyan' },
+    { tag: '06', label: 'UI/UX & Art Direction', sub: 'Identitas Visual & Sistem Desain', tone: 'periwinkle' },
+  ],
+  en: [
+    { tag: '01', label: 'Worldbuilding & IP', sub: 'Nusantara Fantasy (Internal)', tone: 'gold' },
+    { tag: '02', label: 'Interactive Narrative', sub: 'Atmosphere, Mechanics & Lore', tone: 'gold' },
+    { tag: '03', label: 'Majastic Games', sub: 'In Development • Not for Hire', tone: 'cyan' },
+    { tag: '04', label: 'Majastic Web', sub: 'Client Web Engineering Unit', tone: 'periwinkle' },
+    { tag: '05', label: 'Web Engineering', sub: 'Fast & Responsive Modern Web', tone: 'cyan' },
+    { tag: '06', label: 'UI/UX & Art Direction', sub: 'Visual Identity & Design Systems', tone: 'periwinkle' },
+  ],
+}[locale];
+
+const glowBg = (tone: string) => {
+  if (tone === 'gold') return 'radial-gradient(65% 65% at 72% 28%, rgba(212,194,127,0.16), transparent 72%)';
+  if (tone === 'periwinkle') return 'radial-gradient(65% 65% at 30% 72%, rgba(191,205,255,0.16), transparent 72%)';
+  return 'radial-gradient(65% 65% at 50% 35%, rgba(169,243,248,0.16), transparent 72%)';
+};
+---
+
+<section class="relative z-10 py-24 sm:py-32 lg:py-40">
+  <div class="container-majastic">
+    <div class="grid gap-5 md:grid-cols-3 md:gap-6">
+      <div data-stagger-group class="flex flex-col gap-5 md:gap-6">
+        {
+          cards.slice(0, 2).map((card) => (
+            <div
+              data-stagger-item
+              class="studio-card group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-2xl p-7 lg:min-h-[230px]"
+            >
+              <div class="pointer-events-none absolute inset-0 opacity-75 transition-opacity duration-500 group-hover:opacity-100" style={`background: ${glowBg(card.tone)};`} aria-hidden="true" />
+              <div class="relative flex items-center justify-between">
+                <span class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-[#8e8a82]">{card.tag}</span>
+                <span class="h-1.5 w-1.5 rotate-45 bg-[#d4c27f]/75 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
+              </div>
+              <div class="relative space-y-1.5">
+                <p class="font-[family-name:var(--font-display)] text-xl font-medium tracking-[-0.015em] text-[#f4f1ea] sm:text-2xl">
+                  {card.label}
+                </p>
+                <p class="text-sm text-[#a8a298]">{card.sub}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div data-stagger-group class="flex flex-col justify-between gap-5 md:gap-6">
+        <div
+          data-stagger-item
+          class="studio-card group relative flex min-h-[140px] flex-col justify-between overflow-hidden rounded-2xl p-6"
+        >
+          <div class="pointer-events-none absolute inset-0 opacity-70" style={`background: ${glowBg(cards[2].tone)};`} aria-hidden="true" />
+          <span class="relative font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-[#8e8a82]">{cards[2].tag}</span>
+          <p class="relative font-[family-name:var(--font-display)] text-lg font-medium text-[#f4f1ea] sm:text-xl">
+            {cards[2].label}
+            <span class="block text-xs font-normal text-[#a8a298]">{cards[2].sub}</span>
+          </p>
+        </div>
+
+        <div data-reveal class="flex flex-col items-center justify-center px-4 py-10 text-center lg:py-14">
+          <p class="mb-4 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.2em] text-[#d4c27f] uppercase">
+            {t.bento.eyebrow}
+          </p>
+          <p class="max-w-xs font-[family-name:var(--font-display)] text-[clamp(1.2rem,1.9vw,1.6rem)] leading-[1.32] font-medium tracking-[-0.02em] text-[#f4f1ea]">
+            {t.bento.statement}
+          </p>
+        </div>
+
+        <div
+          data-stagger-item
+          class="studio-card group relative flex min-h-[140px] flex-col justify-between overflow-hidden rounded-2xl p-6"
+        >
+          <div class="pointer-events-none absolute inset-0 opacity-70" style={`background: ${glowBg(cards[3].tone)};`} aria-hidden="true" />
+          <span class="relative font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-[#8e8a82]">{cards[3].tag}</span>
+          <p class="relative font-[family-name:var(--font-display)] text-lg font-medium text-[#f4f1ea] sm:text-xl">
+            {cards[3].label}
+            <span class="block text-xs font-normal text-[#a8a298]">{cards[3].sub}</span>
+          </p>
+        </div>
+      </div>
+
+      <div data-stagger-group class="flex flex-col gap-5 md:gap-6">
+        {
+          cards.slice(4, 6).map((card) => (
+            <div
+              data-stagger-item
+              class="studio-card group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-2xl p-7 lg:min-h-[230px]"
+            >
+              <div class="pointer-events-none absolute inset-0 opacity-75 transition-opacity duration-500 group-hover:opacity-100" style={`background: ${glowBg(card.tone)};`} aria-hidden="true" />
+              <div class="relative flex items-center justify-between">
+                <span class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-[#8e8a82]">{card.tag}</span>
+                <span class="h-1.5 w-1.5 rotate-45 bg-[#a9f3f8]/75 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
+              </div>
+              <div class="relative space-y-1.5">
+                <p class="font-[family-name:var(--font-display)] text-xl font-medium tracking-[-0.015em] text-[#f4f1ea] sm:text-2xl">
+                  {card.label}
+                </p>
+                <p class="text-sm text-[#a8a298]">{card.sub}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

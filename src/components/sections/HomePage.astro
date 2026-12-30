@@ -1,0 +1,284 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import HeroAtmosphere from '@components/common/HeroAtmosphere.astro';
+import CapabilityMarquee from '@components/sections/CapabilityMarquee.astro';
+import SelectedActivities from '@components/sections/SelectedActivities.astro';
+import ServicesLedger from '@components/sections/ServicesLedger.astro';
+import WorkflowSerpentine from '@components/sections/WorkflowSerpentine.astro';
+import TeamStrip from '@components/sections/TeamStrip.astro';
+import TriLogoOrb from '@components/common/TriLogoOrb.astro';
+import ContactChatbot from '@components/common/ContactChatbot.astro';
+import WhatsAppButton from '@components/common/WhatsAppButton.astro';
+import { SITE } from '@data/site';
+import type { Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const isId = locale === 'id';
+
+const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
+  if (tone === 'cyan') return 'text-[#ccf8fb]';
+  if (tone === 'gold') return 'text-[#e6c989]';
+  return 'text-[#f4f1ea]';
+};
+---
+
+<BaseLayout locale={locale} sceneMood="home" flushTop={true}>
+  <!-- 1. HERO (Restored Prototype Citadel + 4 3D Crystals + Nusantara Flanking Circles, calmed editorial center) -->
+  <section
+    id="home"
+    class="relative flex min-h-[100svh] flex-col justify-center overflow-hidden pt-28 pb-10"
+  >
+    <HeroAtmosphere />
+
+    <div class="container-majastic relative z-10 flex flex-1 flex-col items-center justify-center text-center">
+      <!-- Quiet tracking eyebrow (replaced heavy boxed pill for calmer luxury) -->
+      <p
+        data-reveal="hero"
+        data-delay="0.04"
+        class="inline-flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.22em] text-[#ccf8fb]/82 uppercase"
+      >
+        <span
+          class="h-1.5 w-1.5 rounded-full bg-[#ccf8fb] shadow-[0_0_10px_rgba(204,248,251,0.9)]"
+          aria-hidden="true"></span>
+        <span>{t.hero.badge}</span>
+      </p>
+
+      <!-- Majestic Centered 2-Line Editorial Display Headline -->
+      <h1
+        data-split-reveal="hero"
+        data-delay="0.12"
+        class="hero-title-gradient mt-8 max-w-5xl font-[family-name:var(--font-display)] text-[length:var(--text-hero)] leading-[1.02] font-semibold tracking-[-0.035em]"
+      >
+        <span class="block sm:whitespace-nowrap">{t.hero.headlineLine1}</span>{' '}
+        <span class="mt-1 block">{t.hero.headlineLine2}</span>
+      </h1>
+
+      <!-- Refined Dual Action CTAs -->
+      <div
+        data-reveal="hero"
+        data-delay="0.26"
+        class="mt-11 flex flex-wrap items-center justify-center gap-4"
+      >
+        <a
+          href="#about"
+          data-magnetic
+          class="btn-majastic-primary inline-flex min-w-[205px] items-center justify-center gap-2.5 rounded-full px-7 py-3.5 font-[family-name:var(--font-display)] text-sm font-semibold tracking-[0.02em]"
+        >
+          <span>{t.hero.primaryCta}</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+
+        <a
+          href="#services"
+          data-magnetic
+          class="btn-majastic-secondary inline-flex min-w-[205px] items-center justify-center rounded-full px-7 py-3.5 font-[family-name:var(--font-display)] text-sm font-semibold tracking-[0.02em]"
+        >
+          <span>{t.hero.secondaryCta}</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Whisper-Quiet Bottom Agency Bar (subtle frosted glass ensures crisp contrast over flanking circles) -->
+    <div
+      data-reveal="hero"
+      data-delay="0.4"
+      class="container-majastic relative z-10 mt-10 flex items-center justify-between gap-4 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#f4f1ea]/82 uppercase"
+    >
+      <span class="inline-flex items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#05070b]/84 px-3.5 py-1.5">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#a9f3f8] shadow-[0_0_8px_rgba(169,243,248,0.85)]" aria-hidden="true"></span>
+        <span>{t.hero.availability}</span>
+      </span>
+
+      <a
+        href="#about"
+        class="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#05070b]/84 px-3.5 py-1.5 text-[#f4f1ea]/82 transition-colors hover:border-[#a9f3f8]/45 hover:text-[#ccf8fb]"
+      >
+        <span>{t.hero.scrollCue}</span>
+        <span aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 2. EDITORIAL TWO-TONE SCROLL-REVEAL STATEMENT (#about — seamless over continuous WebGL sky) -->
+  <section id="about" class="relative z-10 py-28 sm:py-36 lg:py-44">
+    <div class="container-majastic space-y-24 lg:space-y-28">
+      <div class="grid gap-12 lg:grid-cols-12 lg:items-center">
+        <div class="space-y-6 lg:col-span-7">
+          <p
+            data-reveal
+            class="inline-flex items-center gap-2.5 font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.2em] text-[#a9f3f8] uppercase"
+          >
+            <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+            {t.about.eyebrow}
+          </p>
+
+          <h2 class="font-[family-name:var(--font-display)] text-[clamp(1.9rem,3.45vw,3.15rem)] leading-[1.16] font-medium tracking-[-0.025em]">
+            <span class="text-[#f4f1ea]">{t.about.manifestoLead}</span>{' '}
+            <span data-word-reveal class="text-[#f4f1ea]">{t.about.manifestoTail}</span>
+          </h2>
+        </div>
+
+        <!-- Interactive Tri-Logo Astrolabe: Studio (White) · Games (Red) · Web (Blue) -->
+        <div data-reveal class="lg:col-span-5">
+          <TriLogoOrb locale={locale} />
+        </div>
+      </div>
+
+      <!-- Quiet Vision / Philosophy Split + Airy 4-Col Hairline Metrics -->
+      <div class="space-y-16">
+        <div data-reveal class="grid gap-10 border-t border-white/[0.08] pt-12 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            {
+              isId ? (
+                <p class="text-[15.5px] leading-[1.75] text-[#a8a298]">
+                  <strong class="font-medium text-[#f4f1ea]">Majastic Studio</strong> berdiri di{' '}
+                  <strong class="font-medium text-[#f4f1ea]">Jakarta</strong>, awalnya dibentuk
+                  sebagai tim pengembangan game orisinal. Seiring perjalanan, kami berkembang ke
+                  bidang <strong class="font-medium text-[#f4f1ea]">pengembangan website modern</strong>{' '}
+                  — sementara proyek game internal kami terus ditempa di balik layar.
+                </p>
+              ) : (
+                <p class="text-[15.5px] leading-[1.75] text-[#a8a298]">
+                  <strong class="font-medium text-[#f4f1ea]">Majastic Studio</strong> began in{' '}
+                  <strong class="font-medium text-[#f4f1ea]">Jakarta</strong> as an original game
+                  development team. Over time we expanded into{' '}
+                  <strong class="font-medium text-[#f4f1ea]">modern web engineering</strong>, while
+                  our internal game IP quietly continues taking shape behind the scenes.
+                </p>
+              )
+            }
+          </div>
+
+          <div class="grid gap-8 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
+            <div class="space-y-2">
+              <h3 class="font-[family-name:var(--font-display)] text-sm font-medium text-[#f4f1ea]">
+                {t.about.visionTitle}
+              </h3>
+              <p class="text-[14px] leading-relaxed text-[#a8a298]">{t.about.visionBody}</p>
+            </div>
+            <div class="space-y-2">
+              <h3 class="font-[family-name:var(--font-display)] text-sm font-medium text-[#f4f1ea]">
+                {t.about.philosophyTitle}
+              </h3>
+              <p class="text-[14px] leading-relaxed text-[#a8a298]">{t.about.philosophyBody}</p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          data-stagger-group
+          class="grid grid-cols-2 gap-y-10 border-y border-white/[0.1] py-10 lg:grid-cols-4 lg:divide-x lg:divide-white/[0.1]"
+        >
+          {
+            t.about.stats.map((stat, idx) => (
+              <div data-stagger-item class:list={['space-y-2 pr-6', idx > 0 && 'lg:pl-8']}>
+                <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+                  {stat.eyebrow}
+                </p>
+                <div
+                  class:list={[
+                    'font-[family-name:var(--font-display)] text-3xl font-medium tracking-[-0.025em] sm:text-4xl',
+                    metricValueColor(stat.tone),
+                  ]}
+                >
+                  {stat.value}
+                </div>
+                <p class="text-[13.5px] leading-snug text-[#a8a298]">{stat.caption}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ASYMMETRIC 3-COLUMN BENTO CAPABILITY SHOWCASE -->
+  <CapabilityMarquee locale={locale} />
+
+  <!-- 4. FULL-BLEED NUMBERED CHAPTER SERVICES (01 — 03) -->
+  <ServicesLedger locale={locale} />
+
+  <!-- 5. FEATURED INTERNAL IP + ACTIVITIES & COLLABORATIONS -->
+  <SelectedActivities locale={locale} />
+
+  <!-- 6. ALUR KERJA "NGULER" (Signature 5-step winding serpentine path) -->
+  <WorkflowSerpentine locale={locale} />
+
+  <!-- 7. TEAM COLLECTIVE & ECOSYSTEM -->
+  <TeamStrip locale={locale} />
+
+  <!-- 8. SEAMLESS DARK-NIGHT CONTACT (flows directly into the panoramic Citadel city horizon) -->
+  <section id="contact" class="relative z-10 pt-28 pb-16 text-[#f4f1ea] sm:pt-36 sm:pb-20 lg:pt-40">
+    <div class="container-majastic space-y-16 lg:space-y-20">
+      <div class="max-w-4xl space-y-5">
+        <p class="inline-flex items-center gap-2.5 font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.2em] text-[#a9f3f8] uppercase">
+          <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+          <span>{t.contact.eyebrow}</span>
+        </p>
+        <h2
+          data-split-reveal
+          class="font-[family-name:var(--font-display)] text-[clamp(2.4rem,5.2vw,4.5rem)] leading-[1.06] font-medium tracking-[-0.03em]"
+        >
+          <span class="text-[#f4f1ea]">{t.contact.title}</span>{' '}
+          <span class="text-[#8e8a82]">{t.contact.titleMuted}</span>
+        </h2>
+        <p class="max-w-xl text-[15.5px] leading-[1.7] text-[#a8a298]">{t.contact.subtitle}</p>
+      </div>
+
+      <div class="grid gap-14 border-t border-white/[0.1] pt-14 lg:grid-cols-12 lg:items-start">
+        <!-- Studio Info Column -->
+        <div data-reveal class="space-y-7 lg:col-span-4">
+          <div>
+            <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+              {t.contact.emailLabel}
+            </p>
+            <a
+              href={`mailto:${SITE.email}`}
+              class="mt-1 inline-block font-[family-name:var(--font-display)] text-lg font-medium text-[#f4f1ea] transition-colors hover:text-[#ccf8fb]"
+            >
+              {SITE.email}
+            </a>
+          </div>
+
+          <div>
+            <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+              {t.contact.phoneLabel}
+            </p>
+            <div class="mt-2.5">
+              <WhatsAppButton locale={locale} variant="pill" />
+            </div>
+          </div>
+
+          <div>
+            <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+              {t.contact.studioLabel}
+            </p>
+            <p class="mt-1 font-[family-name:var(--font-display)] text-[15.5px] leading-snug text-[#f4f1ea]">
+              {SITE.address}
+            </p>
+          </div>
+
+          <div>
+            <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+              {t.contact.hoursLabel}
+            </p>
+            <p class="mt-1 font-[family-name:var(--font-display)] text-[15.5px] text-[#f4f1ea]">
+              {SITE.hours[locale]}
+            </p>
+          </div>
+        </div>
+
+        <!-- Pure AI Chatbot Console (Gemini via Vercel Serverless Function /api/chat) -->
+        <div data-reveal class="lg:col-span-7 lg:col-start-6">
+          <ContactChatbot locale={locale} />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
