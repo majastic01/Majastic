@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://majastic.studio/sitemap-index.xml
+Sitemap: https://majasticstudio.com/sitemap-index.xml

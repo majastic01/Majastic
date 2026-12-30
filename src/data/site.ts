@@ -1,7 +1,7 @@
 export const SITE = {
   name: 'Majastic',
   legalName: 'Majastic Studio',
-  domain: 'https://majastic.studio',
+  domain: 'https://majasticstudio.com',
   email: 'majastic01@gmail.com',
   // Disimpan ter-encode Base64 agar nomor tidak tampil langsung di teks maupun atribut HTML publik
   whatsappEncoded: 'NjI4MTI4OTQ5MzYwOQ==',

@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import glsl from 'vite-plugin-glsl';
 
-const siteUrl = process.env.PUBLIC_SITE_URL || 'https://majastic.studio';
+const siteUrl = process.env.PUBLIC_SITE_URL || 'https://majasticstudio.com';
 
 export default defineConfig({
   site: siteUrl,
