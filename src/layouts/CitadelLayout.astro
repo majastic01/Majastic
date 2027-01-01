@@ -1,0 +1,41 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/spline-sans-mono';
+import '@fontsource-variable/raleway';
+import '@styles/global.css';
+
+import { LOCALE_LABELS, type Locale } from '@i18n/config';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+}
+
+const { locale, title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={LOCALE_LABELS[locale].htmlLang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#05070b" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+  </head>
+
+  <body class="h-[100dvh] w-screen overflow-hidden bg-[#05070b] text-[#f4f1ea] antialiased">
+    <slot />
+
+    <script>
+      import { bootCitadelExperience } from '@scripts/citadel/citadelApp';
+      bootCitadelExperience();
+    </script>
+  </body>
+</html>

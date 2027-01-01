@@ -1,0 +1,1748 @@
+---
+import CitadelLayout from '@layouts/CitadelLayout.astro';
+import TriLogoOrb from '@components/common/TriLogoOrb.astro';
+import ServicesLedger from '@components/sections/ServicesLedger.astro';
+import SelectedActivities from '@components/sections/SelectedActivities.astro';
+import TeamStrip from '@components/sections/TeamStrip.astro';
+import ContactChatbot from '@components/common/ContactChatbot.astro';
+import WhatsAppButton from '@components/common/WhatsAppButton.astro';
+import {
+  CITADEL_DISTRICTS,
+  CITADEL_SUB_TARGETS,
+  STUDIO_CHRONICLE_ENTRIES,
+} from '@data/citadelDistricts';
+import {
+  AGORA_EXPANSION_SLOTS,
+  KALAWARSA_CODEX_TABS,
+  PROJECT_RADAR_ITEMS,
+  RHYTHM_COMPARATOR_TABS,
+  STACK_AND_METHODS,
+  TECH_FLEET_CATEGORIES,
+  TECH_FLEET_TOOLS,
+  VILLAGE_WHISPERS,
+  WEB_SCOPE_OPTIONS,
+} from '@data/citadelContent';
+import { WORKFLOW_STEPS } from '@data/workflow';
+import { SITE } from '@data/site';
+import { localizePath, type Locale } from '@i18n/config';
+import { getDictionary } from '@i18n/dictionaries';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const isId = locale === 'id';
+
+const homeHref = localizePath('/', locale);
+const switchLocale: Locale = isId ? 'en' : 'id';
+const switchHref = switchLocale === 'en' ? '/en/citadel' : '/citadel';
+const kalawarsaHref = localizePath('/kegiatan/kalawarsa', locale);
+
+const pageTitle = isId
+  ? 'Acropolis of Majastic 3D (Prototipe) — Majastic Studio'
+  : 'Acropolis of Majastic 3D (Prototype) — Majastic Studio';
+const pageDescription = isId
+  ? 'Jelajahi kompleks tebing melayang 3D Acropolis of Majastic (Pakuan Pajajaran × Athena × Sparta) milik Majastic Studio.'
+  : 'Explore Majastic Studio’s interactive floating 3D Acropolis of Majastic sanctuary.';
+
+const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
+  if (tone === 'cyan') return 'text-[#ccf8fb]';
+  if (tone === 'gold') return 'text-[#e6c989]';
+  return 'text-[#f4f1ea]';
+};
+---
+
+<CitadelLayout locale={locale} title={pageTitle} description={pageDescription}>
+  <div data-citadel-root class="relative h-[100dvh] w-screen overflow-hidden select-none">
+    <!-- FULL-VIEWPORT 3D NEO-PAJAJARAN CITADEL CANVAS -->
+    <canvas
+      id="citadel-canvas"
+      class="block h-full w-full cursor-grab touch-none"
+      aria-label={isId ? 'Peta Kota 3D Neo-Pajajaran Majastic' : 'Majastic 3D Neo-Pajajaran City Map'}
+    >
+    </canvas>
+
+    <!-- SLEEK LOADING VEIL (Dissolves automatically once GLB finishes streaming) -->
+    <div
+      data-citadel-loading
+      data-loaded="false"
+      class="citadel-loading-veil fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#040812]"
+    >
+      <div class="flex flex-col items-center gap-5 px-6 text-center">
+        <div class="relative flex h-16 w-16 items-center justify-center rounded-full border border-[#e6c989]/35">
+          <div class="citadel-loader-ring absolute inset-0 rounded-full border border-transparent border-t-[#5ce9f7] border-r-[#e6c989]"></div>
+          <picture class="flex h-8 w-8 items-center justify-center">
+            <source srcset="/images/majastic-mark.webp" type="image/webp" />
+            <img src="/images/majastic-mark.png" alt="Majastic" class="h-full w-auto object-contain" />
+          </picture>
+        </div>
+        <div class="space-y-1.5">
+          <p class="font-[family-name:var(--font-display)] text-sm font-semibold tracking-[0.08em] text-[#f4f1ea] uppercase">
+            {isId ? 'Memuat Acropolis of Majastic' : 'Loading Acropolis of Majastic'}
+          </p>
+          <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.18em] text-[#8e8a82] uppercase">
+            <span data-citadel-loading-pct>0%</span>
+          </p>
+        </div>
+        <div class="h-[2px] w-48 overflow-hidden rounded-full bg-white/[0.1]">
+          <div
+            data-citadel-loading-bar
+            class="h-full w-0 rounded-full transition-[width] duration-200"
+            style="background: linear-gradient(90deg, #e6c989, #5ce9f7);"
+          >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle radial vignette frame around viewport edges -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-0 z-10"
+      style="background: radial-gradient(78% 76% at 50% 50%, transparent 58%, rgba(3,6,13,0.68) 100%);"
+    >
+    </div>
+
+    <!-- 3D-TO-2D PROJECTED PRIMARY LANDMARK PINS (7 Overview Districts) -->
+    <div class="pointer-events-none fixed inset-0 z-20 overflow-hidden">
+      {
+        CITADEL_DISTRICTS.map((d) => (
+          <button
+            type="button"
+            data-district-pin={d.id}
+            data-hovered="false"
+            style={`--pin-accent:${d.accent};opacity:0;`}
+            class="citadel-pin pointer-events-auto fixed top-0 left-0 flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.18] bg-[#060a12]/88 py-1 pr-2.5 pl-2 text-left transition-[border-color,background-color,box-shadow] duration-250 sm:gap-2 sm:py-1.5 sm:pr-3.5 sm:pl-2.5"
+          >
+            <span
+              class="h-1.5 w-1.5 shrink-0 rotate-45 sm:h-2 sm:w-2"
+              style={`background-color:${d.accent};box-shadow:0 0 10px ${d.accent};`}
+              aria-hidden="true"
+            />
+            <span class="flex flex-col leading-none">
+              <span class="font-[family-name:var(--font-display)] text-[10px] font-semibold whitespace-nowrap text-[#f4f1ea] sm:text-[11.5px]">
+                <span class="sm:hidden">{d.shortName[locale]}</span>
+                <span class="hidden sm:inline">{d.name[locale]}</span>
+              </span>
+              <span class="mt-0.5 hidden font-[family-name:var(--font-mono)] text-[9px] tracking-[0.06em] whitespace-nowrap text-[#a8a298] sm:block">
+                {d.subtitle[locale]}
+              </span>
+            </span>
+          </button>
+        ))
+      }
+
+      <!-- SUB-BUILDING / MEMBER HOUSE PINS (Revealed when zoomed into Kegiatan or Kota Luar!) -->
+      {
+        CITADEL_SUB_TARGETS.map((sub) => (
+          <button
+            type="button"
+            data-sub-pin={sub.id}
+            data-sub-payload={JSON.stringify(sub)}
+            style={`--pin-accent:${sub.accent};opacity:0;pointer-events:none;`}
+            class="citadel-pin citadel-sub-pin pointer-events-none fixed top-0 left-0 flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.2] bg-[#060a12]/90 py-1 pr-2.5 pl-2 text-left transition-[border-color,background-color,box-shadow] duration-200"
+          >
+            <span
+              class="h-1.5 w-1.5 shrink-0 rotate-45"
+              style={`background-color:${sub.accent};box-shadow:0 0 8px ${sub.accent};`}
+              aria-hidden="true"
+            />
+            <span class="flex flex-col leading-none">
+              <span class="font-[family-name:var(--font-display)] text-[10.5px] font-semibold whitespace-nowrap text-[#f4f1ea]">
+                {sub.label[locale]}
+              </span>
+              {sub.parentDistrict === 'activities' && (
+                <span class="mt-0.5 hidden font-[family-name:var(--font-mono)] text-[8.5px] tracking-[0.05em] whitespace-nowrap text-[#a8a298] sm:block">
+                  {sub.subtitle[locale]}
+                </span>
+              )}
+            </span>
+          </button>
+        ))
+      }
+
+      <!-- AGORA EXPANSION SLOT PINS (Revealed above empty stone plinths inside Agora Kegiatan!) -->
+      {
+        AGORA_EXPANSION_SLOTS.map((slot) => (
+          <button
+            type="button"
+            data-slot-pin={slot.id}
+            data-slot-pos={JSON.stringify(slot.position)}
+            style="--pin-accent:#e6c989;opacity:0;pointer-events:none;"
+            class="citadel-pin citadel-sub-pin citadel-slot-pin pointer-events-none fixed top-0 left-0 flex cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-[#e6c989]/55 bg-[#0a0e18]/86 py-1 pr-3 pl-2 text-left transition-[border-color,background-color,box-shadow] duration-200 hover:border-[#e6c989]"
+          >
+            <span
+              class="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#e6c989]"
+              aria-hidden="true"
+            />
+            <span class="flex flex-col leading-none">
+              <span class="font-[family-name:var(--font-display)] text-[10.5px] font-semibold whitespace-nowrap text-[#f4f1ea]">
+                {slot.label[locale]}
+              </span>
+              <span class="mt-0.5 hidden font-[family-name:var(--font-mono)] text-[8.5px] tracking-[0.05em] whitespace-nowrap text-[#e6c989] sm:block">
+                {slot.subtitle[locale]}
+              </span>
+            </span>
+          </button>
+        ))
+      }
+    </div>
+
+    <!-- FLOATING SKY-SHIP TOOLTIP (Shown on hover over any cruising/moored tech boat!) -->
+    <div
+      data-citadel-ship-tooltip
+      aria-hidden="true"
+      class="pointer-events-none fixed top-0 left-0 z-30 hidden rounded-full border border-[#f0c470]/50 bg-[#060b16]/92 px-3.5 py-1.5 shadow-2xl backdrop-blur-md"
+    >
+      <div class="flex items-center gap-2">
+        <span data-ship-tip-dot class="h-2 w-2 rounded-full bg-[#5ce9f7]"></span>
+        <span data-ship-tip-name class="font-[family-name:var(--font-display)] text-xs font-semibold text-[#f4f1ea]"></span>
+        <span class="text-[#6f6b64]">•</span>
+        <span data-ship-tip-proj class="font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.06em] text-[#c7c2b8]"></span>
+      </div>
+    </div>
+
+    <!-- CLEAN SHOWCASE EXIT PILL (Visible ONLY while Mode Bersih is active!) -->
+    <button
+      type="button"
+      data-citadel-showcase-exit
+      class="citadel-showcase-exit fixed top-5 right-5 z-40 hidden cursor-pointer items-center gap-2 rounded-full border border-white/[0.18] bg-[#060a12]/72 px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[#f4f1ea] uppercase backdrop-blur-md transition-colors hover:border-[#e6c989]/65 hover:text-[#e6c989]"
+    >
+      <span class="h-1.5 w-1.5 rounded-full bg-[#e6c989]" aria-hidden="true"></span>
+      <span>{isId ? 'Tampilkan UI (H)' : 'Show UI (H)'}</span>
+    </button>
+
+    <!-- TOP HUD BAR (Single clean row on mobile with collapsible Menu popover!) -->
+    <header class="citadel-top-hud pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-8 sm:py-6">
+      <div class="pointer-events-auto flex items-center gap-2 sm:gap-3">
+        <a
+          href={homeHref}
+          class="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/[0.14] bg-[#060a12]/88 py-1.5 pr-3 pl-2.5 whitespace-nowrap transition-colors hover:border-[#e6c989]/55 sm:gap-2.5 sm:py-2 sm:pr-4 sm:pl-3"
+        >
+          <picture class="flex h-5 w-5 items-center justify-center sm:h-6 sm:w-6">
+            <source srcset="/images/majastic-mark.webp" type="image/webp" />
+            <img src="/images/majastic-mark.png" alt="Majastic" class="h-full w-auto object-contain" />
+          </picture>
+          <span class="font-[family-name:var(--font-display)] text-[11px] font-semibold tracking-[0.06em] text-[#f4f1ea] uppercase sm:text-xs">
+            Acropolis
+          </span>
+          <span class="rounded-full border border-[#e6c989]/40 bg-[#e6c989]/15 px-1.5 py-0.5 font-[family-name:var(--font-mono)] text-[8.5px] tracking-[0.12em] text-[#e6c989] uppercase sm:px-2 sm:text-[9px]">
+            3D
+          </span>
+        </a>
+
+        <a
+          href={homeHref}
+          class="citadel-scroll-mode-link hidden items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#060a12]/78 px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] whitespace-nowrap text-[#a8a298] uppercase transition-colors hover:border-white/30 hover:text-[#f4f1ea] lg:inline-flex"
+        >
+          <span aria-hidden="true">←</span>
+          <span>{isId ? 'Beranda' : 'Home'}</span>
+        </a>
+      </div>
+
+      <!-- Mobile compact controls (< lg) -->
+      <div class="pointer-events-auto flex items-center gap-1.5 lg:hidden">
+        <button
+          type="button"
+          data-citadel-reset-cam-mobile
+          aria-label={isId ? 'Pandangan Udara' : 'Aerial View'}
+          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.14] bg-[#060a12]/88 text-xs text-[#ccf8fb] transition-colors hover:border-[#5ce9f7]/55"
+        >
+          ⌖
+        </button>
+        <button
+          type="button"
+          data-citadel-mobile-menu-btn
+          aria-expanded="false"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.16] bg-[#060a12]/88 px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] whitespace-nowrap text-[#f4f1ea] uppercase transition-colors hover:border-[#e6c989]/55"
+        >
+          <span class="h-1.5 w-1.5 rotate-45 bg-[#e6c989]" aria-hidden="true"></span>
+          <span>{isId ? 'Menu' : 'Menu'}</span>
+        </button>
+      </div>
+
+      <!-- Desktop full controls (>= lg) -->
+      <div class="citadel-top-right pointer-events-auto hidden items-center gap-2 transition-opacity duration-300 lg:flex">
+        <button
+          type="button"
+          data-citadel-audio-toggle
+          title={isId ? 'Aktifkan atau matikan suasana suara ambient' : 'Toggle procedural ambient soundscape'}
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#060a12]/82 px-3 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] whitespace-nowrap text-[#a8a298] uppercase transition-colors hover:border-[#5ce9f7]/55 hover:text-[#ccf8fb]"
+        >
+          <span data-citadel-audio-dot class="h-1.5 w-1.5 rounded-full bg-[#6f6b64]" aria-hidden="true"></span>
+          <span data-citadel-audio-label>{isId ? 'Suara: Off' : 'Sound: Off'}</span>
+        </button>
+
+        <button
+          type="button"
+          data-citadel-time-toggle
+          title={isId ? 'Ganti suasana waktu (Auto / Malam / Senja / Siang / Fajar)' : 'Switch time of day (Auto / Night / Dusk / Day / Dawn)'}
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/[0.14] bg-[#060a12]/82 px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] whitespace-nowrap text-[#e6c989] uppercase transition-colors hover:border-[#e6c989]/55 hover:bg-[#101826]"
+        >
+          <span data-citadel-time-dot class="h-1.5 w-1.5 rounded-full bg-[#e6c989]" aria-hidden="true"></span>
+          <span data-citadel-time-label>{isId ? 'Auto • Malam' : 'Auto • Night'}</span>
+        </button>
+
+        <button
+          type="button"
+          data-citadel-tour-start
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#e6c989]/35 bg-[#e6c989]/12 px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] whitespace-nowrap text-[#f4f1ea] uppercase transition-colors hover:border-[#e6c989]/65 hover:bg-[#e6c989]/22"
+        >
+          <span class="h-1.5 w-1.5 rotate-45 bg-[#e6c989]" aria-hidden="true"></span>
+          <span>{isId ? 'Mulai Tur' : 'Start Tour'}</span>
+        </button>
+
+        <button
+          type="button"
+          data-citadel-reset-cam
+          class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/[0.14] bg-[#060a12]/82 px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] whitespace-nowrap text-[#ccf8fb] uppercase transition-colors hover:border-[#5ce9f7]/55 hover:bg-[#0b1824]"
+        >
+          <span class="h-1.5 w-1.5 rotate-45 bg-[#5ce9f7]" aria-hidden="true"></span>
+          <span>{isId ? 'Pandangan Udara' : 'Aerial View'}</span>
+        </button>
+
+        <button
+          type="button"
+          data-citadel-showcase-toggle
+          title={isId ? 'Mode Bersih — sembunyikan UI untuk rekam layar (H)' : 'Clean Showcase Mode — hide UI (H)'}
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#060a12]/82 px-3 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] whitespace-nowrap text-[#a8a298] uppercase transition-colors hover:border-[#e6c989]/55 hover:text-[#f4f1ea]"
+        >
+          <span aria-hidden="true">◎</span>
+          <span>{isId ? 'Bersih' : 'Clean'}</span>
+        </button>
+
+        <a
+          href={switchHref}
+          class="inline-flex items-center rounded-full border border-white/[0.14] bg-[#060a12]/82 px-3 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] whitespace-nowrap text-[#a8a298] uppercase transition-colors hover:border-white/30 hover:text-[#f4f1ea]"
+        >
+          {switchLocale.toUpperCase()}
+        </a>
+      </div>
+    </header>
+
+    <!-- Mobile Collapsible Popover Menu (Keeps 390px sky completely unobstructed!) -->
+    <div
+      data-citadel-mobile-menu
+      data-open="false"
+      aria-hidden="true"
+      class="citadel-mobile-menu fixed top-14 right-3.5 z-40 hidden w-56 flex-col gap-1.5 rounded-2xl border border-white/[0.16] bg-[#060a12]/94 p-2.5 shadow-2xl backdrop-blur-lg lg:hidden"
+    >
+      <button
+        type="button"
+        data-citadel-tour-start-m
+        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.1em] text-[#f4f1ea] uppercase hover:bg-white/[0.06]"
+      >
+        <span>{isId ? 'Mulai Tur Kota' : 'Start Guided Tour'}</span>
+        <span class="h-1.5 w-1.5 rotate-45 bg-[#e6c989]"></span>
+      </button>
+      <button
+        type="button"
+        data-citadel-time-toggle-m
+        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.1em] text-[#e6c989] uppercase hover:bg-white/[0.06]"
+      >
+        <span>{isId ? 'Ganti Waktu' : 'Cycle Time'}</span>
+        <span data-citadel-time-label-m class="text-[9.5px] text-[#c7c2b8]">Auto</span>
+      </button>
+      <button
+        type="button"
+        data-citadel-audio-toggle-m
+        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.1em] text-[#ccf8fb] uppercase hover:bg-white/[0.06]"
+      >
+        <span>{isId ? 'Suara Ambient' : 'Ambient Sound'}</span>
+        <span data-citadel-audio-label-m class="text-[9.5px] text-[#a8a298]">Off</span>
+      </button>
+      <button
+        type="button"
+        data-citadel-showcase-toggle-m
+        class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.1em] text-[#a8a298] uppercase hover:bg-white/[0.06]"
+      >
+        <span>{isId ? 'Mode Bersih' : 'Clean View'}</span>
+        <span>◎</span>
+      </button>
+      <div class="my-1 border-t border-white/[0.1]"></div>
+      <a
+        href={homeHref}
+        class="flex w-full items-center justify-between rounded-xl px-3 py-2 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.1em] text-[#a8a298] uppercase hover:bg-white/[0.06]"
+      >
+        <span>{isId ? 'Kembali ke Beranda' : 'Back to Home'}</span>
+        <span>←</span>
+      </a>
+      <a
+        href={switchHref}
+        class="flex w-full items-center justify-between rounded-xl px-3 py-2 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.1em] text-[#a8a298] uppercase hover:bg-white/[0.06]"
+      >
+        <span>{isId ? 'Bahasa' : 'Language'}</span>
+        <span class="text-[#f4f1ea]">{switchLocale.toUpperCase()}</span>
+      </a>
+    </div>
+
+    <!-- GUIDED CINEMATIC TOUR NARRATION CARD (Shown cleanly when Tour Mode is active!) -->
+    <div
+      data-citadel-tour-card
+      data-open="false"
+      aria-hidden="true"
+      class="citadel-tour-card pointer-events-none flex justify-center px-4"
+    >
+      <div class="pointer-events-auto w-full max-w-2xl rounded-2xl border border-[#e6c989]/35 bg-[#060a12]/92 px-5 py-4 shadow-2xl backdrop-blur-md">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span data-tour-accent-dot class="h-2 w-2 rotate-45 bg-[#e6c989]" aria-hidden="true"></span>
+            <span data-tour-index class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#e6c989] uppercase">
+              01 / 06
+            </span>
+            <h2 data-tour-title class="font-[family-name:var(--font-display)] text-sm font-semibold text-[#f4f1ea]">
+              Acropolis of Majastic
+            </h2>
+          </div>
+          <button
+            type="button"
+            data-tour-close
+            class="cursor-pointer rounded-full border border-white/[0.14] px-2.5 py-1 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.12em] text-[#a8a298] uppercase transition-colors hover:border-white/35 hover:text-[#f4f1ea]"
+          >
+            {isId ? 'Akhiri Tur ×' : 'End Tour ×'}
+          </button>
+        </div>
+
+        <p data-tour-narration class="mt-2 text-xs leading-relaxed text-[#c9c3b8] sm:text-[13px]">
+          ...
+        </p>
+
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-tour-prev
+              class="cursor-pointer rounded-full border border-white/[0.14] bg-white/[0.04] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] text-[#f4f1ea] uppercase transition-colors hover:border-[#5ce9f7]/55 hover:text-[#ccf8fb]"
+            >
+              ← {isId ? 'Sebelumnya' : 'Prev'}
+            </button>
+            <button
+              type="button"
+              data-tour-next
+              class="cursor-pointer rounded-full border border-white/[0.14] bg-white/[0.04] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] text-[#f4f1ea] uppercase transition-colors hover:border-[#5ce9f7]/55 hover:text-[#ccf8fb]"
+            >
+              {isId ? 'Berikutnya' : 'Next'} →
+            </button>
+          </div>
+          <button
+            type="button"
+            data-tour-open-detail
+            class="cursor-pointer rounded-full border border-[#e6c989]/45 bg-[#e6c989]/14 px-3.5 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[#e6c989] uppercase transition-colors hover:bg-[#e6c989]/25"
+          >
+            {isId ? 'Buka Detail →' : 'Open Details →'}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRECINCT CONTEXT BAR (Shown when zoomed into Kompleks Kegiatan or Kota Luar Tim!) -->
+    <div
+      data-citadel-precinct-bar
+      data-open="false"
+      aria-hidden="true"
+      class="citadel-precinct-bar pointer-events-none flex justify-center px-4"
+    >
+      <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5 rounded-full border border-[#e6c989]/35 bg-[#060a12]/90 px-4 py-2 shadow-2xl">
+        <button
+          type="button"
+          data-citadel-precinct-back
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.04] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] text-[#f4f1ea] uppercase transition-colors hover:border-[#5ce9f7]/55 hover:text-[#ccf8fb]"
+        >
+          <span aria-hidden="true">←</span>
+          <span>{isId ? 'Peta Kota' : 'City Map'}</span>
+        </button>
+        <span
+          data-citadel-precinct-title
+          class="font-[family-name:var(--font-display)] text-xs font-semibold text-[#e6c989]"
+        >
+          Precinct
+        </span>
+        <span class="hidden font-[family-name:var(--font-mono)] text-[9.5px] text-[#a8a298] sm:inline">
+          {isId ? '• Klik bangunan atau rumah' : '• Click any building or residence'}
+        </span>
+        <button
+          type="button"
+          data-citadel-precinct-open
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#e6c989]/40 bg-[#e6c989]/12 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] text-[#e6c989] uppercase transition-colors hover:bg-[#e6c989]/22"
+        >
+          <span>{isId ? 'Buka Semua' : 'Open All'}</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- GENTLE INTERACTION HINT (Fades out automatically on first drag/click) -->
+    <div data-citadel-hint class="citadel-hint-wrap pointer-events-none flex justify-center px-4 transition-opacity duration-700">
+      <p class="inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#060a12]/82 px-3.5 py-1.5 text-center font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.12em] text-[#ccf8fb]/90 uppercase sm:gap-2.5 sm:px-4 sm:text-[10px] sm:tracking-[0.14em]">
+        <span class="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#e6c989]" aria-hidden="true"></span>
+        <span class="sm:hidden">
+          {isId ? 'Geser putar • Cubit zoom • Ketuk gedung' : 'Drag orbit • Pinch zoom • Tap building'}
+        </span>
+        <span class="hidden sm:inline">
+          {
+            isId
+              ? 'Geser untuk putar kota • Scroll zoom • Klik gedung atau kompleks'
+              : 'Drag to orbit city • Scroll zoom • Click any building or precinct'
+          }
+        </span>
+      </p>
+    </div>
+
+    <!-- BOTTOM QUICK-JUMP LANDMARK DOCK (Hidden scrollbar + swipe friendly on mobile!) -->
+    <nav
+      aria-label={isId ? 'Navigasi Kota Neo-Pajajaran' : 'Neo-Pajajaran City Navigation'}
+      class="citadel-dock-nav pointer-events-none flex justify-center px-3"
+    >
+      <div class="citadel-dock-track pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/[0.14] bg-[#060a12]/88 p-1.5 shadow-2xl">
+        {
+          CITADEL_DISTRICTS.map((d) => (
+            <button
+              type="button"
+              data-district-trigger={d.id}
+              data-active="false"
+              data-hovered="false"
+              style={`--dock-accent:${d.accent};`}
+              class="citadel-dock-btn inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.1em] text-[#a8a298] uppercase transition-all"
+            >
+              <span
+                class="h-1.5 w-1.5 rotate-45"
+                style={`background-color:${d.accent};`}
+                aria-hidden="true"
+              />
+              <span>{d.shortName[locale]}</span>
+            </button>
+          ))
+        }
+      </div>
+    </nav>
+
+    <!-- SLIDE-IN SANCTUARY DRAWER (Bottom Sheet on Mobile, Right Drawer on Desktop!) -->
+    <div
+      data-citadel-drawer-overlay
+      data-open="false"
+      aria-hidden="true"
+      class="citadel-drawer-overlay fixed inset-0 z-40 flex flex-col justify-end sm:flex-row sm:justify-end"
+    >
+      <div
+        data-citadel-drawer-backdrop
+        class="citadel-drawer-backdrop flex-1 cursor-pointer bg-[#04070d]/42"
+        aria-hidden="true"
+      >
+      </div>
+
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="citadel-drawer-heading"
+        class="citadel-drawer-panel relative flex h-[88dvh] w-full flex-col rounded-t-3xl border-t border-white/[0.16] bg-[#060910]/95 shadow-[0_-24px_80px_rgba(0,0,0,0.85)] select-text sm:h-full sm:rounded-none sm:border-t-0 sm:border-l sm:shadow-[-32px_0_96px_rgba(0,0,0,0.85)]"
+      >
+        <div class="flex items-center justify-between gap-4 border-b border-white/[0.1] px-6 py-4 sm:px-8">
+          <div class="flex items-center gap-3">
+            <span
+              data-citadel-drawer-index
+              class="rounded-full border border-[#5ce9f7]/30 bg-[#0a1822] px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[#ccf8fb]"
+            >
+              01
+            </span>
+            <h2
+              id="citadel-drawer-heading"
+              data-citadel-drawer-title
+              class="font-[family-name:var(--font-display)] text-base font-semibold text-[#f4f1ea] sm:text-lg"
+            >
+              Majastic Neo-Pajajaran
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            data-citadel-drawer-close
+            class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/[0.16] bg-white/[0.04] px-4 py-1.5 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.12em] text-[#f4f1ea] uppercase transition-colors hover:border-[#5ce9f7]/55 hover:text-[#ccf8fb]"
+          >
+            <span>{isId ? 'Kembali' : 'Back'}</span>
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+
+        <div
+          data-citadel-drawer-scroll
+          class="citadel-drawer-scroll flex-1 overflow-y-auto px-6 py-8 sm:px-10"
+        >
+          <!-- 01. ABOUT (Keraton Induk Majastic) -->
+          <div
+            data-district-panel="about"
+            data-district-index="01"
+            data-district-title={CITADEL_DISTRICTS[0].name[locale]}
+            class="hidden space-y-12"
+          >
+            <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+              <div class="space-y-5 lg:col-span-7">
+                <p class="inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.2em] text-[#e6c989] uppercase">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#e6c989]" aria-hidden="true"></span>
+                  <span>{t.about.eyebrow}</span>
+                </p>
+                <h3 class="font-[family-name:var(--font-display)] text-2xl leading-[1.2] font-medium tracking-[-0.025em] text-[#f4f1ea] sm:text-3xl">
+                  {t.about.manifestoLead} {t.about.manifestoTail}
+                </h3>
+              </div>
+              <div class="lg:col-span-5">
+                <TriLogoOrb locale={locale} />
+              </div>
+            </div>
+
+            <div class="citadel-facts-grid grid gap-6 border-y border-white/[0.1] py-8">
+              {
+                t.about.stats.map((stat) => (
+                  <div class="space-y-1.5">
+                    <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[#8e8a82] uppercase">
+                      {stat.eyebrow}
+                    </p>
+                    <div class:list={['font-[family-name:var(--font-display)] text-2xl font-medium', metricValueColor(stat.tone)]}>
+                      {stat.value}
+                    </div>
+                    <p class="text-xs leading-snug text-[#a8a298]">{stat.caption}</p>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- 02. CONTACT & ORACLE (Altar Oracle AI — Pusat Alun-Alun) -->
+          <div
+            data-district-panel="contact"
+            data-district-index="02"
+            data-district-title={CITADEL_DISTRICTS[1].name[locale]}
+            class="hidden space-y-10"
+          >
+            <div class="grid gap-10 lg:grid-cols-12 lg:items-start">
+              <div class="space-y-6 lg:col-span-4">
+                <div>
+                  <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+                    {t.contact.emailLabel}
+                  </p>
+                  <a
+                    href={`mailto:${SITE.email}`}
+                    class="mt-1 inline-block font-[family-name:var(--font-display)] text-base font-medium text-[#f4f1ea] hover:text-[#ccf8fb]"
+                  >
+                    {SITE.email}
+                  </a>
+                </div>
+                <div>
+                  <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+                    {t.contact.phoneLabel}
+                  </p>
+                  <div class="mt-2">
+                    <WhatsAppButton locale={locale} variant="pill" />
+                  </div>
+                </div>
+                <div>
+                  <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+                    {t.contact.studioLabel}
+                  </p>
+                  <p class="mt-1 text-sm text-[#f4f1ea]">{SITE.address}</p>
+                </div>
+              </div>
+
+              <div class="lg:col-span-8">
+                <ContactChatbot locale={locale} />
+              </div>
+            </div>
+          </div>
+
+          <!-- 03. SERVICES / WEB (Stoa Majastic Web) -->
+          <div
+            data-district-panel="services"
+            data-district-index="03"
+            data-district-title={CITADEL_DISTRICTS[2].name[locale]}
+            class="citadel-embedded-section hidden"
+          >
+            <ServicesLedger locale={locale} />
+          </div>
+
+          <!-- 04. GAMES / KALAWARSA (Benteng Majastic Games) -->
+          <div
+            data-district-panel="games"
+            data-district-index="04"
+            data-district-title={CITADEL_DISTRICTS[3].name[locale]}
+            class="hidden space-y-8"
+          >
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#ef6b6b]/40 bg-[#1c0b0e] p-2">
+                <picture class="flex h-full w-full items-center justify-center">
+                  <source srcset="/images/majastic-mark-game.webp" type="image/webp" />
+                  <img src="/images/majastic-mark-game.png" alt="Majastic Games" class="h-full w-auto object-contain" />
+                </picture>
+              </span>
+              <div>
+                <p class="font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.18em] text-[#ef6b6b] uppercase">
+                  {isId ? 'IP INTERNAL • BUKAN KOMISI' : 'INTERNAL IP • NOT FOR HIRE'}
+                </p>
+                <h3 class="font-[family-name:var(--font-display)] text-3xl font-semibold text-[#f4f1ea]">
+                  Kalawarsa
+                </h3>
+              </div>
+            </div>
+
+            <p class="max-w-2xl text-[15.5px] leading-[1.75] text-[#c7c2b8]">
+              {
+                isId
+                  ? 'Proyek game orisinal milik Majastic Studio yang berlatar era kerajaan Nusantara dengan pusat cerita awal di Pulau Jawa dan dinamika dua kerajaan besar. Ditempa dengan santai, teliti, dan hati-hati oleh 8 anggota internal kami.'
+                  : 'Majastic Studio’s original game IP set in the Nusantara kingdom era, centered initially around Java and two major kingdoms. Crafted calmly and deliberately by our 8-person internal team.'
+              }
+            </p>
+
+            <div class="grid gap-4 border-y border-white/[0.1] py-6 sm:grid-cols-3">
+              <div>
+                <p class="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#ef6b6b]">3</p>
+                <p class="mt-1 font-[family-name:var(--font-mono)] text-[11px] text-[#a8a298]">Game Programmer</p>
+              </div>
+              <div>
+                <p class="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#e6c989]">2</p>
+                <p class="mt-1 font-[family-name:var(--font-mono)] text-[11px] text-[#a8a298]">Story Keeper</p>
+              </div>
+              <div>
+                <p class="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#f4f1ea]">3</p>
+                <p class="mt-1 font-[family-name:var(--font-mono)] text-[11px] text-[#a8a298]">World Designer</p>
+              </div>
+            </div>
+
+            <!-- Interactive 3-Tab Lore Codex (Spoiler-Free) -->
+            <div data-kalawarsa-codex class="space-y-4 rounded-2xl border border-white/[0.1] bg-white/[0.02] p-5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.18em] text-[#e6c989] uppercase">
+                  {isId ? 'KODEKS RINGKAS • BEBAS SPOILER' : 'COMPACT CODEX • SPOILER-FREE'}
+                </p>
+                <div class="flex flex-wrap gap-1.5" role="tablist">
+                  {
+                    KALAWARSA_CODEX_TABS.map((tab, i) => (
+                      <button
+                        type="button"
+                        role="tab"
+                        data-codex-tab={tab.id}
+                        aria-selected={i === 0 ? 'true' : 'false'}
+                        class="citadel-mini-tab cursor-pointer rounded-full border border-white/[0.12] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] text-[#a8a298] uppercase transition-colors"
+                      >
+                        {tab.label[locale]}
+                      </button>
+                    ))
+                  }
+                </div>
+              </div>
+
+              {
+                KALAWARSA_CODEX_TABS.map((tab, i) => (
+                  <div
+                    data-codex-panel={tab.id}
+                    class:list={['space-y-3 border-t border-white/[0.08] pt-4', i !== 0 && 'hidden']}
+                  >
+                    <p
+                      class="font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.16em] uppercase"
+                      style={`color:${tab.accent};`}
+                    >
+                      {tab.eyebrow[locale]}
+                    </p>
+                    <h4 class="font-[family-name:var(--font-display)] text-lg font-semibold text-[#f4f1ea]">
+                      {tab.title[locale]}
+                    </h4>
+                    <p class="text-sm leading-relaxed text-[#b8b2a8]">{tab.body[locale]}</p>
+                    <ul class="grid gap-2 pt-1 sm:grid-cols-3">
+                      {tab.notes[locale].map((note) => (
+                        <li class="rounded-xl border border-white/[0.08] bg-[#0a0f1a]/80 px-3 py-2 text-xs text-[#d2ccc2]">
+                          {note}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              }
+            </div>
+
+            <a
+              href={kalawarsaHref}
+              class="btn-majastic-primary inline-flex items-center gap-2.5 rounded-full px-6 py-3 font-[family-name:var(--font-display)] text-sm font-semibold"
+            >
+              <span>{isId ? 'Buka Halaman Detail Kalawarsa' : 'Open Kalawarsa Details'}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <!-- 05. ACTIVITIES (Kompleks Kegiatan) -->
+          <div
+            data-district-panel="activities"
+            data-district-index="05"
+            data-district-title={CITADEL_DISTRICTS[4].name[locale]}
+            class="citadel-embedded-section hidden"
+          >
+            <SelectedActivities locale={locale} />
+          </div>
+
+          <!-- 06. WORKFLOW & STANDARDS (Balai Prinsip & Arsip) -->
+          <div
+            data-district-panel="workflow"
+            data-district-index="06"
+            data-district-title={CITADEL_DISTRICTS[5].name[locale]}
+            class="hidden space-y-8"
+          >
+            <div class="space-y-2">
+              <p class="inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.2em] text-[#e6c989] uppercase">
+                <span class="h-1.5 w-1.5 rotate-45 bg-[#e6c989]" aria-hidden="true"></span>
+                <span>{isId ? 'STANDAR & CARA KERJA' : 'STANDARDS & WORKFLOW'}</span>
+              </p>
+              <h3 class="font-[family-name:var(--font-display)] text-2xl font-medium text-[#f4f1ea] sm:text-3xl">
+                {
+                  isId
+                    ? 'Dua ritme berkarya, satu standar kerapian.'
+                    : 'Two creative rhythms, one standard of craft.'
+                }
+              </h3>
+            </div>
+
+            <!-- Interactive 2-Rhythm Comparator (Web vs Game) -->
+            <div data-rhythm-comparator class="space-y-4 rounded-2xl border border-white/[0.1] bg-white/[0.02] p-5">
+              <div class="flex flex-wrap gap-2" role="tablist">
+                {
+                  RHYTHM_COMPARATOR_TABS.map((rt, i) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      data-rhythm-tab={rt.id}
+                      aria-selected={i === 0 ? 'true' : 'false'}
+                      style={`--tab-accent:${rt.accent};`}
+                      class="citadel-mini-tab cursor-pointer rounded-full border border-white/[0.14] px-4 py-1.5 font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.08em] text-[#a8a298] uppercase transition-colors"
+                    >
+                      {rt.label[locale]}
+                    </button>
+                  ))
+                }
+              </div>
+
+              {
+                RHYTHM_COMPARATOR_TABS.map((rt, i) => (
+                  <div
+                    data-rhythm-panel={rt.id}
+                    class:list={['space-y-4 border-t border-white/[0.08] pt-4', i !== 0 && 'hidden']}
+                  >
+                    <div class="space-y-1.5">
+                      <span
+                        class="inline-block rounded-full border px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.12em] uppercase"
+                        style={`border-color:${rt.accent}55;color:${rt.accent};background:${rt.accent}14;`}
+                      >
+                        {rt.badge[locale]}
+                      </span>
+                      <h4 class="font-[family-name:var(--font-display)] text-xl font-semibold text-[#f4f1ea]">
+                        {rt.title[locale]}
+                      </h4>
+                      <p class="max-w-2xl text-sm leading-relaxed text-[#b8b2a8]">{rt.summary[locale]}</p>
+                    </div>
+                    <div class="grid gap-2.5 sm:grid-cols-2">
+                      {rt.traits[locale].map((tr) => (
+                        <div class="rounded-xl border border-white/[0.08] bg-[#0a0f1a]/80 px-3.5 py-2.5">
+                          <p class="font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.12em] text-[#8e8a82] uppercase">
+                            {tr.key}
+                          </p>
+                          <p class="mt-0.5 text-xs font-medium text-[#e6e0d6]">{tr.value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+
+            <!-- Dapur Metode & Teknologi -->
+            <div class="space-y-2.5">
+              <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+                {isId ? 'DAPUR METODE & TEKNOLOGI NYATA' : 'PROVEN METHODS & TECH STACK'}
+              </p>
+              <div class="flex flex-wrap gap-2">
+                {
+                  STACK_AND_METHODS.map((item) => (
+                    <span
+                      class:list={[
+                        'rounded-full border px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em]',
+                        item.tone === 'cyan' && 'border-[#5ce9f7]/30 bg-[#5ce9f7]/10 text-[#ccf8fb]',
+                        item.tone === 'gold' && 'border-[#e6c989]/30 bg-[#e6c989]/10 text-[#f0dca8]',
+                        item.tone === 'emerald' && 'border-[#6ee7b7]/30 bg-[#6ee7b7]/10 text-[#c9f8e6]',
+                        item.tone === 'ivory' && 'border-white/[0.16] bg-white/[0.05] text-[#f4f1ea]',
+                      ]}
+                    >
+                      {item.label}
+                    </span>
+                  ))
+                }
+              </div>
+            </div>
+
+            <ol class="divide-y divide-white/[0.08] border-y border-white/[0.1]">
+              {
+                WORKFLOW_STEPS.map((step) => (
+                  <li class="flex flex-col gap-2 py-5 sm:flex-row sm:items-start sm:gap-6">
+                    <span class="font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.16em] text-[#e6c989]">
+                      {step.number}
+                    </span>
+                    <div class="space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2.5">
+                        <h4 class="font-[family-name:var(--font-display)] text-lg font-medium text-[#f4f1ea]">
+                          {step.title[locale]}
+                        </h4>
+                        {step.badge && (
+                          <span class="rounded-full border border-[#5ce9f7]/35 bg-[#5ce9f7]/10 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[9px] tracking-[0.12em] text-[#ccf8fb] uppercase">
+                            {step.badge[locale]}
+                          </span>
+                        )}
+                      </div>
+                      <p class="max-w-2xl text-sm leading-relaxed text-[#b2aca2]">
+                        {step.description[locale]}
+                      </p>
+                    </div>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+
+          <!-- 07. TEAM (Kota Luar • Warga Majastic) -->
+          <div
+            data-district-panel="team"
+            data-district-index="07"
+            data-district-title={CITADEL_DISTRICTS[6].name[locale]}
+            class="citadel-embedded-section hidden space-y-6"
+          >
+            <!-- 1-Line Living Notes from each citizen villa & Game quarter -->
+            <div class="grid gap-2.5 sm:grid-cols-2">
+              {
+                VILLAGE_WHISPERS.map((w) => (
+                  <div class="rounded-xl border border-white/[0.08] bg-white/[0.025] px-4 py-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <p class="font-[family-name:var(--font-display)] text-xs font-semibold text-[#f4f1ea]">
+                        {w.name}
+                      </p>
+                      <span
+                        class="rounded-full px-2 py-0.5 font-[family-name:var(--font-mono)] text-[8.5px] tracking-[0.1em] uppercase"
+                        style={
+                          w.division === 'web'
+                            ? 'background:rgba(92,180,255,0.14);color:#8acaff;'
+                            : 'background:rgba(239,107,107,0.14);color:#f5a0a0;'
+                        }
+                      >
+                        {w.role[locale]}
+                      </span>
+                    </div>
+                    <p class="mt-1 text-[11.5px] leading-snug text-[#a8a298]">
+                      “{w.quote[locale]}”
+                    </p>
+                  </div>
+                ))
+              }
+            </div>
+
+            <TeamStrip locale={locale} />
+          </div>
+
+          <!-- 08. STUDIO CHRONICLE & DEVLOG (Menara Kronik) -->
+          <div
+            data-district-panel="chronicle"
+            data-district-index="08"
+            data-district-title={CITADEL_DISTRICTS[7].name[locale]}
+            class="hidden space-y-7"
+          >
+            <div class="space-y-3">
+              <p class="font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.2em] text-[#f0b86e] uppercase">
+                {isId ? 'ARSIP, RADAR & DEVLOG STUDIO' : 'STUDIO ARCHIVE, RADAR & DEVLOG'}
+              </p>
+              <h3 class="font-[family-name:var(--font-display)] text-3xl font-semibold text-[#f4f1ea]">
+                {isId ? 'Kronik Perjalanan Majastic' : 'Chronicle of Majastic Studio'}
+              </h3>
+              <p class="max-w-2xl text-sm leading-relaxed text-[#b2aca2]">
+                {
+                  isId
+                    ? 'Status proyek berjalan dan catatan perjalanan nyata Majastic — dari akar game di Jakarta hingga proyek web, pembinaan SMK, dan sistem internal.'
+                    : 'Live project status radar and an authentic timeline of Majastic from our Jakarta game origins through web engineering, vocational school mentorship, and internal tooling.'
+                }
+              </p>
+            </div>
+
+            <!-- Live 4-Project Status Radar -->
+            <div class="grid gap-3 sm:grid-cols-2">
+              {
+                PROJECT_RADAR_ITEMS.map((item) => (
+                  <div
+                    data-radar-item
+                    data-category={item.category}
+                    class="rounded-2xl border border-white/[0.09] bg-white/[0.025] p-4"
+                  >
+                    <div class="flex items-start justify-between gap-2">
+                      <h4 class="font-[family-name:var(--font-display)] text-sm font-semibold text-[#f4f1ea]">
+                        {item.name}
+                      </h4>
+                      <span
+                        class="shrink-0 rounded-full border px-2 py-0.5 font-[family-name:var(--font-mono)] text-[8.5px] tracking-[0.08em] uppercase"
+                        style={`border-color:${item.accent}55;color:${item.accent};background:${item.accent}14;`}
+                      >
+                        {item.stage[locale]}
+                      </span>
+                    </div>
+                    <p class="mt-1.5 text-xs leading-relaxed text-[#a8a298]">{item.detail[locale]}</p>
+                    <div class="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                      <div
+                        class="h-full rounded-full"
+                        style={`width:${item.progress}%;background-color:${item.accent};`}
+                      />
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+
+            <!-- Interactive Category Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5" data-chronicle-filters>
+              {
+                [
+                  { id: 'all', label: isId ? 'Semua' : 'All' },
+                  { id: 'game', label: 'Game' },
+                  { id: 'web', label: 'Web' },
+                  { id: 'community', label: isId ? 'Komunitas' : 'Community' },
+                  { id: 'internal', label: 'Internal' },
+                ].map((f, i) => (
+                  <button
+                    type="button"
+                    data-chronicle-filter={f.id}
+                    aria-pressed={i === 0 ? 'true' : 'false'}
+                    class="citadel-mini-tab cursor-pointer rounded-full border border-white/[0.12] px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] text-[#a8a298] uppercase transition-colors"
+                  >
+                    {f.label}
+                  </button>
+                ))
+              }
+            </div>
+
+            <ol class="relative space-y-5 border-l border-white/[0.12] pl-6">
+              {
+                STUDIO_CHRONICLE_ENTRIES.map((entry) => (
+                  <li
+                    data-chronicle-entry
+                    data-category={entry.category}
+                    class="relative rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5"
+                  >
+                    <span
+                      class="absolute top-6 -left-[30px] h-2.5 w-2.5 rotate-45 border border-[#060a12]"
+                      style={`background-color:${entry.accent};box-shadow:0 0 12px ${entry.accent};`}
+                      aria-hidden="true"
+                    />
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#a8a298] uppercase">
+                        {entry.era}
+                      </span>
+                      <span
+                        class="rounded-full border px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.1em] uppercase"
+                        style={`border-color:${entry.accent}55;color:${entry.accent};background:${entry.accent}14;`}
+                      >
+                        {entry.status[locale]}
+                      </span>
+                    </div>
+                    <h4 class="mt-2 font-[family-name:var(--font-display)] text-lg font-semibold text-[#f4f1ea]">
+                      {entry.title[locale]}
+                    </h4>
+                    <p class="mt-1.5 text-sm leading-relaxed text-[#b8b2a8]">
+                      {entry.summary[locale]}
+                    </p>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+
+          <!-- 09. PARTNERS & COMMUNITY (Balai Kemitraan & Komunitas — 3 Actionable Tracks) -->
+          <div
+            data-district-panel="partners"
+            data-district-index="09"
+            data-district-title={CITADEL_DISTRICTS[8].name[locale]}
+            class="hidden space-y-7"
+          >
+            <div class="space-y-3">
+              <p class="font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.2em] text-[#6ee7b7] uppercase">
+                {isId ? 'JEJARING & 3 JALUR KOLABORASI' : 'NETWORK & 3 COLLABORATION TRACKS'}
+              </p>
+              <h3 class="font-[family-name:var(--font-display)] text-3xl font-semibold text-[#f4f1ea]">
+                {isId ? 'Tumbuh Bersama Mitra & Talenta Muda' : 'Growing with Partners & Young Talent'}
+              </h3>
+              <p class="max-w-2xl text-sm leading-relaxed text-[#b2aca2]">
+                {
+                  isId
+                    ? 'Pilih jalur kerja sama yang sesuai — baik untuk institusi pendidikan/TEFA, kolaborator game, maupun kebutuhan website profesional.'
+                    : 'Choose the collaboration track that fits — whether you are an educational institution/TEFA, a game collaborator, or a web client.'
+                }
+              </p>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-3">
+              <div class="flex flex-col justify-between rounded-2xl border border-white/[0.1] bg-white/[0.03] p-5">
+                <div>
+                  <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-white/[0.12] bg-[#0a1220] p-2">
+                    <img
+                      src="/images/kegiatan/mitra/smkn1-majalengka.png"
+                      alt="SMKN 1 Majalengka"
+                      class="h-full w-full object-contain"
+                    />
+                  </div>
+                  <p class="mt-3 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.14em] text-[#6ee7b7] uppercase">
+                    {isId ? 'JALUR 01 • SEKOLAH / TEFA' : 'TRACK 01 • SCHOOL / TEFA'}
+                  </p>
+                  <h4 class="mt-1 font-[family-name:var(--font-display)] text-base font-semibold text-[#f4f1ea]">
+                    SMKN 1 Majalengka & TEFA RPL
+                  </h4>
+                  <p class="mt-2 text-xs leading-relaxed text-[#b2aca2]">
+                    {
+                      isId
+                        ? 'Pengembangan platform E-PKL dan pembinaan Ekskul IT berbasis proyek nyata serta SDLC industri.'
+                        : 'Joint E-PKL engineering and project-based Web IT Club mentorship with real SDLC practices.'
+                    }
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-whatsapp-trigger
+                  data-wa-message={
+                    isId
+                      ? 'Halo Majastic Studio, kami tertarik berdiskusi terkait kolaborasi sekolah / TEFA / pembinaan IT.'
+                      : 'Hello Majastic Studio, we would like to discuss school / TEFA / IT mentorship collaboration.'
+                  }
+                  class="mt-4 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#6ee7b7]/35 bg-[#6ee7b7]/10 px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#c9f8e6] uppercase transition-colors hover:bg-[#6ee7b7]/20"
+                >
+                  <span>{isId ? 'Ajukan Mitra' : 'Propose'}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col justify-between rounded-2xl border border-white/[0.1] bg-white/[0.03] p-5">
+                <div>
+                  <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#ef6b6b]/35 bg-[#1b0c10] p-2">
+                    <picture class="flex h-full w-full items-center justify-center">
+                      <source srcset="/images/majastic-mark-game.webp" type="image/webp" />
+                      <img src="/images/majastic-mark-game.png" alt="Majastic Game Collective" class="h-full w-auto object-contain" />
+                    </picture>
+                  </div>
+                  <p class="mt-3 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.14em] text-[#e6c989] uppercase">
+                    {isId ? 'JALUR 02 • KREATOR GAME' : 'TRACK 02 • GAME CREATORS'}
+                  </p>
+                  <h4 class="mt-1 font-[family-name:var(--font-display)] text-base font-semibold text-[#f4f1ea]">
+                    {isId ? 'Kolaborator & Kontributor' : 'Collaborators & Builders'}
+                  </h4>
+                  <p class="mt-2 text-xs leading-relaxed text-[#b2aca2]">
+                    {
+                      isId
+                        ? 'Ruang diskusi untuk programmer, story keeper, world designer, atau siswa kontributor yang ingin belajar kerja tim.'
+                        : 'Open space for game/web contributors and students eager to experience real team workflows.'
+                    }
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-whatsapp-trigger
+                  data-wa-message={
+                    isId
+                      ? 'Halo Majastic Studio, saya tertarik berkenalan dan berkolaborasi sebagai kreator / kontributor.'
+                      : 'Hello Majastic Studio, I am interested in connecting as a creator / contributor.'
+                  }
+                  class="mt-4 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#e6c989]/35 bg-[#e6c989]/10 px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#f0dca8] uppercase transition-colors hover:bg-[#e6c989]/20"
+                >
+                  <span>{isId ? 'Hubungi Tim' : 'Connect'}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+
+              <div class="flex flex-col justify-between rounded-2xl border border-white/[0.1] bg-white/[0.03] p-5">
+                <div>
+                  <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-[#5ce9f7]/35 bg-[#071828] p-2">
+                    <picture class="flex h-full w-full items-center justify-center">
+                      <source srcset="/images/majastic-mark-web.webp" type="image/webp" />
+                      <img src="/images/majastic-mark-web.png" alt="Majastic Web" class="h-full w-auto object-contain" />
+                    </picture>
+                  </div>
+                  <p class="mt-3 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.14em] text-[#5ce9f7] uppercase">
+                    {isId ? 'JALUR 03 • KLIEN WEBSITE' : 'TRACK 03 • WEB CLIENTS'}
+                  </p>
+                  <h4 class="mt-1 font-[family-name:var(--font-display)] text-base font-semibold text-[#f4f1ea]">
+                    {isId ? 'Proyek Majastic Web' : 'Majastic Web Projects'}
+                  </h4>
+                  <p class="mt-2 text-xs leading-relaxed text-[#b2aca2]">
+                    {
+                      isId
+                        ? 'Pembuatan company profile, dashboard, atau platform web custom yang cepat dan terstruktur.'
+                        : 'Custom company profiles, dashboards, and web platforms built for clarity and speed.'
+                    }
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-jump-district="web-portal"
+                  class="mt-4 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#5ce9f7]/35 bg-[#5ce9f7]/10 px-3.5 py-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#ccf8fb] uppercase transition-colors hover:bg-[#5ce9f7]/20"
+                >
+                  <span>{isId ? 'Atur Scope' : 'Scope Brief'}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 border-t border-white/[0.1] pt-6">
+              <WhatsAppButton locale={locale} variant="pill" />
+              <a
+                href={`mailto:${SITE.email}`}
+                class="inline-flex items-center gap-2 rounded-full border border-white/[0.16] px-5 py-2.5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.1em] text-[#d6d0c6] transition-colors hover:border-white/35 hover:text-white"
+              >
+                {SITE.email}
+              </a>
+            </div>
+          </div>
+
+          <!-- 10. MAJASTIC WEB PORTAL (Gerbang Portal Majastic Web + Quick Scope Estimator) -->
+          <div
+            data-district-panel="web-portal"
+            data-district-index="10"
+            data-district-title={CITADEL_DISTRICTS[9].name[locale]}
+            class="hidden space-y-7"
+          >
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#5ce9f7]/45 bg-[#071828] p-2.5 shadow-[0_0_30px_-8px_rgba(92,233,247,0.65)]">
+                <picture class="flex h-full w-full items-center justify-center">
+                  <source srcset="/images/majastic-mark-web.webp" type="image/webp" />
+                  <img src="/images/majastic-mark-web.png" alt="Majastic Web" class="h-full w-auto object-contain" />
+                </picture>
+              </span>
+              <div>
+                <p class="font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.2em] text-[#5ce9f7] uppercase">
+                  {isId ? 'GERBANG DIVISI WEB' : 'WEB DIVISION GATEWAY'}
+                </p>
+                <h3 class="font-[family-name:var(--font-display)] text-3xl font-semibold text-[#f4f1ea]">
+                  Majastic Web
+                </h3>
+              </div>
+            </div>
+
+            <p class="max-w-2xl text-[14.5px] leading-relaxed text-[#c5bfb5]">
+              {
+                isId
+                  ? 'Susun ringkasan kebutuhan website dalam 3 klik di bawah untuk dikirim langsung ke tim kami — atau lewati portal putih menuju pratinjau Majastic Web.'
+                  : 'Build a quick website brief in 3 clicks below to send straight to our team — or enter the glowing white portal to preview Majastic Web.'
+              }
+            </p>
+
+            <!-- Interactive Quick Scope Estimator -->
+            <div data-web-scope-estimator class="space-y-4 rounded-2xl border border-[#5ce9f7]/25 bg-[#071220]/70 p-5">
+              <div class="space-y-2">
+                <p class="font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.16em] text-[#8acaff] uppercase">
+                  {isId ? '1. Jenis Website / Sistem' : '1. Project Type'}
+                </p>
+                <div class="grid gap-2 sm:grid-cols-3">
+                  {
+                    WEB_SCOPE_OPTIONS.types.map((opt, i) => (
+                      <button
+                        type="button"
+                        data-scope-type={opt.id}
+                        data-scope-label={opt.label[locale]}
+                        aria-pressed={i === 0 ? 'true' : 'false'}
+                        class="citadel-scope-btn cursor-pointer rounded-xl border border-white/[0.12] bg-white/[0.02] p-3 text-left transition-colors"
+                      >
+                        <p class="font-[family-name:var(--font-display)] text-xs font-semibold text-[#f4f1ea]">
+                          {opt.label[locale]}
+                        </p>
+                        <p class="mt-1 text-[10.5px] leading-snug text-[#9ea6b4]">{opt.note[locale]}</p>
+                      </button>
+                    ))
+                  }
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="space-y-2">
+                  <p class="font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.16em] text-[#8acaff] uppercase">
+                    {isId ? '2. Kesiapan Konten' : '2. Content Readiness'}
+                  </p>
+                  <div class="flex flex-wrap gap-2">
+                    {
+                      WEB_SCOPE_OPTIONS.content.map((opt, i) => (
+                        <button
+                          type="button"
+                          data-scope-content={opt.id}
+                          data-scope-label={opt.label[locale]}
+                          aria-pressed={i === 0 ? 'true' : 'false'}
+                          class="citadel-scope-chip cursor-pointer rounded-full border border-white/[0.12] px-3 py-1.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#a8a298] transition-colors"
+                        >
+                          {opt.label[locale]}
+                        </button>
+                      ))
+                    }
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <p class="font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.16em] text-[#8acaff] uppercase">
+                    {isId ? '3. Target Jadwal' : '3. Target Schedule'}
+                  </p>
+                  <div class="flex flex-wrap gap-2">
+                    {
+                      WEB_SCOPE_OPTIONS.timeline.map((opt, i) => (
+                        <button
+                          type="button"
+                          data-scope-timeline={opt.id}
+                          data-scope-label={opt.label[locale]}
+                          aria-pressed={i === 0 ? 'true' : 'false'}
+                          class="citadel-scope-chip cursor-pointer rounded-full border border-white/[0.12] px-3 py-1.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#a8a298] transition-colors"
+                        >
+                          {opt.label[locale]}
+                        </button>
+                      ))
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-3 rounded-xl border border-white/[0.1] bg-[#040810]/85 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                <p data-scope-summary class="text-xs leading-relaxed text-[#d6d0c6]">
+                  {
+                    isId
+                      ? 'Ringkasan: Profil / Brand • Konten Sudah Siap • Prioritas Cepat'
+                      : 'Summary: Profile / Brand • Content Ready • Fast Priority'
+                  }
+                </p>
+                <button
+                  type="button"
+                  data-whatsapp-trigger
+                  data-scope-wa-btn
+                  data-wa-message={
+                    isId
+                      ? 'Halo Majastic Web, saya ingin konsultasi proyek: Profil / Brand (Konten Sudah Siap, target Prioritas Cepat).'
+                      : 'Hello Majastic Web, I would like to discuss a project: Profile / Brand (Content Ready, Fast Priority).'
+                  }
+                  class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#5ce9f7] px-4 py-2 font-[family-name:var(--font-display)] text-xs font-semibold text-[#04101a] transition-colors hover:bg-[#9ef5ff]"
+                >
+                  <span>{isId ? 'Kirim Brief ke WA' : 'Send Brief via WA'}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                data-citadel-trigger-warp
+                class="btn-majastic-primary inline-flex cursor-pointer items-center gap-2.5 rounded-full px-6 py-3 font-[family-name:var(--font-display)] text-sm font-semibold"
+              >
+                <span>{isId ? 'Masuki Portal Majastic Web' : 'Enter Majastic Web Portal'}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+
+              <WhatsAppButton locale={locale} variant="pill" />
+            </div>
+          </div>
+
+          <!-- 11. TECH FLEET SKY-HARBOR (Dermaga Armada Tech — 19 Tools & Sky Ships!) -->
+          <div
+            data-district-panel="harbor"
+            data-district-index="11"
+            data-district-title={CITADEL_DISTRICTS[10].name[locale]}
+            class="hidden space-y-7"
+          >
+            <div class="space-y-3">
+              <p class="font-[family-name:var(--font-mono)] text-[10.5px] tracking-[0.2em] text-[#f0c470] uppercase">
+                {isId ? 'DERMAGA ARMADA TEKNOLOGI • 19 TOOLS' : 'TECH FLEET SKY-HARBOR • 19 TOOLS'}
+              </p>
+              <h3 class="font-[family-name:var(--font-display)] text-3xl font-semibold text-[#f4f1ea]">
+                {isId ? 'Armada Perangkat & Teknologi Majastic' : 'Majastic Tools & Technology Fleet'}
+              </h3>
+              <p class="max-w-2xl text-sm leading-relaxed text-[#b2aca2]">
+                {
+                  isId
+                    ? 'Seluruh kapal layar langit yang berlabuh dan melintas di sekitar Acropolis membawa lambang tools nyata yang pernah dan sedang kami pakai — termasuk Unity untuk pengembangan Kalawarsa.'
+                    : 'Every sailing sky-ship docked at or gliding past the Acropolis bears a real tool used across our projects — including Unity for Kalawarsa.'
+                }
+              </p>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex flex-wrap gap-1.5" data-harbor-filters>
+              <button
+                type="button"
+                data-harbor-filter="all"
+                aria-pressed="true"
+                class="citadel-mini-tab cursor-pointer rounded-full border border-white/[0.14] px-3.5 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] text-[#a8a298] uppercase transition-colors"
+              >
+                {isId ? 'Semua (19)' : 'All (19)'}
+              </button>
+              {
+                TECH_FLEET_CATEGORIES.map((cat) => (
+                  <button
+                    type="button"
+                    data-harbor-filter={cat.id}
+                    aria-pressed="false"
+                    style={`--tab-accent:${cat.accent};`}
+                    class="citadel-mini-tab cursor-pointer rounded-full border border-white/[0.14] px-3.5 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] text-[#a8a298] uppercase transition-colors"
+                  >
+                    {cat.label[locale]}
+                  </button>
+                ))
+              }
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {
+                TECH_FLEET_TOOLS.map((tool) => (
+                  <div
+                    data-harbor-tool
+                    data-category={tool.category}
+                    class="flex flex-col gap-2.5 rounded-2xl border border-white/[0.09] bg-white/[0.025] p-4"
+                  >
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2.5">
+                        <span
+                          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border font-[family-name:var(--font-display)] text-xs font-bold"
+                          style={`border-color:${tool.accent}55;background:${tool.accent}18;color:${tool.accent};`}
+                        >
+                          {tool.shortMark}
+                        </span>
+                        <div>
+                          <h4 class="font-[family-name:var(--font-display)] text-sm font-semibold text-[#f4f1ea]">
+                            {tool.name}
+                          </h4>
+                          <p class="font-[family-name:var(--font-mono)] text-[8.5px] tracking-[0.08em] text-[#8e8a82] uppercase">
+                            {tool.archetype === 'jung'
+                              ? 'Kapal Jung'
+                              : tool.archetype === 'pinisi'
+                                ? 'Kapal Pinisi'
+                                : 'Perahu Lancang'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="text-[11.5px] leading-relaxed text-[#b2aca2]">{tool.role[locale]}</p>
+                    <p
+                      class="mt-auto border-t border-white/[0.07] pt-2 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.04em]"
+                      style={`color:${tool.accent};`}
+                    >
+                      {tool.projects[locale]}
+                    </p>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- MAJASTIC WEB PURE-WHITE LUMINOUS WARP OVERLAY (Matches Majastic Web's bright white identity!) -->
+    <div
+      data-citadel-web-warp
+      data-open="false"
+      aria-hidden="true"
+      class="citadel-web-warp fixed inset-0 z-50 flex flex-col items-center justify-center bg-white px-6 text-center text-[#0c1220]"
+    >
+      <div class="citadel-warp-content relative z-10 flex max-w-md flex-col items-center gap-6">
+        <div class="flex h-24 w-24 items-center justify-center rounded-3xl border border-[#0c1220]/[0.08] bg-[#f4f8fc] p-4 shadow-[0_20px_60px_-18px_rgba(14,76,146,0.22)]">
+          <picture class="flex h-full w-full items-center justify-center">
+            <source srcset="/images/majastic-mark-web.webp" type="image/webp" />
+            <img src="/images/majastic-mark-web.png" alt="Majastic Web" class="h-full w-auto object-contain" />
+          </picture>
+        </div>
+
+        <div class="space-y-2.5">
+          <p class="font-[family-name:var(--font-mono)] text-[10.5px] font-semibold tracking-[0.22em] text-[#1a6bc4] uppercase">
+            MAJASTIC WEB
+          </p>
+          <h2 class="font-[family-name:var(--font-display)] text-2xl font-semibold text-[#0c1220] sm:text-3xl">
+            {isId ? 'Sedang Dalam Pengembangan & Penyelarasan Sistem' : 'Under Development & System Alignment'}
+          </h2>
+          <p class="text-sm leading-relaxed text-[#4f596b]">
+            {
+              isId
+                ? 'Halaman khusus Majastic Web sedang disiapkan agar selaras dengan identitas baru Majastic. Untuk konsultasi proyek web sekarang, tim kami tetap aktif.'
+                : 'The dedicated Majastic Web portal is being aligned with the new Majastic identity. For active web project consultations, our team is ready.'
+            }
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            data-whatsapp-trigger
+            data-wa-message={
+              isId
+                ? 'Halo Majastic Web, saya ingin konsultasi proyek website.'
+                : 'Hello Majastic Web, I would like to discuss a website project.'
+            }
+            class="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0f172a] px-5 py-2.5 font-[family-name:var(--font-display)] text-xs font-semibold text-white shadow-md transition-colors hover:bg-[#1a6bc4]"
+          >
+            <span>{isId ? 'Chat via WhatsApp' : 'Chat on WhatsApp'}</span>
+            <span aria-hidden="true">↗</span>
+          </button>
+          <button
+            type="button"
+            data-citadel-warp-back
+            class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#0c1220]/[0.16] bg-white px-5 py-2.5 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.12em] text-[#0c1220] uppercase transition-colors hover:border-[#1a6bc4] hover:text-[#1a6bc4]"
+          >
+            <span aria-hidden="true">←</span>
+            <span>{isId ? 'Kembali ke Acropolis' : 'Back to Acropolis'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</CitadelLayout>
+
+<style>
+  .citadel-loading-veil {
+    opacity: 1;
+    transition: opacity 0.42s ease;
+  }
+
+  .citadel-loading-veil[data-loaded='true'] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .citadel-loader-ring {
+    animation: citadelSpin 1.15s linear infinite;
+  }
+
+  @keyframes citadelSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .citadel-web-warp {
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+  }
+
+  .citadel-web-warp[data-open='true'] {
+    pointer-events: auto;
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.22s ease, visibility 0s linear 0s;
+  }
+
+  .citadel-warp-content {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+    transition: opacity 0.36s ease 0s, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0s;
+  }
+
+  .citadel-web-warp[data-open='true'] .citadel-warp-content {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: opacity 0.52s ease 0.16s, transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.16s;
+  }
+
+  .citadel-web-warp[data-open='false'] :global(*) {
+    pointer-events: none !important;
+  }
+
+  .citadel-tour-card {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    z-index: 35;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(0, 14px, 0);
+    transition: opacity 0.34s ease, transform 0.34s ease, visibility 0s linear 0.34s;
+  }
+
+  .citadel-tour-card[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 0.34s ease, transform 0.34s ease, visibility 0s linear 0s;
+  }
+
+  .citadel-tour-card[data-open='false'] :global(*) {
+    pointer-events: none !important;
+  }
+
+  .citadel-precinct-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 84px;
+    z-index: 30;
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .citadel-precinct-bar[data-open='true'] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .citadel-hint-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 76px;
+    z-index: 20;
+  }
+
+  .citadel-dock-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+    z-index: 30;
+    transition: opacity 0.3s ease;
+  }
+
+  :global([data-citadel-root][data-active-district]) .citadel-top-right,
+  :global([data-citadel-root][data-active-district]) .citadel-dock-nav,
+  :global([data-citadel-root][data-active-district]) .citadel-precinct-bar,
+  :global([data-citadel-root][data-active-precinct]) .citadel-hint-wrap,
+  :global([data-citadel-root][data-tour-active='true']) .citadel-dock-nav,
+  :global([data-citadel-root][data-tour-active='true']) .citadel-hint-wrap,
+  :global([data-citadel-root][data-tour-active='true']) .citadel-precinct-bar,
+  :global([data-citadel-root][data-showcase='true']) .citadel-top-hud,
+  :global([data-citadel-root][data-showcase='true']) .citadel-dock-nav,
+  :global([data-citadel-root][data-showcase='true']) .citadel-hint-wrap,
+  :global([data-citadel-root][data-showcase='true']) .citadel-precinct-bar,
+  :global([data-citadel-root][data-showcase='true']) .citadel-tour-card {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global([data-citadel-root][data-showcase='true']) .citadel-showcase-exit {
+    display: inline-flex;
+  }
+
+  .citadel-mini-tab[aria-selected='true'],
+  .citadel-mini-tab[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--tab-accent, #e6c989) 60%, white 10%);
+    background-color: color-mix(in srgb, var(--tab-accent, #e6c989) 16%, transparent);
+    color: #f4f1ea;
+  }
+
+  .citadel-scope-btn[aria-pressed='true'] {
+    border-color: rgba(92, 233, 247, 0.72);
+    background-color: rgba(92, 233, 247, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(92, 233, 247, 0.25);
+  }
+
+  .citadel-scope-chip[aria-pressed='true'] {
+    border-color: rgba(92, 233, 247, 0.72);
+    background-color: rgba(92, 233, 247, 0.16);
+    color: #ccf8fb;
+  }
+
+  .citadel-facts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 640px) {
+    .citadel-facts-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .citadel-pin:hover,
+  .citadel-pin[data-hovered='true'] {
+    border-color: color-mix(in srgb, var(--pin-accent) 72%, white 12%);
+    background-color: rgba(10, 18, 30, 0.96);
+    box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.9);
+  }
+
+  .citadel-sub-pin {
+    backdrop-filter: blur(8px);
+  }
+
+  .citadel-dock-btn:hover,
+  .citadel-dock-btn[data-hovered='true'] {
+    color: #f4f1ea;
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  .citadel-dock-btn[data-active='true'] {
+    color: #f4f1ea;
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dock-accent) 55%, transparent);
+  }
+
+  .citadel-drawer-overlay {
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.36s;
+  }
+
+  .citadel-drawer-overlay[data-open='false'] :global(*) {
+    pointer-events: none !important;
+  }
+
+  .citadel-drawer-panel {
+    width: min(900px, 100vw);
+    height: 100%;
+    transform: translate3d(40px, 0, 0);
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .citadel-drawer-overlay[data-open='true'] {
+    pointer-events: auto;
+    visibility: visible;
+    opacity: 1;
+    transition:
+      opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+
+  .citadel-drawer-overlay[data-open='true'] .citadel-drawer-panel {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .citadel-embedded-section :global(section) {
+    padding-block: 0.5rem !important;
+  }
+
+  .citadel-embedded-section :global(.container-majastic) {
+    padding-inline: 0 !important;
+  }
+
+  /* Ensure 4-blade expanded activity card fits cleanly inside 820px drawer width without text clipping */
+  .citadel-embedded-section :global(.activity-blade[data-active='true']) {
+    flex: 5 1 0% !important;
+  }
+
+  .citadel-embedded-section :global(.blade-expanded-face) {
+    padding: 1.5rem !important;
+  }
+
+  .citadel-mobile-menu[data-open='true'] {
+    display: flex;
+  }
+
+  .citadel-dock-track {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .citadel-dock-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (max-width: 639px) {
+    .citadel-drawer-panel {
+      width: 100vw;
+      height: 88dvh;
+      transform: translate3d(0, 44px, 0);
+    }
+  }
+
+  .citadel-drawer-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(92, 233, 247, 0.24) transparent;
+  }
+</style>

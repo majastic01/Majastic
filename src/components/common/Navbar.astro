@@ -13,6 +13,7 @@ const t = getDictionary(locale);
 const homeUrl = localizePath('/', locale);
 const workUrl = localizePath('/kegiatan', locale);
 const teamUrl = localizePath('/team', locale);
+const citadelUrl = locale === 'id' ? '/citadel' : '/en/citadel';
 
 const isHome = currentPath === '/' || currentPath === '/en' || currentPath === '/en/';
 const sectionHref = (hash: string) => (isHome ? hash : `${homeUrl}${hash}`);
@@ -24,6 +25,7 @@ const drawerLinks = [
   { num: '04', label: t.nav.work, href: workUrl },
   { num: '05', label: t.nav.team, href: teamUrl },
   { num: '06', label: t.nav.contact, href: sectionHref('#contact') },
+  { num: '07', label: locale === 'id' ? 'Kota 3D (Acropolis)' : '3D City (Acropolis)', href: citadelUrl },
 ];
 ---
 

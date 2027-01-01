@@ -13,6 +13,7 @@ const t = getDictionary(locale);
 const homeUrl = localizePath('/', locale);
 const workUrl = localizePath('/kegiatan', locale);
 const teamUrl = localizePath('/team', locale);
+const citadelUrl = locale === 'id' ? '/citadel' : '/en/citadel';
 
 const isId = locale === 'id';
 const gatewayLabel = isId ? 'Masuk ke Majastic Web' : 'Enter Majastic Web';
@@ -122,6 +123,13 @@ const footerLinks = [
             </>
           ))
         }
+        <a
+          href={citadelUrl}
+          class="font-medium text-[#e6c989] transition-colors hover:text-[#f4f1ea]"
+        >
+          {isId ? 'Kota 3D ↗' : '3D City ↗'}
+        </a>
+        <span class="text-white/25" aria-hidden="true">•</span>
         <button
           type="button"
           data-gateway-trigger="footer"
