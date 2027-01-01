@@ -8,6 +8,7 @@ import { createSmoothScroll, type SmoothScrollController } from './smoothScroll'
 import { initPageChoreography, type PageAnimationsHandle } from './animations/choreography';
 import { bindGatewayTransition } from './animations/gatewayTransition';
 import { bindTriLogoOrb } from './animations/triLogoOrb';
+import { bindActivitiesAccordion } from './animations/activitiesAccordion';
 import { bindContactChatbot, type ContactChatbotHandle } from './animations/contactChatbot';
 
 declare global {
@@ -28,10 +29,12 @@ class MajasticRuntime {
   private menuCleanup: (() => void) | null = null;
   private gatewayCleanup: (() => void) | null = null;
   private triOrbCleanup: (() => void) | null = null;
+  private activitiesAccordionCleanup: (() => void) | null = null;
   private whatsappCleanup: (() => void) | null = null;
   private closeMenuFn: (() => void) | null = null;
   private footerCleanup: (() => void) | null = null;
   private activeIntroTimeline: gsap.core.Timeline | null = null;
+  private activeHeroTimeline: gsap.core.Timeline | null = null;
   private introPlayedOnce = false;
   private skipDuplicateInitialPageLoad = false;
   private initialBootKey = '';
@@ -156,11 +159,17 @@ class MajasticRuntime {
     this.triOrbCleanup?.();
     this.triOrbCleanup = null;
 
+    this.activitiesAccordionCleanup?.();
+    this.activitiesAccordionCleanup = null;
+
     this.whatsappCleanup?.();
     this.whatsappCleanup = null;
 
     this.footerCleanup?.();
     this.footerCleanup = null;
+
+    this.activeHeroTimeline?.kill();
+    this.activeHeroTimeline = null;
 
     this.pageAnimations?.revert();
     this.pageAnimations = null;
@@ -193,6 +202,7 @@ class MajasticRuntime {
       closeMenuIfOpen: () => this.closeMenuFn?.(),
     });
     this.triOrbCleanup = bindTriLogoOrb();
+    this.activitiesAccordionCleanup = bindActivitiesAccordion();
     this.chatbotHandle = bindContactChatbot();
     this.bindFooterWidgets();
     this.bindWhatsAppTriggers();
@@ -218,6 +228,7 @@ class MajasticRuntime {
         onChapterTint: (colorA, colorB) => this.experience?.setChapterTint(colorA, colorB),
         onChapterReset: () => this.experience?.resetChapterTint(),
       });
+      this.playStandaloneHeroHorizon();
       this.experience?.invalidateTextCache();
     }
 
@@ -250,15 +261,147 @@ class MajasticRuntime {
     const footer = document.querySelector<HTMLElement>('footer');
     const navMark = document.querySelector<HTMLElement>('[data-navbar-mark]');
     const navWordmark = document.querySelector<HTMLElement>('[data-navbar-wordmark]');
-    gsap.killTweensOf([header, main, footer, navMark, navWordmark].filter(Boolean));
+    const heroLines = document.querySelectorAll<HTMLElement>('[data-hero-line]');
+    const heroSeam = document.querySelector<HTMLElement>('[data-hero-seam]');
+    const heroSheens = document.querySelectorAll<HTMLElement>('[data-hero-sheen]');
+    const heroReveals = document.querySelectorAll<HTMLElement>('[data-reveal="hero"]');
+    gsap.killTweensOf([
+      header,
+      main,
+      footer,
+      navMark,
+      navWordmark,
+      heroSeam,
+      ...Array.from(heroLines),
+      ...Array.from(heroSheens),
+      ...Array.from(heroReveals),
+    ].filter(Boolean));
     if (header) gsap.set(header, { clearProps: 'opacity,visibility,pointerEvents' });
     if (main) gsap.set(main, { clearProps: 'opacity,visibility,pointerEvents' });
     if (footer) gsap.set(footer, { clearProps: 'opacity,visibility,pointerEvents' });
     if (navMark) gsap.set(navMark, { clearProps: 'opacity' });
     if (navWordmark) gsap.set(navWordmark, { clearProps: 'transform,opacity,xPercent' });
+    if (heroLines.length) gsap.set(heroLines, { clearProps: 'transform,opacity,yPercent,scale' });
+    if (heroSeam) gsap.set(heroSeam, { opacity: 0 });
+    if (heroSheens.length) gsap.set(heroSheens, { opacity: 0, clearProps: 'backgroundPosition' });
+    if (heroReveals.length) gsap.set(heroReveals, { clearProps: 'transform,opacity,y' });
     document.body.dataset.introState = 'done';
     delete document.body.dataset.introPhase;
     this.smoothScroll?.start();
+  }
+
+  /**
+   * Choreographs the Hero "Arcane Horizon Split + Specular Light Sweep" onto any GSAP timeline.
+   */
+  private addHeroHorizonReveal(tl: gsap.core.Timeline, at: string | number, includeChrome = true): void {
+    const topLine = document.querySelector<HTMLElement>('[data-hero-line="top"]');
+    const bottomLine = document.querySelector<HTMLElement>('[data-hero-line="bottom"]');
+    const seam = document.querySelector<HTMLElement>('[data-hero-seam]');
+    const seamLine = document.querySelector<HTMLElement>('[data-hero-seam-line]');
+    const seamGem = document.querySelector<HTMLElement>('[data-hero-seam-gem]');
+    const sheens = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-sheen]'));
+    const heroReveals = includeChrome
+      ? Array.from(document.querySelectorAll<HTMLElement>('[data-reveal="hero"]'))
+      : [];
+
+    if (!topLine || !bottomLine) return;
+
+    gsap.set(topLine, { yPercent: 112, opacity: 0, scale: 0.985 });
+    gsap.set(bottomLine, { yPercent: -112, opacity: 0, scale: 0.985 });
+    if (seam) gsap.set(seam, { opacity: 0 });
+    if (seamLine) gsap.set(seamLine, { scaleX: 0 });
+    if (seamGem) gsap.set(seamGem, { scale: 0, rotation: 0 });
+    if (sheens.length) gsap.set(sheens, { opacity: 0, backgroundPosition: '130% 0%' });
+    if (heroReveals.length) gsap.set(heroReveals, { opacity: 0, y: 18 });
+
+    const label = typeof at === 'string' ? at : `heroAt${at}`;
+    if (typeof at === 'number') {
+      tl.addLabel(label, at);
+    }
+
+    // 1. Subtle eyebrow rises first
+    if (heroReveals[0]) {
+      tl.to(heroReveals[0], { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, label);
+    }
+
+    // 2. Arcane Horizon Seam slices open horizontally from center
+    if (seam && seamLine) {
+      tl.to(seam, { opacity: 1, duration: 0.16, ease: 'power1.out' }, `${label}+=0.05`);
+      tl.to(seamLine, { scaleX: 1, duration: 0.44, ease: 'expo.out' }, `${label}+=0.05`);
+    }
+    if (seamGem) {
+      tl.to(
+        seamGem,
+        { scale: 1, rotation: 45, duration: 0.36, ease: 'back.out(2)' },
+        `${label}+=0.1`
+      );
+    }
+
+    // 3. Horizon Split: Line 1 glides UP & Line 2 glides DOWN simultaneously out of the luminous slit
+    tl.to(
+      topLine,
+      { yPercent: 0, opacity: 1, scale: 1, duration: 0.84, ease: 'expo.out' },
+      `${label}+=0.22`
+    );
+    tl.to(
+      bottomLine,
+      { yPercent: 0, opacity: 1, scale: 1, duration: 0.84, ease: 'expo.out' },
+      `${label}+=0.24`
+    );
+
+    // 4. Seam gracefully dissolves as headline locks into place
+    if (seam && seamLine) {
+      tl.to(seamLine, { scaleX: 0.18, duration: 0.45, ease: 'power2.in' }, `${label}+=0.62`);
+      tl.to(seam, { opacity: 0, duration: 0.38, ease: 'power2.out' }, `${label}+=0.68`);
+    }
+    if (seamGem) {
+      tl.to(seamGem, { scale: 0, duration: 0.32, ease: 'power2.in' }, `${label}+=0.66`);
+    }
+
+    // 5. Diagonal Specular Light Sweep glides cleanly across the exact letterforms once
+    if (sheens.length) {
+      tl.to(sheens, { opacity: 1, duration: 0.12, ease: 'power1.out', stagger: 0.08 }, `${label}+=0.72`);
+      tl.to(
+        sheens,
+        {
+          backgroundPosition: '-35% 0%',
+          duration: 0.88,
+          ease: 'power2.inOut',
+          stagger: 0.08,
+        },
+        `${label}+=0.72`
+      );
+      tl.to(sheens, { opacity: 0, duration: 0.24, ease: 'power1.in', stagger: 0.08 }, `${label}+=1.32`);
+    }
+
+    // 6. Dual Action CTAs & Bottom Agency Bar glide in smoothly
+    if (heroReveals.length > 1) {
+      tl.to(
+        heroReveals.slice(1),
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.62,
+          stagger: 0.12,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        },
+        `${label}+=0.52`
+      );
+    }
+  }
+
+  private playStandaloneHeroHorizon(): void {
+    if (prefersReducedMotion()) return;
+    if (!document.querySelector('[data-hero-headline]')) return;
+    this.activeHeroTimeline?.kill();
+    const tl = gsap.timeline({
+      onComplete: () => {
+        this.activeHeroTimeline = null;
+      },
+    });
+    this.activeHeroTimeline = tl;
+    this.addHeroHorizonReveal(tl, 0.06, false);
   }
 
   /**
@@ -430,14 +573,16 @@ class MajasticRuntime {
         'dock+=0.26'
       );
 
-      // Reveal Hero (Citadel spires, circles, headline, CTAs) and Navbar frame smoothly
+      // Reveal Hero (Citadel spires, circles, eyebrow, Horizon Split headline, CTAs) and Navbar frame smoothly
       if (main) {
         tl.to(
           main,
-          { opacity: 1, pointerEvents: 'auto', duration: 0.75, ease: 'power2.out' },
+          { opacity: 1, pointerEvents: 'auto', duration: 0.65, ease: 'power2.out' },
           'dock+=0.34'
         );
       }
+      tl.addLabel('heroHorizon', 'dock+=0.4');
+      this.addHeroHorizonReveal(tl, 'heroHorizon', true);
       if (footer) {
         tl.to(
           footer,

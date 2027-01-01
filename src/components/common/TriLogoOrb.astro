@@ -27,8 +27,8 @@ const crests: CrestItem[] = [
     label: 'Games',
     title: 'Majastic Games',
     desc: isId
-      ? 'IP game orisinal fantasi Nusantara — internal.'
-      : 'Original Nusantara fantasy game IP — internal.',
+      ? 'IP game orisinal fantasi Nusantara (Kalawarsa) — ditempa tenang, teliti, dan bukan komisi.'
+      : 'Original Nusantara fantasy game IP (Kalawarsa) — crafted calmly, deliberately, not for hire.',
     accent: '#ef6b6b',
     accentRgb: '220, 62, 62',
     webp: '/images/majastic-mark-game.webp',
@@ -41,8 +41,8 @@ const crests: CrestItem[] = [
     label: 'Studio',
     title: 'Majastic Studio',
     desc: isId
-      ? 'Identitas induk yang menyatukan kedua divisi.'
-      : 'Parent identity uniting both creative divisions.',
+      ? 'Induk studio lintas disiplin di Jakarta — standar modern yang tepat sasaran.'
+      : 'Parent multidisciplinary studio in Jakarta — modern standards built for precision.',
     accent: '#f4f1ea',
     accentRgb: '228, 224, 214',
     webp: '/images/majastic-mark.webp',
@@ -55,8 +55,8 @@ const crests: CrestItem[] = [
     label: 'Web',
     title: 'Majastic Web',
     desc: isId
-      ? 'Rekayasa website modern untuk mitra & brand.'
-      : 'Modern web engineering for partners & brands.',
+      ? 'Eksekusi website cepat, tepat sasaran, dan tangguh — diperkuat alur kerja AI (Majastic Sentry).'
+      : 'Swift, problem-first, and resilient web delivery — backed by AI workflows (Majastic Sentry).',
     accent: '#5cb4ff',
     accentRgb: '72, 152, 245',
     webp: '/images/majastic-mark-web.webp',
@@ -74,7 +74,7 @@ const ariaGroupLabel = isId
 <div
   data-tri-orb
   data-active-id="studio"
-  class="tri-orb relative mx-auto flex w-full max-w-[420px] flex-col items-center select-none lg:mr-0 lg:ml-auto"
+  class="tri-orb relative mx-auto flex w-full max-w-[440px] flex-col items-center select-none lg:mr-0 lg:ml-auto"
   role="group"
   aria-label={ariaGroupLabel}
 >
@@ -225,12 +225,14 @@ const ariaGroupLabel = isId
       }
     </div>
 
-    <div class="min-h-[42px] max-w-[320px] space-y-0.5" aria-live="polite">
+    <div class="min-h-[54px] max-w-[360px] space-y-1" aria-live="polite">
       <p data-tri-title class="font-[family-name:var(--font-display)] text-sm font-medium tracking-[0.01em] text-[#f4f1ea]">
         Majastic Studio
       </p>
-      <p data-tri-desc class="text-[12.5px] leading-snug text-[#a8a298]">
-        {isId ? 'Identitas induk yang menyatukan kedua divisi.' : 'Parent identity uniting both creative divisions.'}
+      <p data-tri-desc class="text-[12.5px] leading-relaxed text-[#a8a298]">
+        {isId
+          ? 'Induk studio lintas disiplin di Jakarta — standar modern yang tepat sasaran.'
+          : 'Parent multidisciplinary studio in Jakarta — modern standards built for precision.'}
       </p>
     </div>
 

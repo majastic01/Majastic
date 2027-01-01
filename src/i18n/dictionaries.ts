@@ -209,8 +209,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       ],
     },
     bento: {
-      eyebrow: 'EKOSISTEM MAJASTIC',
-      statement: 'Dua divisi, satu standar kerapian — dari dunia imajinatif hingga antarmuka web modern.',
+      eyebrow: 'STANDAR & DNA KERJA',
+      statement:
+        'Standarisasi modern yang mengutamakan ketepatan solusi — cepat dan tangguh saat mengeksekusi proyek, tenang dan teliti saat menempa karya.',
     },
     services: {
       eyebrow: 'DIVISI & FOKUS STUDIO',
@@ -388,8 +389,9 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       ],
     },
     bento: {
-      eyebrow: 'MAJASTIC ECOSYSTEM',
-      statement: 'Two divisions, one craft standard — from imaginative worlds to modern web interfaces.',
+      eyebrow: 'STANDARDS & WORK DNA',
+      statement:
+        'Modern standardization built for real-world precision — swift and resilient when delivering projects, calm and deliberate when forging original worlds.',
     },
     services: {
       eyebrow: 'DIVISIONS & FOCUS',

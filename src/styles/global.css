@@ -168,6 +168,23 @@ html.lenis body {
   color: transparent;
 }
 
+.hero-sheen-overlay {
+  background-image: linear-gradient(
+    112deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.96) 47%,
+    rgba(204, 248, 251, 0.88) 52%,
+    rgba(230, 201, 137, 0.78) 56%,
+    transparent 69%
+  );
+  background-size: 260% 100%;
+  background-position: 130% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+}
+
 /* Keep Hero chrome, spires, circles, and text hidden during logo intro while live WebGL starfield glows behind */
 body[data-intro-state='playing'] header[data-site-header],
 body[data-intro-state='playing'] #main-content,

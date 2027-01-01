@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import HeroAtmosphere from '@components/common/HeroAtmosphere.astro';
-import CapabilityMarquee from '@components/sections/CapabilityMarquee.astro';
 import SelectedActivities from '@components/sections/SelectedActivities.astro';
 import ServicesLedger from '@components/sections/ServicesLedger.astro';
 import WorkflowSerpentine from '@components/sections/WorkflowSerpentine.astro';
@@ -20,6 +19,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getDictionary(locale);
 const isId = locale === 'id';
+const citadelHref = isId ? '/citadel' : '/en/citadel';
 
 const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
   if (tone === 'cyan') return 'text-[#ccf8fb]';
@@ -49,14 +49,60 @@ const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
         <span>{t.hero.badge}</span>
       </p>
 
-      <!-- Majestic Centered 2-Line Editorial Display Headline -->
+      <!-- Majestic Centered 2-Line Editorial Display Headline (Arcane Horizon Split + Specular Sweep) -->
       <h1
-        data-split-reveal="hero"
-        data-delay="0.12"
-        class="hero-title-gradient mt-8 max-w-5xl font-[family-name:var(--font-display)] text-[length:var(--text-hero)] leading-[1.02] font-semibold tracking-[-0.035em]"
+        data-hero-headline
+        class="relative mt-8 max-w-5xl font-[family-name:var(--font-display)] text-[length:var(--text-hero)] leading-[1.06] font-semibold tracking-[-0.035em]"
       >
-        <span class="block sm:whitespace-nowrap">{t.hero.headlineLine1}</span>{' '}
-        <span class="mt-1 block">{t.hero.headlineLine2}</span>
+        <span class="block overflow-hidden pb-[0.14em] -mb-[0.08em]">
+          <span
+            data-hero-line="top"
+            class="hero-title-gradient relative block will-change-transform sm:whitespace-nowrap"
+          >
+            {t.hero.headlineLine1}
+            <span
+              aria-hidden="true"
+              data-hero-sheen
+              class="hero-sheen-overlay pointer-events-none absolute inset-0 select-none sm:whitespace-nowrap"
+            >
+              {t.hero.headlineLine1}
+            </span>
+          </span>
+        </span>
+
+        <!-- Luminous Nusantara Horizon Seam between Line 1 & Line 2 -->
+        <span
+          aria-hidden="true"
+          data-hero-seam
+          class="pointer-events-none relative mx-auto my-0.5 flex h-[2px] w-[min(86%,560px)] items-center justify-center opacity-0"
+        >
+          <span
+            data-hero-seam-line
+            class="block h-[1.5px] w-full origin-center bg-gradient-to-r from-transparent via-[#ccf8fb] to-transparent shadow-[0_0_16px_rgba(169,243,248,0.85)]"
+          >
+          </span>
+          <span
+            data-hero-seam-gem
+            class="absolute h-2 w-2 rotate-45 bg-[#e6c989] shadow-[0_0_14px_rgba(230,201,137,0.95)]"
+          >
+          </span>
+        </span>
+
+        <span class="block overflow-hidden pt-[0.04em] pb-[0.12em]">
+          <span
+            data-hero-line="bottom"
+            class="hero-title-gradient relative block will-change-transform"
+          >
+            {t.hero.headlineLine2}
+            <span
+              aria-hidden="true"
+              data-hero-sheen
+              class="hero-sheen-overlay pointer-events-none absolute inset-0 select-none"
+            >
+              {t.hero.headlineLine2}
+            </span>
+          </span>
+        </span>
       </h1>
 
       <!-- Refined Dual Action CTAs -->
@@ -84,16 +130,28 @@ const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
       </div>
     </div>
 
-    <!-- Whisper-Quiet Bottom Agency Bar (subtle frosted glass ensures crisp contrast over flanking circles) -->
+    <!-- Whisper-Quiet Bottom Agency Bar (includes serene center invitation to the 3D Acropolis!) -->
     <div
       data-reveal="hero"
       data-delay="0.4"
-      class="container-majastic relative z-10 mt-10 flex items-center justify-between gap-4 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#f4f1ea]/82 uppercase"
+      class="container-majastic relative z-10 mt-10 flex flex-wrap items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#f4f1ea]/82 uppercase"
     >
-      <span class="inline-flex items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#05070b]/84 px-3.5 py-1.5">
+      <span class="hidden items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#05070b]/84 px-3.5 py-1.5 sm:inline-flex">
         <span class="h-1.5 w-1.5 rounded-full bg-[#a9f3f8] shadow-[0_0_8px_rgba(169,243,248,0.85)]" aria-hidden="true"></span>
         <span>{t.hero.availability}</span>
       </span>
+
+      <a
+        href={citadelHref}
+        class="group inline-flex items-center gap-2.5 rounded-full border border-[#e6c989]/42 bg-[#080d16]/88 px-4 py-2 text-[#f4f1ea] shadow-[0_0_24px_-10px_rgba(230,201,137,0.55)] backdrop-blur-md transition-all duration-300 hover:border-[#ccf8fb]/75 hover:bg-[#0c1624] hover:text-[#ccf8fb]"
+      >
+        <span
+          class="h-1.5 w-1.5 rotate-45 bg-[#e6c989] shadow-[0_0_10px_rgba(230,201,137,0.95)] transition-transform duration-300 group-hover:scale-125"
+          aria-hidden="true"
+        ></span>
+        <span>{isId ? 'Kunjungi Kota 3D Kami' : 'Visit Our 3D City'}</span>
+        <span class="text-[#e6c989] transition-colors group-hover:text-[#ccf8fb]" aria-hidden="true">↗</span>
+      </a>
 
       <a
         href="#about"
@@ -105,11 +163,18 @@ const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
     </div>
   </section>
 
-  <!-- 2. EDITORIAL TWO-TONE SCROLL-REVEAL STATEMENT (#about — seamless over continuous WebGL sky) -->
-  <section id="about" class="relative z-10 py-28 sm:py-36 lg:py-44">
-    <div class="container-majastic space-y-24 lg:space-y-28">
-      <div class="grid gap-12 lg:grid-cols-12 lg:items-center">
-        <div class="space-y-6 lg:col-span-7">
+  <!-- 2. FOCUSED SINGLE-SCREEN ABOUT: MANIFESTO + SYNCED RHYTHM TRAITS + TRI-LOGO ASTROLABE (#about) -->
+  <section id="about" data-active-crest="studio" class="about-section relative z-10 flex min-h-[100svh] flex-col justify-center py-24 sm:py-28 lg:py-28">
+    <div class="container-majastic space-y-14 lg:space-y-16">
+      <div class="relative grid gap-12 lg:grid-cols-12 lg:items-center">
+        <!-- Whisper-thin celestial bridge line uniting left Manifesto & right Tri-Logo Astrolabe -->
+        <span
+          aria-hidden="true"
+          class="about-bridge-line pointer-events-none absolute top-1/2 right-[36%] left-[58%] hidden h-px lg:block"
+        >
+        </span>
+
+        <div class="space-y-7 lg:col-span-7">
           <p
             data-reveal
             class="inline-flex items-center gap-2.5 font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.2em] text-[#a9f3f8] uppercase"
@@ -118,10 +183,85 @@ const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
             {t.about.eyebrow}
           </p>
 
-          <h2 class="font-[family-name:var(--font-display)] text-[clamp(1.9rem,3.45vw,3.15rem)] leading-[1.16] font-medium tracking-[-0.025em]">
+          <h2 class="font-[family-name:var(--font-display)] text-[clamp(1.9rem,3.35vw,3.05rem)] leading-[1.16] font-medium tracking-[-0.025em]">
             <span class="text-[#f4f1ea]">{t.about.manifestoLead}</span>{' '}
             <span data-word-reveal class="text-[#f4f1ea]">{t.about.manifestoTail}</span>
           </h2>
+
+          <!-- Synced Frameless Rhythm Strip (Zero boxes, pure CSS cross-fade driven by Tri-Logo tab!) -->
+          <div data-reveal class="about-rhythm-wrap relative min-h-[82px] border-t border-white/[0.1] pt-6">
+            <div class="about-rhythm-panel" data-rhythm="studio">
+              <p class="max-w-xl text-[14.5px] leading-relaxed text-[#a8a298]">
+                {
+                  locale === 'id'
+                    ? 'Didorong standarisasi modern yang mengutamakan ketepatan solusi — satu studio dengan dua ritme berkarya yang berbeda.'
+                    : 'Driven by modern standards focused on real-world precision — one studio carrying two distinct creative rhythms.'
+                }
+              </p>
+              <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.1em] text-[#ccf8fb] uppercase">
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#f4f1ea]" aria-hidden="true"></span>
+                  <span>Jakarta</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#a9f3f8]" aria-hidden="true"></span>
+                  <span>{locale === 'id' ? 'Standar Modern' : 'Modern Standards'}</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+                  <span>{locale === 'id' ? '2 Ritme Kerja' : '2 Distinct Rhythms'}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="about-rhythm-panel" data-rhythm="web" aria-hidden="true">
+              <p class="max-w-xl text-[14.5px] leading-relaxed text-[#c7c2b8]">
+                {
+                  locale === 'id'
+                    ? 'Eksekusi proyek diperkuat alur kerja berbantuan AI (Majastic Sentry) untuk menjawab kebutuhan nyata secara cepat.'
+                    : 'Project execution backed by custom AI workflows (Majastic Sentry) built to solve real needs decisively.'
+                }
+              </p>
+              <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.1em] text-[#7dd3fc] uppercase">
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#5cb4ff]" aria-hidden="true"></span>
+                  <span>{locale === 'id' ? 'Cepat & Terukur' : 'Swift & Structured'}</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#a9f3f8]" aria-hidden="true"></span>
+                  <span>{locale === 'id' ? 'Tepat Sasaran' : 'Problem-First'}</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#7dd3fc]" aria-hidden="true"></span>
+                  <span>{locale === 'id' ? 'Arsitektur Tangguh' : 'Resilient Build'}</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="about-rhythm-panel" data-rhythm="game" aria-hidden="true">
+              <p class="max-w-xl text-[14.5px] leading-relaxed text-[#c7c2b8]">
+                {
+                  locale === 'id'
+                    ? 'Karya pribadi yang ditempa tenang, teliti, dan hati-hati tanpa terburu-buru mengejar tenggat luar.'
+                    : 'A studio-owned world forged calmly and deliberately without external hype or client deadlines.'
+                }
+              </p>
+              <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.1em] text-[#e6c989] uppercase">
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#ef6b6b]" aria-hidden="true"></span>
+                  <span>{locale === 'id' ? 'Ditempa Sabar' : 'Forged Patiently'}</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#e6c989]" aria-hidden="true"></span>
+                  <span>{locale === 'id' ? 'Kalawarsa (Internal)' : 'Kalawarsa (Internal)'}</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <span class="h-1.5 w-1.5 rotate-45 bg-[#ef6b6b]" aria-hidden="true"></span>
+                  <span>{locale === 'id' ? 'Bukan Komisi' : 'Not for Hire'}</span>
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Interactive Tri-Logo Astrolabe: Studio (White) · Games (Red) · Web (Blue) -->
@@ -130,78 +270,34 @@ const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
         </div>
       </div>
 
-      <!-- Quiet Vision / Philosophy Split + Airy 4-Col Hairline Metrics -->
-      <div class="space-y-16">
-        <div data-reveal class="grid gap-10 border-t border-white/[0.08] pt-12 lg:grid-cols-12">
-          <div class="lg:col-span-5">
-            {
-              isId ? (
-                <p class="text-[15.5px] leading-[1.75] text-[#a8a298]">
-                  <strong class="font-medium text-[#f4f1ea]">Majastic Studio</strong> berdiri di{' '}
-                  <strong class="font-medium text-[#f4f1ea]">Jakarta</strong>, awalnya dibentuk
-                  sebagai tim pengembangan game orisinal. Seiring perjalanan, kami berkembang ke
-                  bidang <strong class="font-medium text-[#f4f1ea]">pengembangan website modern</strong>{' '}
-                  — sementara proyek game internal kami terus ditempa di balik layar.
-                </p>
-              ) : (
-                <p class="text-[15.5px] leading-[1.75] text-[#a8a298]">
-                  <strong class="font-medium text-[#f4f1ea]">Majastic Studio</strong> began in{' '}
-                  <strong class="font-medium text-[#f4f1ea]">Jakarta</strong> as an original game
-                  development team. Over time we expanded into{' '}
-                  <strong class="font-medium text-[#f4f1ea]">modern web engineering</strong>, while
-                  our internal game IP quietly continues taking shape behind the scenes.
-                </p>
-              )
-            }
-          </div>
-
-          <div class="grid gap-8 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
-            <div class="space-y-2">
-              <h3 class="font-[family-name:var(--font-display)] text-sm font-medium text-[#f4f1ea]">
-                {t.about.visionTitle}
-              </h3>
-              <p class="text-[14px] leading-relaxed text-[#a8a298]">{t.about.visionBody}</p>
-            </div>
-            <div class="space-y-2">
-              <h3 class="font-[family-name:var(--font-display)] text-sm font-medium text-[#f4f1ea]">
-                {t.about.philosophyTitle}
-              </h3>
-              <p class="text-[14px] leading-relaxed text-[#a8a298]">{t.about.philosophyBody}</p>
-            </div>
-          </div>
-        </div>
-
-        <div
-          data-stagger-group
-          class="grid grid-cols-2 gap-y-10 border-y border-white/[0.1] py-10 lg:grid-cols-4 lg:divide-x lg:divide-white/[0.1]"
-        >
-          {
-            t.about.stats.map((stat, idx) => (
-              <div data-stagger-item class:list={['space-y-2 pr-6', idx > 0 && 'lg:pl-8']}>
-                <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
-                  {stat.eyebrow}
-                </p>
-                <div
-                  class:list={[
-                    'font-[family-name:var(--font-display)] text-3xl font-medium tracking-[-0.025em] sm:text-4xl',
-                    metricValueColor(stat.tone),
-                  ]}
-                >
-                  {stat.value}
-                </div>
-                <p class="text-[13.5px] leading-snug text-[#a8a298]">{stat.caption}</p>
+      <!-- Airy 4-Col Hairline Studio Facts Strip -->
+      <div
+        data-stagger-group
+        class="grid grid-cols-2 gap-y-10 border-y border-white/[0.1] py-9 lg:grid-cols-4 lg:divide-x lg:divide-white/[0.1]"
+      >
+        {
+          t.about.stats.map((stat, idx) => (
+            <div data-stagger-item class:list={['space-y-2 pr-6', idx > 0 && 'lg:pl-8']}>
+              <p class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.16em] text-[#8e8a82] uppercase">
+                {stat.eyebrow}
+              </p>
+              <div
+                class:list={[
+                  'font-[family-name:var(--font-display)] text-3xl font-medium tracking-[-0.025em] sm:text-4xl',
+                  metricValueColor(stat.tone),
+                ]}
+              >
+                {stat.value}
               </div>
-            ))
-          }
-        </div>
+              <p class="text-[13.5px] leading-snug text-[#a8a298]">{stat.caption}</p>
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>
 
-  <!-- 3. ASYMMETRIC 3-COLUMN BENTO CAPABILITY SHOWCASE -->
-  <CapabilityMarquee locale={locale} />
-
-  <!-- 4. FULL-BLEED NUMBERED CHAPTER SERVICES (01 — 03) -->
+  <!-- 3. FULL-BLEED NUMBERED CHAPTER SERVICES (01 — 03) -->
   <ServicesLedger locale={locale} />
 
   <!-- 5. FEATURED INTERNAL IP + ACTIVITIES & COLLABORATIONS -->
@@ -212,6 +308,58 @@ const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
 
   <!-- 7. TEAM COLLECTIVE & ECOSYSTEM -->
   <TeamStrip locale={locale} />
+
+  <!-- 7b. SERENE 3D ACROPOLIS INVITATION BAND -->
+  <section aria-label={isId ? 'Acropolis of Majastic 3D' : 'Acropolis of Majastic 3D'} class="relative z-10 py-14 sm:py-20">
+    <div class="container-majastic">
+      <div
+        data-reveal
+        class="relative overflow-hidden rounded-3xl border border-[#e6c989]/25 bg-gradient-to-br from-[#091120]/90 via-[#060a14]/92 to-[#0b1628]/88 px-7 py-10 shadow-[0_24px_80px_-28px_rgba(0,0,0,0.85)] backdrop-blur-md sm:px-12 sm:py-12"
+      >
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-35 blur-3xl"
+          style="background: radial-gradient(circle, rgba(92,233,247,0.55) 0%, rgba(230,201,137,0.22) 45%, transparent 72%);"
+        ></div>
+
+        <div class="relative z-10 flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#e6c989]/40 bg-[#050911]/90 p-3 shadow-[0_0_28px_-8px_rgba(230,201,137,0.45)]">
+              <picture class="flex h-full w-full items-center justify-center">
+                <source srcset="/images/majastic-mark.webp" type="image/webp" />
+                <img src="/images/majastic-mark.png" alt="Majastic" class="h-full w-auto object-contain" />
+              </picture>
+            </div>
+
+            <div class="space-y-2">
+              <p class="inline-flex items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.2em] text-[#e6c989] uppercase">
+                <span class="h-1.5 w-1.5 rotate-45 bg-[#e6c989]" aria-hidden="true"></span>
+                <span>{isId ? 'PENGALAMAN INTERAKTIF 3D' : 'INTERACTIVE 3D WORLD'}</span>
+              </p>
+              <h2 class="font-[family-name:var(--font-display)] text-2xl font-medium tracking-[-0.02em] text-[#f4f1ea] sm:text-3xl">
+                {isId ? 'Kunjungi Kota Langit Kami — Acropolis of Majastic' : 'Visit Our Sky City — Acropolis of Majastic'}
+              </h2>
+              <p class="max-w-xl text-sm leading-relaxed text-[#a8a298]">
+                {
+                  isId
+                    ? 'Jelajahi 11 distrik interaktif, Dermaga Armada 19 tools dengan kapal layar langit, siklus waktu siang–malam nyata, hingga portal menuju Majastic Web.'
+                    : 'Explore 11 interactive districts, a 19-tool Sky-Harbor fleet with animated airships, real-time day–night lighting, and the portal to Majastic Web.'
+                }
+              </p>
+            </div>
+          </div>
+
+          <a
+            href={citadelHref}
+            class="btn-majastic-primary inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full px-7 py-3.5 font-[family-name:var(--font-display)] text-sm font-semibold tracking-[0.02em]"
+          >
+            <span>{isId ? 'Masuki Kota 3D' : 'Enter 3D City'}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- 8. SEAMLESS DARK-NIGHT CONTACT (flows directly into the panoramic Citadel city horizon) -->
   <section id="contact" class="relative z-10 pt-28 pb-16 text-[#f4f1ea] sm:pt-36 sm:pb-20 lg:pt-40">
@@ -282,3 +430,63 @@ const metricValueColor = (tone: 'cyan' | 'ivory' | 'gold') => {
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .about-bridge-line {
+    background: linear-gradient(
+      90deg,
+      rgba(244, 241, 234, 0.08) 0%,
+      rgba(169, 243, 248, 0.35) 50%,
+      rgba(212, 194, 127, 0.16) 100%
+    );
+    transition: background 0.55s ease;
+  }
+
+  .about-section[data-active-crest='web'] .about-bridge-line {
+    background: linear-gradient(
+      90deg,
+      rgba(92, 180, 255, 0.12) 0%,
+      rgba(92, 180, 255, 0.65) 55%,
+      rgba(169, 243, 248, 0.2) 100%
+    );
+  }
+
+  .about-section[data-active-crest='game'] .about-bridge-line {
+    background: linear-gradient(
+      90deg,
+      rgba(239, 107, 107, 0.12) 0%,
+      rgba(239, 107, 107, 0.62) 55%,
+      rgba(230, 201, 137, 0.22) 100%
+    );
+  }
+
+  /* Pure-CSS overlapping cross-fade grid (zero layout shift, zero extra JS) */
+  .about-rhythm-wrap {
+    display: grid;
+  }
+
+  .about-rhythm-panel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 6px, 0);
+    transition:
+      opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .about-section[data-active-crest='studio'] .about-rhythm-panel[data-rhythm='studio'],
+  .about-section[data-active-crest='web'] .about-rhythm-panel[data-rhythm='web'],
+  .about-section[data-active-crest='game'] .about-rhythm-panel[data-rhythm='game'] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-rhythm-panel {
+      transform: none !important;
+      transition: opacity 0.2s ease !important;
+    }
+  }
+</style>

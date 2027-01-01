@@ -9,154 +9,569 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getDictionary(locale);
+const isId = locale === 'id';
 
 const activities = (await getCollection('activities', (entry) => entry.data.locale === locale))
   .filter((item) => item.data.featured)
-  .sort((a, b) => a.data.order - b.data.order);
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
 
-const leadActivity = activities[0];
-const secondaryActivities = activities.slice(1);
 const activitiesBase = localizePath('/kegiatan', locale);
+
+function getShortLabel(title: string): string {
+  const dashIdx = title.indexOf('—');
+  return dashIdx > 0 ? title.slice(0, dashIdx).trim() : title;
+}
+
+const cards = activities.map((activity, idx) => {
+  const coverPhoto = activity.data.gallery.find((g) => Boolean(g.src));
+  const partnerOrg = activity.data.involved.find((item) => item.type === 'org' && item.logoSrc);
+  const peopleCount = activity.data.involved.filter((item) => item.type === 'person').length;
+  const fallbackCrest =
+    activity.data.category === 'game-ip'
+      ? { webp: '/images/majastic-mark-game.webp', png: '/images/majastic-mark-game.png' }
+      : { webp: '/images/majastic-mark-web.webp', png: '/images/majastic-mark-web.png' };
+
+  return {
+    indexStr: String(idx + 1).padStart(2, '0'),
+    slugKey: activity.data.slugKey,
+    href: `${activitiesBase}/${activity.data.slugKey}`,
+    title: activity.data.title,
+    shortTitle: getShortLabel(activity.data.title),
+    summary: activity.data.summary,
+    client: activity.data.client,
+    year: activity.data.year,
+    categoryLabel: t.work.categories[activity.data.category],
+    statusLabel: activity.data.statusLabel ?? t.work.featuredLabel,
+    accentColor: activity.data.accentColor,
+    metrics: activity.data.metrics.slice(0, 3),
+    stack: activity.data.stack.slice(0, 3),
+    coverSrc: coverPhoto?.src,
+    coverAlt: coverPhoto?.alt ?? activity.data.title,
+    coverPosition: coverPhoto?.position ?? 'center',
+    partnerLogoSrc: partnerOrg && partnerOrg.type === 'org' ? partnerOrg.logoSrc : undefined,
+    partnerLogoName: partnerOrg && partnerOrg.type === 'org' ? partnerOrg.name : undefined,
+    peopleCount,
+    fallbackCrest,
+  };
+});
+
+const interactHint = isId ? 'Sorot atau pilih bilah' : 'Hover or select a blade';
 ---
 
-<section id="kegiatan" class="relative z-10">
-  <!-- Featured Internal Game IP Teaser Banner -->
-  {
-    leadActivity && (
-      <a
-        href={`${activitiesBase}/${leadActivity.data.slugKey}`}
-        class="group relative flex min-h-[76svh] flex-col justify-between overflow-hidden"
-      >
-        <div
-          class="pointer-events-none absolute inset-0 opacity-85 transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
-          style={`background: radial-gradient(48% 48% at 72% 46%, ${leadActivity.data.accentColor}22, transparent 70%);`}
-          aria-hidden="true"
-        />
-        <span
-          aria-hidden="true"
-          class="pointer-events-none absolute right-[6vw] bottom-[-2vw] font-[family-name:var(--font-display)] text-[clamp(10rem,24vw,22rem)] leading-none font-semibold tracking-[-0.06em] text-white/[0.04] transition-colors duration-700 group-hover:text-white/[0.07]"
-        >
-          01
-        </span>
-
-        <div class="container-majastic relative z-10 flex flex-wrap items-center justify-between gap-4 pt-14 pb-8">
-          <p class="inline-flex items-center gap-3 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.18em] text-[#e6c989] uppercase">
-            <span class="h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
-            <span>{leadActivity.data.statusLabel ?? t.work.featuredLabel}</span>
-          </p>
-          <span class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.12em] text-[#f4f1ea]/55">
-            {leadActivity.data.client} / {leadActivity.data.year}
-          </span>
-        </div>
-
-        <div class="container-majastic relative z-10 flex flex-col justify-between gap-10 pb-16 sm:pb-24 lg:flex-row lg:items-end">
-          <div class="max-w-3xl space-y-5">
-            <h2
-              data-split-reveal
-              class="font-[family-name:var(--font-display)] text-[clamp(2.35rem,5.2vw,4.6rem)] leading-[1.05] font-medium tracking-[-0.03em] text-[#f4f1ea] transition-colors group-hover:text-[#f0dfab]"
-            >
-              {leadActivity.data.title}
-            </h2>
-            <p class="max-w-xl text-base leading-relaxed text-[#f4f1ea]/72">
-              {leadActivity.data.summary}
-            </p>
-            <div class="pt-3">
-              <span class="inline-flex items-center gap-2.5 rounded-full border border-white/20 bg-[#0b0e14]/88 px-6 py-3 font-[family-name:var(--font-display)] text-sm font-medium text-[#f4f1ea] transition-colors group-hover:border-[#d4c27f]/60 group-hover:bg-[#19150b]">
-                <span>{t.work.viewCaseStudy}</span>
-                <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
-              </span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-3 lg:justify-end">
-            {leadActivity.data.stack.slice(0, 4).map((tech) => (
-              <span class="rounded-full border border-white/14 bg-[#05070b]/84 px-3.5 py-1.5 font-[family-name:var(--font-mono)] text-[11px] text-[#f4f1ea]/72">
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
-      </a>
-    )
-  }
-
-  <!-- Activities & Collaborations Slots (Projects, Education/Mentoring, Game Collabs) -->
-  <div class="container-majastic space-y-20 py-24 sm:py-32">
+<section
+  id="kegiatan"
+  data-activities-accordion
+  data-active-index="0"
+  class="relative z-10 py-24 sm:py-32"
+>
+  <div class="container-majastic space-y-10 sm:space-y-12">
+    <!-- Section Header Bar -->
     <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-      <div class="space-y-2">
-        <p class="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.18em] text-[#a9f3f8] uppercase">
-          {t.work.eyebrow}
+      <div class="space-y-3">
+        <p
+          data-reveal
+          class="inline-flex items-center gap-2.5 font-[family-name:var(--font-mono)] text-[11px] font-medium tracking-[0.2em] text-[#a9f3f8] uppercase"
+        >
+          <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
+          <span>{t.work.eyebrow}</span>
         </p>
-        <p class="max-w-xl font-[family-name:var(--font-display)] text-xl leading-snug text-[#f4f1ea]/82 sm:text-2xl">
+        <h2
+          data-split-reveal
+          class="font-[family-name:var(--font-display)] text-[clamp(2rem,4vw,3.35rem)] leading-[1.08] font-medium tracking-[-0.03em] text-[#f4f1ea]"
+        >
+          {t.work.title}
+        </h2>
+        <p class="max-w-2xl text-[15px] leading-relaxed text-[#a8a298]">
           {t.work.subtitle}
         </p>
       </div>
 
-      <a
-        href={activitiesBase}
-        data-magnetic
-        class="inline-flex shrink-0 items-center gap-2 font-[family-name:var(--font-display)] text-sm text-[#ccf8fb] transition-colors hover:text-white"
-      >
-        {t.work.viewAll}
-      </a>
+      <div class="flex flex-wrap items-center gap-5 md:flex-col md:items-end md:gap-2">
+        <a
+          href={activitiesBase}
+          data-magnetic
+          class="inline-flex shrink-0 items-center gap-2 font-[family-name:var(--font-display)] text-sm font-medium text-[#ccf8fb] transition-colors hover:text-white"
+        >
+          <span>{t.work.viewAll}</span>
+        </a>
+        <p class="hidden items-center gap-2 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] text-[#8e8a82] uppercase lg:inline-flex">
+          <span class="h-1 w-1 rounded-full bg-[#d4c27f]" aria-hidden="true"></span>
+          <span>{interactHint}</span>
+        </p>
+      </div>
     </div>
 
-    <div class="space-y-16">
+    <!-- DESKTOP: 4-BLADE CINEMATIC HORIZONTAL ACCORDION (Single panoramic screen, zero stacking!) -->
+    <div
+      data-reveal
+      class="hidden h-[560px] w-full gap-3.5 lg:flex"
+      role="region"
+      aria-label={t.work.title}
+    >
       {
-        secondaryActivities.map((activity, idx) => {
-          const offsetRight = idx % 2 === 0;
-          const catLabel = t.work.categories[activity.data.category];
-          return (
-            <div class:list={['flex', offsetRight ? 'lg:justify-end' : 'lg:justify-start']}>
-              <a
-                data-reveal
-                href={`${activitiesBase}/${activity.data.slugKey}`}
-                class:list={[
-                  'group studio-card relative block w-full overflow-hidden rounded-2xl p-2 lg:w-[68%]',
-                  activity.data.isTemplate && 'border-dashed border-white/[0.16]',
-                ]}
-              >
-                <div class="relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-xl bg-[#080b10] p-8 sm:min-h-[300px] sm:p-10">
-                  <div
-                    class="pointer-events-none absolute inset-0 opacity-75 transition-transform duration-700 ease-out group-hover:scale-105"
-                    style={`background: radial-gradient(65% 65% at 70% 35%, ${activity.data.accentColor}20, transparent 70%);`}
-                    aria-hidden="true"
+        cards.map((card, idx) => (
+          <article
+            data-activity-blade
+            data-active={idx === 0 ? 'true' : 'false'}
+            tabindex="0"
+            aria-expanded={idx === 0 ? 'true' : 'false'}
+            style={`--blade-accent:${card.accentColor};`}
+            class="activity-blade group relative flex h-full min-w-0 cursor-pointer overflow-hidden rounded-3xl border bg-[#070a10] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a9f3f8]"
+          >
+            {/* Full-Bleed Visual Layer: Real Activity Photo OR Bespoke Elemental Crest Artwork */}
+            {card.coverSrc ? (
+              <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                <img
+                  src={card.coverSrc}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class:list={[
+                    'blade-photo h-full w-full object-cover',
+                    card.coverPosition === 'top' ? 'object-top' : 'object-center',
+                  ]}
+                />
+                {/* Deep editorial scrim ensuring crisp typography legibility */}
+                <div class="blade-photo-scrim absolute inset-0" />
+              </div>
+            ) : (
+              <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+                <div
+                  class="blade-ambient-glow absolute inset-0"
+                  style={`background: radial-gradient(64% 64% at 74% 38%, ${card.accentColor}2e 0%, ${card.accentColor}0d 45%, transparent 76%);`}
+                />
+                {/* Subtle Nusantara geometric filigree + Elemental Majastic Crest watermark */}
+                <svg
+                  viewBox="0 0 360 360"
+                  class="blade-sigil absolute top-[12%] right-[-42px] h-[340px] w-[340px]"
+                  fill="none"
+                >
+                  <circle cx="180" cy="180" r="158" stroke="#f4f1ea" stroke-opacity="0.08" stroke-width="1" />
+                  <circle
+                    cx="180"
+                    cy="180"
+                    r="128"
+                    stroke={card.accentColor}
+                    stroke-opacity="0.3"
+                    stroke-width="1"
+                    stroke-dasharray="3 8"
                   />
+                  <circle cx="180" cy="180" r="88" stroke="#d4c27f" stroke-opacity="0.2" stroke-width="1" />
+                  <polygon points="180,14 184,21 180,28 176,21" fill="#d4c27f" fill-opacity="0.6" />
+                  <polygon points="180,332 184,339 180,346 176,339" fill="#d4c27f" fill-opacity="0.6" />
+                </svg>
+                <picture class="blade-crest-art absolute top-[18%] right-[38px] flex h-[220px] w-[200px] items-center justify-center">
+                  <source srcset={card.fallbackCrest.webp} type="image/webp" />
+                  <img
+                    src={card.fallbackCrest.png}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-auto object-contain"
+                  />
+                </picture>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#05070b]/95 via-[#070a10]/55 to-transparent" />
+              </div>
+            )}
 
-                  <div class="relative flex flex-wrap items-center justify-between gap-3 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.14em] text-[#a8a298]">
-                    <span>0{idx + 2} / {catLabel.toUpperCase()} / {activity.data.year}</span>
-                    {activity.data.statusLabel && (
-                      <span class="rounded-full border border-white/12 bg-white/[0.04] px-3 py-0.5 text-[10px] tracking-[0.12em] text-[#ccf8fb]/85">
-                        {activity.data.statusLabel}
-                      </span>
-                    )}
-                  </div>
+            {/* Giant Ghost Index Watermark */}
+            <span
+              aria-hidden="true"
+              class="blade-ghost-num pointer-events-none absolute right-6 bottom-[-14px] font-[family-name:var(--font-display)] text-[8.5rem] leading-none font-semibold tracking-[-0.06em] text-white/[0.045] select-none"
+            >
+              {card.indexStr}
+            </span>
 
-                  <div class="relative space-y-4 pt-10">
-                    <h3 class="font-[family-name:var(--font-display)] text-[clamp(1.65rem,3vw,2.6rem)] leading-[1.1] font-medium tracking-[-0.025em] text-[#f4f1ea] transition-colors group-hover:text-[#ccf8fb]">
-                      {activity.data.title}
-                    </h3>
-                    <p class="max-w-xl text-[15px] leading-relaxed text-[#a8a298]">
-                      {activity.data.summary}
-                    </p>
-                    <div class="flex flex-wrap items-center justify-between gap-4 pt-4">
-                      <div class="flex flex-wrap gap-3 font-[family-name:var(--font-mono)] text-[11px] text-[#8e8a82]">
-                        {activity.data.stack.slice(0, 3).map((tech) => (
-                          <span>{tech}</span>
-                        ))}
-                      </div>
-                      <span class="inline-flex items-center gap-2 font-[family-name:var(--font-display)] text-sm font-medium text-[#ccf8fb]">
-                        <span>{t.work.viewCaseStudy}</span>
-                        <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
-                      </span>
-                    </div>
-                  </div>
+            {/* COLLAPSED VERTICAL MONOLITH FACE (visible when blade is narrow) */}
+            <div class="blade-collapsed-face relative z-10 flex h-full w-full flex-col items-center justify-between px-3 py-7">
+              <div class="flex flex-col items-center gap-2.5">
+                <span
+                  class="h-2 w-2 rotate-45 transition-transform duration-500 group-hover:scale-125"
+                  style={`background-color:${card.accentColor};box-shadow:0 0 10px ${card.accentColor};`}
+                  aria-hidden="true"
+                />
+                <span class="font-[family-name:var(--font-mono)] text-xs font-medium tracking-[0.16em] text-[#f4f1ea]/85">
+                  {card.indexStr}
+                </span>
+              </div>
+
+              <div class="flex flex-1 items-center justify-center overflow-hidden py-4">
+                <span class="blade-vertical-title font-[family-name:var(--font-display)] text-lg font-medium tracking-[0.02em] whitespace-nowrap text-[#f4f1ea]/82 transition-colors group-hover:text-white">
+                  {card.shortTitle}
+                </span>
+              </div>
+
+              <div class="flex flex-col items-center gap-2">
+                {card.partnerLogoSrc ? (
+                  <span class="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#060910]/85 p-1.5">
+                    <img
+                      src={card.partnerLogoSrc}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-contain"
+                    />
+                  </span>
+                ) : (
+                  <span class="font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.16em] text-[#a8a298] uppercase">
+                    {card.categoryLabel}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* EXPANDED EDITORIAL STAGE FACE (fixed inner min-width prevents text reflow jank!) */}
+            <div class="blade-expanded-face absolute inset-0 z-20 flex h-full w-full min-w-[540px] flex-col justify-between p-8 xl:p-10">
+              {/* Top Row: Index + Category Badge + Partner Emblem */}
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-[family-name:var(--font-mono)] text-xs font-semibold tracking-[0.16em] text-[#f4f1ea]">
+                    {card.indexStr}
+                  </span>
+                  <span class="text-white/25" aria-hidden="true">/</span>
+                  <span
+                    class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#060910]/80 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.14em] uppercase"
+                    style={`color:${card.accentColor};`}
+                  >
+                    <span
+                      class="h-1.5 w-1.5 rotate-45"
+                      style={`background-color:${card.accentColor};`}
+                      aria-hidden="true"
+                    />
+                    <span>{card.statusLabel}</span>
+                  </span>
                 </div>
+
+                {card.partnerLogoSrc ? (
+                  <div class="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-[#060910]/82 py-1.5 pr-3.5 pl-2">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.06] p-0.5">
+                      <img
+                        src={card.partnerLogoSrc}
+                        alt={card.partnerLogoName ?? card.client}
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-contain"
+                      />
+                    </span>
+                    <span class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#f4f1ea]/85">
+                      {card.client}
+                    </span>
+                  </div>
+                ) : (
+                  <span class="rounded-full border border-white/12 bg-[#060910]/78 px-3 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.1em] text-[#a8a298]">
+                    {card.client} • {card.year}
+                  </span>
+                )}
+              </div>
+
+              {/* Bottom Editorial Content */}
+              <div class="space-y-6">
+                <div class="max-w-xl space-y-3">
+                  <h3 class="font-[family-name:var(--font-display)] text-[clamp(1.7rem,2.4vw,2.45rem)] leading-[1.1] font-medium tracking-[-0.025em] text-[#f4f1ea]">
+                    {card.title}
+                  </h3>
+                  <p class="text-[14.5px] leading-[1.65] text-[#d1ccc2]">
+                    {card.summary}
+                  </p>
+                </div>
+
+                {/* Compact 3-Column Metrics Strip */}
+                {card.metrics.length > 0 && (
+                  <div class="grid max-w-xl grid-cols-3 gap-4 border-y border-white/[0.12] py-3.5">
+                    {card.metrics.map((metric) => (
+                      <div class="space-y-0.5">
+                        <p
+                          class="font-[family-name:var(--font-display)] text-base font-semibold tracking-[-0.02em]"
+                          style={`color:${card.accentColor};`}
+                        >
+                          {metric.value}
+                        </p>
+                        <p class="text-[11px] leading-snug text-[#a8a298]">{metric.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Bottom Action Row: Stack Tags + View Details CTA */}
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                  <div class="flex flex-wrap gap-2">
+                    {card.stack.map((tech) => (
+                      <span class="rounded-full border border-white/14 bg-[#05070b]/82 px-3 py-1 font-[family-name:var(--font-mono)] text-[10.5px] text-[#c7c2b8]">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <a
+                    href={card.href}
+                    data-blade-cta
+                    class="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-[#0b1018]/90 px-5 py-2.5 font-[family-name:var(--font-display)] text-xs font-semibold tracking-[0.02em] text-[#f4f1ea] transition-all hover:border-[#a9f3f8]/70 hover:bg-[#10202e] hover:text-white"
+                  >
+                    <span>{t.work.viewCaseStudy}</span>
+                    <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <!-- MOBILE & TABLET (< lg): COMPACT 01-04 FOCUS STAGE (Zero long vertical card stack!) -->
+    <div class="space-y-5 lg:hidden">
+      <div class="grid grid-cols-4 gap-2" role="tablist" aria-label={t.work.title}>
+        {
+          cards.map((card, idx) => (
+            <button
+              type="button"
+              role="tab"
+              data-activity-mobile-tab
+              data-active={idx === 0 ? 'true' : 'false'}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              style={`--blade-accent:${card.accentColor};`}
+              class="mobile-activity-tab flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-white/[0.1] bg-[#070a10]/85 px-2 py-2.5 text-center transition-colors"
+            >
+              <span class="font-[family-name:var(--font-mono)] text-[11px] font-semibold tracking-[0.12em]">
+                {card.indexStr}
+              </span>
+              <span class="line-clamp-1 text-[10.5px] font-medium text-[#a8a298]">
+                {card.shortTitle}
+              </span>
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        cards.map((card, idx) => (
+          <article
+            data-activity-mobile-panel
+            data-active={idx === 0 ? 'true' : 'false'}
+            aria-hidden={idx === 0 ? 'false' : 'true'}
+            class:list={[
+              'relative overflow-hidden rounded-3xl border border-white/[0.12] bg-[#070a10]',
+              idx !== 0 && 'hidden',
+            ]}
+          >
+            {/* Visual Banner */}
+            <div class="relative h-52 w-full overflow-hidden border-b border-white/[0.08]">
+              {card.coverSrc ? (
+                <>
+                  <img
+                    src={card.coverSrc}
+                    alt={card.coverAlt}
+                    loading="lazy"
+                    decoding="async"
+                    class:list={[
+                      'h-full w-full object-cover',
+                      card.coverPosition === 'top' ? 'object-top' : 'object-center',
+                    ]}
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#070a10] via-[#070a10]/35 to-transparent" />
+                </>
+              ) : (
+                <div
+                  class="flex h-full w-full items-center justify-center"
+                  style={`background: radial-gradient(60% 70% at 50% 45%, ${card.accentColor}26, #070a10 78%);`}
+                >
+                  <picture class="flex h-28 w-28 items-center justify-center opacity-85">
+                    <source srcset={card.fallbackCrest.webp} type="image/webp" />
+                    <img
+                      src={card.fallbackCrest.png}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-auto object-contain"
+                    />
+                  </picture>
+                </div>
+              )}
+
+              <div class="absolute top-4 right-4 left-4 flex items-center justify-between gap-2">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#060910]/85 px-2.5 py-1 font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.12em] uppercase"
+                  style={`color:${card.accentColor};`}
+                >
+                  <span>{card.indexStr}</span>
+                  <span>•</span>
+                  <span>{card.categoryLabel}</span>
+                </span>
+                {card.partnerLogoSrc && (
+                  <span class="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#060910]/88 p-1">
+                    <img
+                      src={card.partnerLogoSrc}
+                      alt={card.partnerLogoName ?? card.client}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-contain"
+                    />
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Body */}
+            <div class="space-y-5 p-6">
+              <div class="space-y-2.5">
+                <h3 class="font-[family-name:var(--font-display)] text-2xl leading-tight font-medium tracking-[-0.02em] text-[#f4f1ea]">
+                  {card.title}
+                </h3>
+                <p class="text-sm leading-relaxed text-[#a8a298]">{card.summary}</p>
+              </div>
+
+              {card.metrics.length > 0 && (
+                <div class="grid grid-cols-3 gap-3 border-y border-white/[0.08] py-3">
+                  {card.metrics.map((m) => (
+                    <div>
+                      <p
+                        class="font-[family-name:var(--font-display)] text-sm font-semibold"
+                        style={`color:${card.accentColor};`}
+                      >
+                        {m.value}
+                      </p>
+                      <p class="mt-0.5 text-[10.5px] leading-snug text-[#8e8a82]">{m.label}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <a
+                href={card.href}
+                class="btn-majastic-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 font-[family-name:var(--font-display)] text-sm font-semibold"
+              >
+                <span>{t.work.viewCaseStudy}</span>
+                <span aria-hidden="true">→</span>
               </a>
             </div>
-          );
-        })
+          </article>
+        ))
       }
     </div>
   </div>
 </section>
+
+<style>
+  /* ---- DESKTOP 4-BLADE HORIZONTAL ACCORDION ---- */
+  .activity-blade {
+    flex: 0.92 1 0%;
+    border-color: rgba(255, 255, 255, 0.1);
+    transition:
+      flex 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.45s ease,
+      box-shadow 0.55s ease;
+  }
+
+  .activity-blade:hover {
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .activity-blade[data-active='true'] {
+    flex: 3.7 1 0%;
+    border-color: color-mix(in srgb, var(--blade-accent) 46%, rgba(255, 255, 255, 0.12));
+    box-shadow: 0 32px 76px -40px rgba(0, 0, 0, 0.92);
+  }
+
+  .blade-photo {
+    opacity: 0.28;
+    transform: scale(1.08);
+    transition:
+      opacity 0.65s ease,
+      transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .activity-blade[data-active='true'] .blade-photo {
+    opacity: 0.6;
+    transform: scale(1.01);
+  }
+
+  .blade-photo-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(5, 7, 11, 0.72) 0%,
+      rgba(6, 9, 14, 0.48) 38%,
+      rgba(5, 7, 11, 0.94) 84%,
+      rgba(5, 7, 11, 0.98) 100%
+    );
+  }
+
+  .blade-crest-art {
+    opacity: 0.16;
+    transform: scale(0.92);
+    transition:
+      opacity 0.7s ease,
+      transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .activity-blade[data-active='true'] .blade-crest-art {
+    opacity: 0.36;
+    transform: scale(1);
+  }
+
+  .blade-sigil {
+    opacity: 0.25;
+    transition:
+      opacity 0.7s ease,
+      transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .activity-blade[data-active='true'] .blade-sigil {
+    opacity: 0.85;
+    transform: rotate(18deg);
+  }
+
+  .blade-collapsed-face {
+    opacity: 1;
+    transition: opacity 0.28s ease 0.12s;
+  }
+
+  .activity-blade[data-active='true'] .blade-collapsed-face {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+
+  .blade-vertical-title {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .blade-expanded-face {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 14px, 0);
+    transition:
+      opacity 0.22s ease,
+      transform 0.35s ease;
+  }
+
+  .activity-blade[data-active='true'] .blade-expanded-face {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 0.45s ease 0.22s,
+      transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+  }
+
+  /* ---- MOBILE TAB PILLS ---- */
+  .mobile-activity-tab[data-active='true'] {
+    border-color: color-mix(in srgb, var(--blade-accent) 55%, rgba(255, 255, 255, 0.15));
+    background-color: rgba(13, 21, 32, 0.95);
+    color: var(--blade-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .activity-blade,
+    .blade-photo,
+    .blade-crest-art,
+    .blade-sigil,
+    .blade-collapsed-face,
+    .blade-expanded-face {
+      transition: opacity 0.2s ease !important;
+    }
+  }
+</style>

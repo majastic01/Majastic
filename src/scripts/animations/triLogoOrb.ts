@@ -63,6 +63,8 @@ export function bindTriLogoOrb(): () => void {
     const leftId = ORDER[(activeIndex + ORDER.length - 1) % ORDER.length];
 
     root.dataset.activeId = activeId;
+    const aboutSection = document.getElementById('about');
+    if (aboutSection) aboutSection.dataset.activeCrest = activeId;
 
     const meta = metaMap.get(activeId);
     if (meta) {

@@ -1,4 +1,5 @@
 ---
+import MajasticSealGlyph from '@components/common/MajasticSealGlyph.astro';
 import type { Locale } from '@i18n/config';
 
 interface Props {
@@ -10,49 +11,53 @@ const isId = locale === 'id';
 
 const labels = isId
   ? {
-      regionLabel: 'Asisten Sihir Majastic AI',
+      regionLabel: 'Oracle Sihir Majastic AI',
       summonCta: 'Sentuh segel untuk memanggil Majastic AI',
-      summonSub: 'Tanya seputar studio, kegiatan, atau konsultasi website secara santai',
-      summoningText: 'Memanggil Majastic AI...',
+      summonSub: 'Bicara langsung dengan maskot studio — tanpa kotak kaku, santai & interaktif',
+      summoningText: 'Membuka ruang resonansi...',
       title: 'Majastic AI',
-      subtitleIdle: 'Siap ngobrol santai',
-      subtitleThinking: 'Sedang merangkai jawaban...',
-      subtitleResting: 'Beristirahat • Memulihkan energi',
-      quotaPrefix: 'Kuota',
-      cooldownPrefix: 'Aktif lagi dalam',
-      sealBtnLabel: 'Lipat kembali ke lingkaran sihir',
-      sealBtnText: 'Tutup',
-      inputPlaceholderReady: 'Tanya apa aja soal Majastic atau rencana web kamu...',
-      inputPlaceholderEmpty: 'Kuota 24 jam habis — lanjut lewat WhatsApp ya Kak!',
+      subtitleIdle: 'Mendengarkan',
+      subtitleTyping: 'Merasakan ketikanmu...',
+      subtitleThinking: 'Merangkai jawaban...',
+      subtitleSpeaking: 'Sedang berbicara',
+      subtitleResting: 'Beristirahat • Memulihkan kristal',
+      cooldownPrefix: 'Pulih dalam',
+      sealBtnLabel: 'Tutup kembali segel sihir',
+      sealBtnText: 'Tutup Segel',
+      inputPlaceholderReady: 'Bisikkan pertanyaan atau ide web kamu di sini...',
+      inputPlaceholderEmpty: '6 kristal sedang memulih (24 jam) — lanjut via WhatsApp ya Kak!',
       sendLabel: 'Kirim pesan',
       waCta: 'Kirim Ringkasan ke WhatsApp',
-      hintShort: 'Maks. 500 karakter • Kuota 6 pesan / 24 jam per perangkat',
+      waHeaderLabel: 'Lanjut ke WhatsApp',
       needWebLead: 'Butuh website?',
       needWebAction: 'Lihat gerbang Majastic Web',
-      sealedQuotaLabel: 'Energi siap dipakai',
+      sealedEnergyLabel: 'Kristal energi',
     }
   : {
-      regionLabel: 'Majastic AI Arcane Assistant',
+      regionLabel: 'Majastic AI Arcane Oracle',
       summonCta: 'Touch the seal to summon Majastic AI',
-      summonSub: 'Chat casually about our studio, activities, or website plans',
-      summoningText: 'Summoning Majastic AI...',
+      summonSub: 'Speak directly with the studio mascot — frameless, fluid & interactive',
+      summoningText: 'Opening resonance space...',
       title: 'Majastic AI',
-      subtitleIdle: 'Ready for a casual chat',
+      subtitleIdle: 'Listening',
+      subtitleTyping: 'Sensing your words...',
       subtitleThinking: 'Weaving a reply...',
-      subtitleResting: 'Resting • Recharging arcane energy',
-      quotaPrefix: 'Quota',
-      cooldownPrefix: 'Back in',
-      sealBtnLabel: 'Fold back into magic circle',
+      subtitleSpeaking: 'Speaking',
+      subtitleResting: 'Resting • Recharging crystals',
+      cooldownPrefix: 'Recharges in',
+      sealBtnLabel: 'Fold back into magic seal',
       sealBtnText: 'Seal',
-      inputPlaceholderReady: 'Ask anything about Majastic or your web plans...',
-      inputPlaceholderEmpty: '24h device quota spent — continue on WhatsApp!',
+      inputPlaceholderReady: 'Whisper a question or web idea here...',
+      inputPlaceholderEmpty: '6 crystals recharging (24h) — continue on WhatsApp!',
       sendLabel: 'Send message',
       waCta: 'Send Summary to WhatsApp',
-      hintShort: 'Max 500 chars • 6 messages / 24h per device',
+      waHeaderLabel: 'Continue on WhatsApp',
       needWebLead: 'Need a website?',
       needWebAction: 'Explore Majastic Web gateway',
-      sealedQuotaLabel: 'Energy available',
+      sealedEnergyLabel: 'Energy crystals',
     };
+
+const crystalIndices = [0, 1, 2, 3, 4, 5];
 ---
 
 <div
@@ -60,55 +65,42 @@ const labels = isId
   data-chat-state="sealed"
   data-mascot-mood="idle"
   data-mascot-element="studio"
+  data-mascot-typing="false"
   data-locale={locale}
   data-max-quota="6"
-  class="chatbot-root relative flex min-h-[560px] w-full items-center justify-center sm:min-h-[585px]"
+  class="oracle-root relative flex min-h-[580px] w-full flex-col items-center justify-center overflow-visible sm:min-h-[600px]"
   role="region"
   aria-label={labels.regionLabel}
 >
-  <!-- STAGE 1: SEALED NUSANTARA MAGIC CIRCLE (Floats seamlessly over live WebGL night sky) -->
-  <div
-    data-chat-seal-stage
-    class="seal-stage flex w-full flex-col items-center justify-center py-6 text-center"
-  >
-    <button
-      type="button"
-      data-chat-summon
-      aria-label={labels.summonCta}
-      class="seal-trigger group relative flex h-[310px] w-[310px] cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#a9f3f8] sm:h-[348px] sm:w-[348px]"
-    >
-      <!-- Ambient mystical radial aura -->
-      <span class="seal-aura pointer-events-none absolute inset-[-6%] rounded-full" aria-hidden="true"></span>
+  <!-- PERSISTENT NUSANTARA MAGIC CIRCLE (Stays alive! Expands smoothly into ethereal backdrop when open) -->
+  <div class="oracle-circle-backdrop pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+    <div class="oracle-circle-shell relative flex h-[320px] w-[320px] items-center justify-center sm:h-[360px] sm:w-[360px]">
+      <!-- Elemental dynamic aura -->
+      <span class="oracle-aura absolute inset-[-12%] rounded-full"></span>
 
-      <!-- Expanding ritual shockwave ring on click -->
-      <span class="seal-shockwave pointer-events-none absolute inset-[14%] rounded-full" aria-hidden="true"></span>
+      <!-- Ritual burst shockwave ring -->
+      <span class="oracle-shockwave absolute inset-[12%] rounded-full"></span>
 
-      <!-- Outer Nusantara Filigree Ring (clockwise) -->
-      <svg
-        viewBox="0 0 360 360"
-        class="seal-ring-outer pointer-events-none absolute inset-0 h-full w-full"
-        fill="none"
-        aria-hidden="true"
-      >
-        <circle cx="180" cy="180" r="168" stroke="#d4c27f" stroke-opacity="0.28" stroke-width="1" />
+      <!-- Outer Nusantara Filigree Ring -->
+      <svg viewBox="0 0 360 360" class="oracle-ring-outer absolute inset-0 h-full w-full" fill="none">
+        <circle cx="180" cy="180" r="168" stroke="#d4c27f" stroke-opacity="0.3" stroke-width="1" />
         <circle
           cx="180"
           cy="180"
-          r="156"
-          stroke="#a9f3f8"
-          stroke-opacity="0.34"
+          r="155"
+          stroke="var(--oracle-accent, #a9f3f8)"
+          stroke-opacity="0.38"
           stroke-width="1.1"
           stroke-dasharray="3 9"
         />
-        <circle cx="180" cy="180" r="142" stroke="#f4f1ea" stroke-opacity="0.1" stroke-width="1" />
-        <!-- 8 Nusantara cardinal & diagonal diamond ticks -->
-        <g fill="#d4c27f" fill-opacity="0.72">
+        <circle cx="180" cy="180" r="140" stroke="#f4f1ea" stroke-opacity="0.1" stroke-width="1" />
+        <g fill="#d4c27f" fill-opacity="0.78">
           <polygon points="180,6 184,13 180,20 176,13" />
           <polygon points="180,340 184,347 180,354 176,347" />
           <polygon points="6,180 13,176 20,180 13,184" />
           <polygon points="340,180 347,176 354,180 347,184" />
         </g>
-        <g fill="#a9f3f8" fill-opacity="0.58">
+        <g fill="var(--oracle-accent, #a9f3f8)" fill-opacity="0.62">
           <polygon points="66,66 71,68 68,73 63,71" />
           <polygon points="294,66 297,71 292,73 289,68" />
           <polygon points="66,294 71,292 68,287 63,289" />
@@ -116,63 +108,58 @@ const labels = isId
         </g>
       </svg>
 
-      <!-- Inner Sacred Triangle-Petal Sigil (counter-clockwise, matching Hero Nusantara circles) -->
-      <svg
-        viewBox="0 0 360 360"
-        class="seal-ring-inner pointer-events-none absolute inset-0 h-full w-full"
-        fill="none"
-        aria-hidden="true"
-      >
+      <!-- Inner Sacred Triad Sigil -->
+      <svg viewBox="0 0 360 360" class="oracle-ring-inner absolute inset-0 h-full w-full" fill="none">
         <circle
           cx="180"
           cy="180"
           r="116"
-          stroke="#a9f3f8"
-          stroke-opacity="0.32"
+          stroke="var(--oracle-accent, #a9f3f8)"
+          stroke-opacity="0.34"
           stroke-width="1"
           stroke-dasharray="14 8"
         />
-        <!-- Triad lotus-tip arcs inspired by Majastic's Nusantara circle -->
         <path
           d="M180 68 L276 234 L84 234 Z"
           stroke="#d4c27f"
-          stroke-opacity="0.3"
+          stroke-opacity="0.34"
           stroke-width="1.1"
           stroke-linejoin="round"
         />
-        <circle cx="180" cy="68" r="4" fill="#a9f3f8" fill-opacity="0.82" />
-        <circle cx="276" cy="234" r="4" fill="#d4c27f" fill-opacity="0.82" />
-        <circle cx="84" cy="234" r="4" fill="#a9f3f8" fill-opacity="0.82" />
+        <circle cx="180" cy="68" r="4" fill="var(--oracle-accent, #a9f3f8)" fill-opacity="0.85" />
+        <circle cx="276" cy="234" r="4" fill="#d4c27f" fill-opacity="0.85" />
+        <circle cx="84" cy="234" r="4" fill="var(--oracle-accent, #a9f3f8)" fill-opacity="0.85" />
         <circle cx="180" cy="180" r="72" stroke="#f4f1ea" stroke-opacity="0.16" stroke-width="1" />
       </svg>
 
-      <!-- Rising Arcane Motes -->
-      <span class="seal-mote seal-mote-1" aria-hidden="true"></span>
-      <span class="seal-mote seal-mote-2" aria-hidden="true"></span>
-      <span class="seal-mote seal-mote-3" aria-hidden="true"></span>
-      <span class="seal-mote seal-mote-4" aria-hidden="true"></span>
-      <span class="seal-mote seal-mote-5" aria-hidden="true"></span>
-      <span class="seal-mote seal-mote-6" aria-hidden="true"></span>
+      <!-- Floating Arcane Motes -->
+      <span class="oracle-mote oracle-mote-1"></span>
+      <span class="oracle-mote oracle-mote-2"></span>
+      <span class="oracle-mote oracle-mote-3"></span>
+      <span class="oracle-mote oracle-mote-4"></span>
+      <span class="oracle-mote oracle-mote-5"></span>
+      <span class="oracle-mote oracle-mote-6"></span>
+    </div>
+  </div>
 
-      <!-- Slumbering Majastic Logo Mascot inside the Heart of the Seal -->
-      <span class="seal-core relative z-10 flex h-[120px] w-[120px] items-center justify-center rounded-full border border-[#a9f3f8]/30 bg-[#070b12]/80 sm:h-[132px] sm:w-[132px]">
-        <picture class="flex h-[74px] w-[74px] items-center justify-center sm:h-[82px] sm:w-[82px]">
-          <source srcset="/images/majastic-mark.webp" type="image/webp" />
-          <img
-            src="/images/majastic-mark.png"
-            alt=""
-            width="82"
-            height="91"
-            aria-hidden="true"
-            draggable="false"
-            class="seal-mascot-img h-full w-auto object-contain"
-          />
-        </picture>
+  <!-- STATE 1: SEALED SUMMON INTERACTION OVERLAY -->
+  <div data-chat-seal-stage class="oracle-seal-stage relative z-20 flex w-full flex-col items-center justify-center py-6 text-center">
+    <button
+      type="button"
+      data-chat-summon
+      aria-label={labels.summonCta}
+      class="oracle-summon-btn group relative flex h-[280px] w-[280px] cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#a9f3f8] sm:h-[310px] sm:w-[310px]"
+    >
+      <span class="oracle-sealed-core relative flex h-[132px] w-[132px] items-center justify-center rounded-full sm:h-[146px] sm:w-[146px]">
+        <MajasticSealGlyph
+          variant="sealed"
+          strokeWidth={145}
+          class="oracle-sealed-mark h-[108px] w-[108px] sm:h-[122px] sm:w-[122px]"
+        />
       </span>
     </button>
 
-    <!-- Whisper-Clean Summon Prompt + Live 24h Quota Pill -->
-    <div class="mt-5 flex flex-col items-center gap-2.5">
+    <div class="mt-4 flex flex-col items-center gap-2.5">
       <p
         data-seal-prompt
         data-prompt-idle={labels.summonCta}
@@ -186,106 +173,71 @@ const labels = isId
       <p class="max-w-sm text-[13px] leading-relaxed text-[#a8a298]">
         {labels.summonSub}
       </p>
-      <span
-        data-seal-quota-badge
-        data-sealed-prefix={labels.sealedQuotaLabel}
-        class="mt-1 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#070b12]/85 px-3.5 py-1 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#a8a298]"
+
+      <!-- 6 Energy Crystals Preview on Sealed State -->
+      <div
+        data-seal-energy-wrap
+        data-sealed-prefix={labels.sealedEnergyLabel}
+        data-cooldown-prefix={labels.cooldownPrefix}
+        class="mt-1 inline-flex items-center gap-3 rounded-full border border-white/[0.1] bg-[#060910]/80 px-4 py-1.5"
       >
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-        <span data-seal-quota-text>{labels.sealedQuotaLabel}: 6/6</span>
-      </span>
+        <span class="inline-flex items-center gap-1.5" data-crystals-group="sealed" aria-hidden="true">
+          {
+            crystalIndices.map((idx) => (
+              <span data-crystal-idx={idx} data-lit="true" class="oracle-crystal h-2 w-2 rotate-45" />
+            ))
+          }
+        </span>
+        <span
+          data-seal-quota-text
+          class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#a8a298]"
+        >
+          {labels.sealedEnergyLabel}: 6/6
+        </span>
+      </div>
     </div>
   </div>
 
-  <!-- STAGE 2: AWAKENED SANCTUM CHAT CONSOLE WITH LIVE FLOATING MASCOT -->
+  <!-- STATE 2: FRAMELESS ARCANE ORACLE STAGE (No box, no bubbles — pure celestial dialogue over live WebGL sky) -->
   <div
     data-chat-console
     aria-hidden="true"
-    class="chatbot-shell relative hidden h-[565px] w-full flex-col overflow-hidden rounded-3xl border border-white/[0.13] bg-[#070a10]/92 sm:h-[585px]"
+    class="oracle-stage relative z-20 hidden h-[585px] w-full flex-col justify-between sm:h-[600px]"
   >
-    <!-- Elemental top glow synced to active topic / mascot mood -->
-    <div aria-hidden="true" class="mascot-stage-glow pointer-events-none absolute inset-x-0 top-0 h-44"></div>
-
-    <!-- Top Mascot Altar Header -->
-    <div class="relative z-10 flex items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5 sm:px-6">
-      <div class="flex items-center gap-3.5">
-        <!-- Live Floating Majastic Logo Mascot inside Mini Arcane Sigil -->
-        <div class="mascot-altar relative flex h-14 w-14 shrink-0 items-center justify-center">
-          <span class="mascot-aura pointer-events-none absolute inset-[-10%] rounded-full" aria-hidden="true"></span>
-          <span class="mascot-ripple pointer-events-none absolute inset-[2%] rounded-full" aria-hidden="true"></span>
-          <svg
-            viewBox="0 0 64 64"
-            class="mascot-mini-ring pointer-events-none absolute inset-0 h-full w-full"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle
-              cx="32"
-              cy="32"
-              r="29"
-              stroke="var(--mascot-accent, #a9f3f8)"
-              stroke-opacity="0.45"
-              stroke-width="1"
-              stroke-dasharray="4 5"
-            />
-            <polygon points="32,1 34,4 32,7 30,4" fill="#d4c27f" fill-opacity="0.85" />
-            <polygon points="32,57 34,60 32,63 30,60" fill="#d4c27f" fill-opacity="0.85" />
-          </svg>
-          <span class="mascot-float relative z-10 flex h-9 w-9 items-center justify-center">
-            <picture class="flex h-full w-full items-center justify-center">
-              <source srcset="/images/majastic-mark.webp" type="image/webp" />
-              <img
-                src="/images/majastic-mark.png"
-                alt=""
-                width="36"
-                height="40"
-                aria-hidden="true"
-                draggable="false"
-                class="mascot-logo-img h-full w-auto object-contain"
-              />
-            </picture>
-          </span>
-        </div>
-
-        <div class="space-y-0.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <h3 class="font-[family-name:var(--font-display)] text-sm font-semibold text-[#f4f1ea]">
-              {labels.title}
-            </h3>
-            <span
-              data-chat-quota-pill
-              data-quota-prefix={labels.quotaPrefix}
-              data-cooldown-prefix={labels.cooldownPrefix}
-              class="rounded-full border border-[#a9f3f8]/25 bg-[#0a1822] px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#ccf8fb]"
-            >
-              {labels.quotaPrefix}: 6/6
-            </span>
-          </div>
-          <p
-            data-mascot-status
-            data-status-idle={labels.subtitleIdle}
-            data-status-thinking={labels.subtitleThinking}
-            data-status-resting={labels.subtitleResting}
-            class="flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#8e8a82] uppercase"
-          >
-            <span data-mascot-dot class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-            <span data-mascot-status-text>{labels.subtitleIdle}</span>
-          </p>
-        </div>
+    <!-- Whisper-Quiet Top Bar: 6 Energy Crystals + Quick WA + Seal Collapse -->
+    <div class="flex items-center justify-between gap-3 px-1">
+      <div
+        class="inline-flex items-center gap-2.5 rounded-full border border-white/[0.1] bg-[#060910]/72 px-3.5 py-1.5"
+        aria-label={labels.sealedEnergyLabel}
+      >
+        <span class="inline-flex items-center gap-1.5" data-crystals-group="open" aria-hidden="true">
+          {
+            crystalIndices.map((idx) => (
+              <span data-crystal-idx={idx} data-lit="true" class="oracle-crystal h-2 w-2 rotate-45" />
+            ))
+          }
+        </span>
+        <span
+          data-chat-quota-pill
+          data-cooldown-prefix={labels.cooldownPrefix}
+          class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#ccf8fb]"
+        >
+          6/6
+        </span>
       </div>
 
-      <!-- Clean Header Controls: Quick WA + Seal Collapse (NO Reset button!) -->
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-2">
         <button
           type="button"
           data-chat-wa-header
-          aria-label={labels.waCta}
+          aria-label={labels.waHeaderLabel}
           title={labels.waCta}
-          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-emerald-400/25 bg-emerald-500/10 text-emerald-300 transition-colors hover:border-emerald-400/55 hover:bg-emerald-500/20"
+          class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-emerald-200 uppercase transition-colors hover:border-emerald-300/65 hover:bg-emerald-500/20 hover:text-white"
         >
-          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
             <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"></path>
           </svg>
+          <span>WA</span>
         </button>
 
         <button
@@ -293,35 +245,92 @@ const labels = isId
           data-chat-seal-close
           aria-label={labels.sealBtnLabel}
           title={labels.sealBtnLabel}
-          class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.12] bg-white/[0.03] px-3 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#a8a298] uppercase transition-colors hover:border-[#d4c27f]/45 hover:text-[#f4f1ea]"
+          class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#060910]/72 px-3 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#a8a298] uppercase transition-colors hover:border-[#d4c27f]/50 hover:text-[#f4f1ea]"
         >
           <span class="inline-block h-1.5 w-1.5 rotate-45 bg-[#d4c27f]" aria-hidden="true"></span>
-          <span class="hidden sm:inline">{labels.sealBtnText}</span>
+          <span>{labels.sealBtnText}</span>
         </button>
       </div>
     </div>
 
-    <!-- Scrollable Conversation Stream -->
+    <!-- Center-Top Floating Majastic Mascot Altar (No card container — levitates openly) -->
+    <div class="mt-2 flex flex-col items-center text-center">
+      <div class="oracle-mascot-altar relative flex h-[92px] w-[92px] items-center justify-center sm:h-[104px] sm:w-[104px]">
+        <span class="oracle-mascot-glow pointer-events-none absolute inset-[-22%] rounded-full" aria-hidden="true"></span>
+        <span class="oracle-voice-wave oracle-voice-wave-1 pointer-events-none absolute inset-[-4%] rounded-full" aria-hidden="true"></span>
+        <span class="oracle-voice-wave oracle-voice-wave-2 pointer-events-none absolute inset-[-4%] rounded-full" aria-hidden="true"></span>
+        <svg viewBox="0 0 100 100" class="oracle-mascot-halo pointer-events-none absolute inset-0 h-full w-full" fill="none" aria-hidden="true">
+          <circle
+            cx="50"
+            cy="50"
+            r="46"
+            stroke="var(--oracle-accent, #a9f3f8)"
+            stroke-opacity="0.42"
+            stroke-width="1"
+            stroke-dasharray="4 6"
+          />
+          <polygon points="50,1 52.5,5 50,9 47.5,5" fill="#d4c27f" fill-opacity="0.9" />
+          <polygon points="50,91 52.5,95 50,99 47.5,95" fill="#d4c27f" fill-opacity="0.9" />
+        </svg>
+
+        <span class="oracle-mascot-float relative z-10 flex h-[66px] w-[66px] items-center justify-center sm:h-[74px] sm:w-[74px]">
+          <MajasticSealGlyph
+            variant="mascot"
+            strokeWidth={185}
+            class="oracle-mascot-img h-full w-full"
+          />
+        </span>
+      </div>
+
+      <div class="mt-2 flex items-center gap-2">
+        <span class="font-[family-name:var(--font-display)] text-sm font-semibold tracking-[0.02em] text-[#f4f1ea]">
+          {labels.title}
+        </span>
+        <span aria-hidden="true" class="text-white/25">•</span>
+        <p
+          data-mascot-status
+          data-status-idle={labels.subtitleIdle}
+          data-status-typing={labels.subtitleTyping}
+          data-status-thinking={labels.subtitleThinking}
+          data-status-speaking={labels.subtitleSpeaking}
+          data-status-resting={labels.subtitleResting}
+          class="inline-flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.12em] text-[#a9f3f8]/90 uppercase"
+        >
+          <span data-mascot-dot class="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+          <span data-mascot-status-text>{labels.subtitleIdle}</span>
+        </p>
+      </div>
+
+      <!-- Thin Nusantara Golden Horizon Rule -->
+      <div class="mt-3 flex w-full max-w-[380px] items-center gap-3" aria-hidden="true">
+        <span class="h-px flex-1 bg-gradient-to-r from-transparent via-[#d4c27f]/40 to-[#d4c27f]/70"></span>
+        <span class="h-1.5 w-1.5 rotate-45 bg-[#d4c27f]"></span>
+        <span class="h-px flex-1 bg-gradient-to-l from-transparent via-[#d4c27f]/40 to-[#d4c27f]/70"></span>
+      </div>
+    </div>
+
+    <!-- FRAMELESS EDITORIAL DIALOGUE STREAM (Soft top glass-fade, zero chat boxes!) -->
     <div
       data-chat-messages
       data-lenis-prevent
       aria-live="polite"
       aria-relevant="additions"
-      class="chat-scroll relative z-10 flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-6"
+      class="oracle-stream relative flex-1 space-y-5 overflow-y-auto px-2 pt-7 pb-4 sm:px-4"
     >
       <!-- Populated safely via DOM textContent in contactChatbot.ts -->
     </div>
 
-    <!-- Subtle Preview / Cooldown Banner -->
-    <div
+    <!-- Whisper Preview Note (only if local dev mode without Vercel /api/chat) -->
+    <p
       data-chat-mode-banner
-      class="relative z-10 hidden border-t border-white/[0.06] bg-[#0c121b]/90 px-5 py-2 text-center font-[family-name:var(--font-mono)] text-[10px] tracking-[0.04em] text-[#d4c27f]/90"
+      class="hidden pb-2 text-center font-[family-name:var(--font-mono)] text-[10px] tracking-[0.05em] text-[#d4c27f]/88"
     >
-    </div>
+    </p>
 
-    <!-- Bottom Composer Bar (Unlocked immediately after summon while quota > 0) -->
-    <form data-chat-form class="relative z-10 border-t border-white/[0.08] bg-[#05080d]/92 px-4 py-3.5 sm:px-5" novalidate>
-      <div class="flex items-center gap-2.5">
+    <!-- FLOATING RUNIC COMMAND CAPSULE -->
+    <form data-chat-form class="relative pt-1" novalidate>
+      <div class="oracle-command-capsule relative flex items-center gap-2 rounded-full border border-white/[0.16] bg-[#060a12]/78 p-1.5 pl-4 transition-colors duration-300 focus-within:border-[#a9f3f8]/60">
+        <span class="inline-block h-1.5 w-1.5 shrink-0 rotate-45 bg-[#d4c27f]/80" aria-hidden="true"></span>
         <input
           type="text"
           data-chat-input
@@ -331,13 +340,13 @@ const labels = isId
           data-placeholder-ready={labels.inputPlaceholderReady}
           data-placeholder-empty={labels.inputPlaceholderEmpty}
           data-wa-cta={labels.waCta}
-          class="h-11 flex-1 rounded-full border border-white/[0.12] bg-[#0b1018] px-4 font-[family-name:var(--font-sans)] text-sm text-[#f4f1ea] placeholder-[#8e8a82]/80 transition-colors focus:border-[#a9f3f8]/55 focus:outline-none disabled:cursor-not-allowed disabled:opacity-55"
+          class="h-10 flex-1 bg-transparent font-[family-name:var(--font-sans)] text-sm text-[#f4f1ea] placeholder-[#8e8a82]/85 focus:outline-none disabled:cursor-not-allowed disabled:opacity-55"
         />
         <button
           type="submit"
           data-chat-send
           aria-label={labels.sendLabel}
-          class="btn-majastic-primary inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+          class="btn-majastic-primary inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity disabled:cursor-not-allowed disabled:opacity-35"
         >
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"></path>
@@ -345,10 +354,10 @@ const labels = isId
         </button>
       </div>
 
-      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
-        <p class="font-[family-name:var(--font-mono)] text-[10px] text-[#8e8a82]/90">
-          {labels.hintShort}
-        </p>
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3">
+        <span class="font-[family-name:var(--font-mono)] text-[10px] tracking-[0.04em] text-[#8e8a82]/85">
+          {isId ? '6 kristal / 24 jam • Ringkasan siap ke WhatsApp' : '6 crystals / 24h • Summary ready for WhatsApp'}
+        </span>
         <button
           type="button"
           data-gateway-spotlight-trigger
@@ -366,403 +375,377 @@ const labels = isId
 </div>
 
 <style>
-  .chatbot-root {
-    --mascot-accent: #a9f3f8;
-    --mascot-rgb: 169, 243, 248;
+  .oracle-root {
+    --oracle-accent: #a9f3f8;
+    --oracle-rgb: 169, 243, 248;
   }
 
-  .chatbot-root[data-mascot-element='web'] {
-    --mascot-accent: #5cb4ff;
-    --mascot-rgb: 72, 152, 245;
+  .oracle-root[data-mascot-element='web'] {
+    --oracle-accent: #5cb4ff;
+    --oracle-rgb: 72, 152, 245;
   }
 
-  .chatbot-root[data-mascot-element='game'] {
-    --mascot-accent: #ef6b6b;
-    --mascot-rgb: 224, 72, 72;
+  .oracle-root[data-mascot-element='game'] {
+    --oracle-accent: #ef6b6b;
+    --oracle-rgb: 224, 72, 72;
   }
 
-  .chatbot-root[data-mascot-element='gold'],
-  .chatbot-root[data-mascot-mood='resting'] {
-    --mascot-accent: #d4c27f;
-    --mascot-rgb: 212, 194, 127;
+  .oracle-root[data-mascot-element='gold'],
+  .oracle-root[data-mascot-mood='resting'] {
+    --oracle-accent: #d4c27f;
+    --oracle-rgb: 212, 194, 127;
   }
 
-  /* ---- STAGE 1: MAGIC CIRCLE SEAL ---- */
-  .seal-stage {
+  /* ---- PERSISTENT MAGIC CIRCLE BACKDROP ---- */
+  .oracle-circle-shell {
     transition:
-      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .seal-aura {
+  .oracle-aura {
     background: radial-gradient(
       55% 55% at 50% 50%,
-      rgba(var(--mascot-rgb), 0.22) 0%,
+      rgba(var(--oracle-rgb), 0.24) 0%,
       rgba(212, 194, 127, 0.08) 46%,
       transparent 74%
     );
     transition:
-      opacity 0.4s ease,
-      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      background 0.65s ease,
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.5s ease;
   }
 
-  .seal-trigger:hover .seal-aura {
-    transform: scale(1.08);
-    opacity: 1;
+  .oracle-ring-outer {
+    animation: oracle-spin-cw 42s linear infinite;
   }
 
-  .seal-ring-outer {
-    animation: seal-spin-cw 38s linear infinite;
+  .oracle-ring-inner {
+    animation: oracle-spin-ccw 28s linear infinite;
   }
 
-  .seal-ring-inner {
-    animation: seal-spin-ccw 26s linear infinite;
-  }
-
-  .seal-core {
-    box-shadow: 0 0 42px -14px rgba(169, 243, 248, 0.45);
-    transition:
-      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.35s ease,
-      box-shadow 0.45s ease;
-  }
-
-  .seal-trigger:hover .seal-core {
-    transform: translate3d(0, -4px, 0) scale(1.06);
-    border-color: rgba(169, 243, 248, 0.65);
-    box-shadow: 0 0 58px -10px rgba(169, 243, 248, 0.72);
-  }
-
-  .seal-mascot-img {
-    opacity: 0.9;
-    transition:
-      opacity 0.35s ease,
-      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .seal-trigger:hover .seal-mascot-img {
-    opacity: 1;
-    transform: scale(1.05);
-  }
-
-  .seal-shockwave {
-    border: 1.5px solid rgba(169, 243, 248, 0.72);
+  .oracle-shockwave {
+    border: 1.5px solid rgba(var(--oracle-rgb), 0.75);
     opacity: 0;
     transform: scale(0.7);
   }
 
-  /* Summoning ritual state */
-  .chatbot-root[data-chat-state='summoning'] .seal-ring-outer {
-    animation: seal-spin-cw 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  /* Center magic circle rings dead-on the etched glyph inside sealed stage! */
+  .oracle-root[data-chat-state='sealed'] .oracle-circle-shell {
+    transform: translate3d(0, -62px, 0);
   }
 
-  .chatbot-root[data-chat-state='summoning'] .seal-ring-inner {
-    animation: seal-spin-ccw 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  /* Circle stays alive & becomes ethereal wide backdrop when Oracle opens! */
+  .oracle-root[data-chat-state='summoning'] .oracle-circle-shell {
+    transform: translate3d(0, -62px, 0) scale(1.06);
   }
 
-  .chatbot-root[data-chat-state='summoning'] .seal-shockwave {
-    animation: seal-burst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  .oracle-root[data-chat-state='summoning'] .oracle-ring-outer {
+    animation: oracle-spin-cw 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 
-  .chatbot-root[data-chat-state='summoning'] .seal-core {
-    transform: translate3d(0, -24px, 0) scale(1.22);
-    border-color: rgba(212, 194, 127, 0.85);
-    box-shadow: 0 0 80px -6px rgba(169, 243, 248, 0.9);
+  .oracle-root[data-chat-state='summoning'] .oracle-ring-inner {
+    animation: oracle-spin-ccw 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 
-  .chatbot-root[data-chat-state='summoning'] .seal-stage {
-    animation: seal-stage-exit 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  .oracle-root[data-chat-state='summoning'] .oracle-shockwave {
+    animation: oracle-burst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  .chatbot-root[data-chat-state='open'] .seal-stage {
+  .oracle-root[data-chat-state='summoning'] .oracle-seal-stage {
+    animation: oracle-seal-exit 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .oracle-root[data-chat-state='open'] .oracle-circle-shell {
+    transform: translate3d(0, -118px, 0) scale(1.26);
+    opacity: 0.3;
+  }
+
+  .oracle-root[data-chat-state='open'][data-mascot-typing='true'] .oracle-circle-shell {
+    opacity: 0.44;
+  }
+
+  .oracle-root[data-chat-state='open'][data-mascot-mood='thinking'] .oracle-circle-shell {
+    opacity: 0.48;
+  }
+
+  .oracle-root[data-chat-state='open'] .oracle-seal-stage {
     display: none;
   }
 
-  .chatbot-root[data-chat-state='open'] .chatbot-shell {
+  .oracle-root[data-chat-state='open'] .oracle-stage {
     display: flex;
-    animation: console-awaken 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: oracle-awaken 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* Arcane motes */
-  .seal-mote {
-    position: absolute;
-    width: 4px;
-    height: 4px;
-    border-radius: 999px;
-    background: #a9f3f8;
-    opacity: 0.6;
-    pointer-events: none;
-  }
-
-  .seal-mote-1 {
-    top: 18%;
-    left: 24%;
-    animation: mote-rise 4.8s ease-in-out infinite;
-  }
-  .seal-mote-2 {
-    top: 24%;
-    right: 22%;
-    width: 3px;
-    height: 3px;
-    background: #d4c27f;
-    animation: mote-rise 5.4s ease-in-out -1.4s infinite;
-  }
-  .seal-mote-3 {
-    bottom: 22%;
-    left: 20%;
-    width: 3px;
-    height: 3px;
-    background: #d4c27f;
-    animation: mote-rise 5.1s ease-in-out -2.6s infinite;
-  }
-  .seal-mote-4 {
-    bottom: 20%;
-    right: 24%;
-    animation: mote-rise 4.6s ease-in-out -0.8s infinite;
-  }
-  .seal-mote-5 {
-    top: 50%;
-    left: 10%;
-    width: 3px;
-    height: 3px;
-    animation: mote-rise 6s ease-in-out -3.1s infinite;
-  }
-  .seal-mote-6 {
-    top: 46%;
-    right: 10%;
-    width: 3px;
-    height: 3px;
-    background: #d4c27f;
-    animation: mote-rise 5.8s ease-in-out -2s infinite;
-  }
-
-  /* ---- STAGE 2: AWAKENED CONSOLE & LIVING MASCOT ---- */
-  .chatbot-shell {
-    box-shadow: 0 32px 84px -36px rgba(0, 0, 0, 0.88);
-  }
-
-  .mascot-stage-glow {
-    background: radial-gradient(
-      70% 100% at 24% 0%,
-      rgba(var(--mascot-rgb), 0.16),
-      rgba(212, 194, 127, 0.04) 58%,
-      transparent 100%
-    );
-    transition: background 0.65s ease;
-  }
-
-  .mascot-aura {
+  /* ---- SEALED BUTTON (Pure etched rune linework — zero opaque disc!) ---- */
+  .oracle-sealed-core {
     background: radial-gradient(
       55% 55% at 50% 50%,
-      rgba(var(--mascot-rgb), 0.34),
-      transparent 74%
+      rgba(var(--oracle-rgb), 0.14) 0%,
+      rgba(212, 194, 127, 0.05) 52%,
+      transparent 76%
     );
-    transition: background 0.6s ease, opacity 0.4s ease;
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.35s ease;
   }
 
-  .mascot-mini-ring {
-    animation: seal-spin-cw 18s linear infinite;
+  .oracle-summon-btn:hover .oracle-sealed-core {
+    transform: translate3d(0, -4px, 0) scale(1.06);
   }
 
-  .mascot-float {
-    animation: mascot-levitate 4.4s ease-in-out infinite;
+  .oracle-sealed-mark {
+    opacity: 0.9;
+    filter:
+      drop-shadow(0 0 8px rgba(var(--oracle-rgb), 0.65))
+      drop-shadow(0 0 18px rgba(212, 194, 127, 0.25));
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.35s ease,
+      filter 0.45s ease;
   }
 
-  .mascot-ripple {
-    border: 1px solid rgba(var(--mascot-rgb), 0.65);
+  .oracle-sealed-mark :global(.seal-glyph-path) {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .oracle-summon-btn:hover .oracle-sealed-mark {
+    opacity: 1;
+    transform: scale(1.04);
+    filter:
+      drop-shadow(0 0 12px rgba(var(--oracle-rgb), 0.92))
+      drop-shadow(0 0 26px rgba(212, 194, 127, 0.42));
+  }
+
+  .oracle-root[data-chat-state='summoning'] .oracle-sealed-mark :global(.seal-glyph-path) {
+    animation: oracle-glyph-charge 0.72s ease-in-out infinite alternate;
+  }
+
+  .oracle-mascot-img {
+    filter:
+      drop-shadow(0 0 7px rgba(var(--oracle-rgb), 0.72))
+      drop-shadow(0 0 16px rgba(212, 194, 127, 0.22));
+    transition: filter 0.4s ease, opacity 0.4s ease;
+  }
+
+  @keyframes oracle-glyph-charge {
+    from {
+      opacity: 0.7;
+      stroke-dashoffset: 10;
+    }
+    to {
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* ---- 6 ENERGY CRYSTALS ---- */
+  .oracle-crystal {
+    display: inline-block;
+    border: 1px solid rgba(var(--oracle-rgb), 0.75);
+    background-color: rgba(var(--oracle-rgb), 0.92);
+    box-shadow: 0 0 8px rgba(var(--oracle-rgb), 0.65);
+    transition:
+      background-color 0.45s ease,
+      border-color 0.45s ease,
+      box-shadow 0.45s ease,
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.45s ease;
+  }
+
+  .oracle-crystal[data-lit='false'] {
+    background-color: transparent;
+    border-color: rgba(244, 241, 234, 0.22);
+    box-shadow: none;
+    opacity: 0.45;
+    transform: rotate(45deg) scale(0.78);
+  }
+
+  /* ---- LIVING ORACLE MASCOT ---- */
+  .oracle-mascot-glow {
+    background: radial-gradient(
+      55% 55% at 50% 50%,
+      rgba(var(--oracle-rgb), 0.38) 0%,
+      rgba(var(--oracle-rgb), 0.08) 54%,
+      transparent 76%
+    );
+    transition: background 0.6s ease, transform 0.4s ease, opacity 0.4s ease;
+  }
+
+  .oracle-mascot-halo {
+    animation: oracle-spin-cw 20s linear infinite;
+  }
+
+  .oracle-mascot-float {
+    animation: oracle-levitate 4.4s ease-in-out infinite;
+  }
+
+  .oracle-voice-wave {
+    border: 1px solid rgba(var(--oracle-rgb), 0.6);
     opacity: 0;
-    transform: scale(0.8);
+    transform: scale(0.78);
   }
 
-  .chatbot-root[data-mascot-mood='thinking'] .mascot-mini-ring {
-    animation: seal-spin-cw 2.8s linear infinite;
+  /* Typing reaction: mascot leans attentive & glows subtly on user keystrokes */
+  .oracle-root[data-mascot-typing='true'] .oracle-mascot-halo {
+    animation-duration: 7s;
   }
 
-  .chatbot-root[data-mascot-mood='thinking'] .mascot-aura {
-    animation: mascot-pulse 1.1s ease-in-out infinite;
+  .oracle-root[data-mascot-typing='true'] .oracle-mascot-glow {
+    transform: scale(1.14);
   }
 
-  .chatbot-root[data-mascot-mood='replying'] .mascot-ripple {
-    animation: mascot-reply-ping 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  /* Thinking state */
+  .oracle-root[data-mascot-mood='thinking'] .oracle-mascot-halo {
+    animation: oracle-spin-cw 2.6s linear infinite;
   }
 
-  .chatbot-root[data-mascot-mood='resting'] .mascot-float {
+  .oracle-root[data-mascot-mood='thinking'] .oracle-mascot-glow {
+    animation: oracle-pulse 1.1s ease-in-out infinite;
+  }
+
+  /* Speaking state: harmonic voice waves radiate outward */
+  .oracle-root[data-mascot-mood='speaking'] .oracle-voice-wave-1 {
+    animation: oracle-voice-ring 1.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  .oracle-root[data-mascot-mood='speaking'] .oracle-voice-wave-2 {
+    animation: oracle-voice-ring 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.45s infinite;
+  }
+
+  /* Resting (24h cooldown) */
+  .oracle-root[data-mascot-mood='resting'] .oracle-mascot-float {
     animation: none;
   }
 
-  .chatbot-root[data-mascot-mood='resting'] .mascot-logo-img {
-    opacity: 0.55;
-  }
-
-  .chatbot-root[data-mascot-mood='resting'] .mascot-mini-ring {
-    animation-duration: 48s;
+  .oracle-root[data-mascot-mood='resting'] .oracle-mascot-img {
     opacity: 0.5;
   }
 
-  .chat-scroll {
+  .oracle-root[data-mascot-mood='resting'] .oracle-mascot-halo {
+    animation-duration: 50s;
+    opacity: 0.45;
+  }
+
+  /* ---- FRAMELESS DIALOGUE STREAM ---- */
+  .oracle-stream {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 94%, transparent 100%);
     scrollbar-width: thin;
     scrollbar-color: rgba(169, 243, 248, 0.22) transparent;
   }
 
-  .chat-scroll::-webkit-scrollbar {
-    width: 6px;
+  .oracle-stream::-webkit-scrollbar {
+    width: 5px;
   }
 
-  .chat-scroll::-webkit-scrollbar-thumb {
+  .oracle-stream::-webkit-scrollbar-thumb {
     border-radius: 999px;
     background-color: rgba(169, 243, 248, 0.22);
   }
 
-  :global(.chat-msg-enter) {
-    animation: chat-fade-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .oracle-command-capsule {
+    box-shadow: 0 18px 46px -22px rgba(0, 0, 0, 0.85);
   }
 
-  :global(.chat-typing-dot) {
-    animation: chat-pulse-dot 1.2s ease-in-out infinite;
+  /* Arcane motes */
+  .oracle-mote {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--oracle-accent);
+    opacity: 0.55;
+    transition: background-color 0.55s ease;
   }
 
-  :global(.chat-typing-dot:nth-child(2)) {
-    animation-delay: 0.16s;
+  .oracle-mote-1 { top: 18%; left: 22%; animation: oracle-mote-rise 4.8s ease-in-out infinite; }
+  .oracle-mote-2 { top: 24%; right: 20%; width: 3px; height: 3px; background: #d4c27f; animation: oracle-mote-rise 5.4s ease-in-out -1.4s infinite; }
+  .oracle-mote-3 { bottom: 22%; left: 18%; width: 3px; height: 3px; background: #d4c27f; animation: oracle-mote-rise 5.1s ease-in-out -2.6s infinite; }
+  .oracle-mote-4 { bottom: 18%; right: 22%; animation: oracle-mote-rise 4.6s ease-in-out -0.8s infinite; }
+  .oracle-mote-5 { top: 48%; left: 9%; width: 3px; height: 3px; animation: oracle-mote-rise 6s ease-in-out -3.1s infinite; }
+  .oracle-mote-6 { top: 46%; right: 9%; width: 3px; height: 3px; background: #d4c27f; animation: oracle-mote-rise 5.8s ease-in-out -2s infinite; }
+
+  :global(.oracle-entry-enter) {
+    animation: oracle-fade-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  :global(.chat-typing-dot:nth-child(3)) {
-    animation-delay: 0.32s;
+  :global(.oracle-typing-dot) {
+    animation: oracle-pulse-dot 1.2s ease-in-out infinite;
   }
 
-  @keyframes seal-spin-cw {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
+  :global(.oracle-typing-dot:nth-child(2)) { animation-delay: 0.16s; }
+  :global(.oracle-typing-dot:nth-child(3)) { animation-delay: 0.32s; }
+
+  @keyframes oracle-spin-cw {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
   }
 
-  @keyframes seal-spin-ccw {
-    from {
-      transform: rotate(360deg);
-    }
-    to {
-      transform: rotate(0deg);
-    }
+  @keyframes oracle-spin-ccw {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
   }
 
-  @keyframes seal-burst {
-    0% {
-      opacity: 0.9;
-      transform: scale(0.7);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.65);
-    }
+  @keyframes oracle-burst {
+    0% { opacity: 0.92; transform: scale(0.7); }
+    100% { opacity: 0; transform: scale(1.7); }
   }
 
-  @keyframes seal-stage-exit {
-    0% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    55% {
-      opacity: 1;
-      transform: scale(1.04);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(0.92);
-    }
+  @keyframes oracle-seal-exit {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.92); }
   }
 
-  @keyframes console-awaken {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 14px, 0) scale(0.97);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
+  @keyframes oracle-awaken {
+    from { opacity: 0; transform: translate3d(0, 14px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
-  @keyframes mascot-levitate {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(0, -4px, 0);
-    }
+  @keyframes oracle-levitate {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -5px, 0); }
   }
 
-  @keyframes mascot-pulse {
-    0%,
-    100% {
-      opacity: 0.55;
-      transform: scale(0.92);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.16);
-    }
+  @keyframes oracle-pulse {
+    0%, 100% { opacity: 0.55; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.18); }
   }
 
-  @keyframes mascot-reply-ping {
-    0% {
-      opacity: 0.85;
-      transform: scale(0.8);
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.55);
-    }
+  @keyframes oracle-voice-ring {
+    0% { opacity: 0.72; transform: scale(0.84); }
+    100% { opacity: 0; transform: scale(1.56); }
   }
 
-  @keyframes mote-rise {
-    0%,
-    100% {
-      opacity: 0.25;
-      transform: translate3d(0, 4px, 0) scale(0.8);
-    }
-    50% {
-      opacity: 0.85;
-      transform: translate3d(0, -10px, 0) scale(1.15);
-    }
+  @keyframes oracle-mote-rise {
+    0%, 100% { opacity: 0.22; transform: translate3d(0, 4px, 0) scale(0.8); }
+    50% { opacity: 0.85; transform: translate3d(0, -10px, 0) scale(1.15); }
   }
 
-  @keyframes chat-fade-up {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 8px, 0);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
+  @keyframes oracle-fade-up {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
-  @keyframes chat-pulse-dot {
-    0%,
-    80%,
-    100% {
-      opacity: 0.35;
-      transform: scale(0.85);
-    }
-    40% {
-      opacity: 1;
-      transform: scale(1.1);
-    }
+  @keyframes oracle-pulse-dot {
+    0%, 80%, 100% { opacity: 0.35; transform: scale(0.85); }
+    40% { opacity: 1; transform: scale(1.15); }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .seal-ring-outer,
-    .seal-ring-inner,
-    .seal-mote,
-    .mascot-mini-ring,
-    .mascot-float,
-    .seal-shockwave,
-    .mascot-ripple,
-    :global(.chat-msg-enter),
-    :global(.chat-typing-dot) {
+    .oracle-ring-outer,
+    .oracle-ring-inner,
+    .oracle-mote,
+    .oracle-mascot-halo,
+    .oracle-mascot-float,
+    .oracle-shockwave,
+    .oracle-voice-wave,
+    :global(.oracle-entry-enter),
+    :global(.oracle-typing-dot) {
       animation: none !important;
     }
   }

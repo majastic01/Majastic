@@ -1,11 +1,17 @@
 import { SITE } from '@data/site';
 import { prefersReducedMotion } from '../webgl/quality';
 
+interface ShortcutLink {
+  label: string;
+  href: string;
+}
+
 interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
   options?: string[];
   showWaButton?: boolean;
+  shortcut?: ShortcutLink;
 }
 
 interface ChatContext {
@@ -24,19 +30,21 @@ export interface ContactChatbotHandle {
   selectTopic: (rawTopic: string) => void;
 }
 
-const STORAGE_KEY = 'majastic_ai_quota_v1';
+const STORAGE_KEY = 'majastic_ai_quota_v2';
 const WINDOW_24H_MS = 24 * 60 * 60 * 1000;
 const MAX_MESSAGE_LEN = 500;
 const SUMMON_DURATION_MS = 820;
 
 const COPY = {
   id: {
+    userTag: 'KAMU',
     welcome:
-      'Halo Kak! 👋 Selamat datang di Majastic Studio. Aku maskot penjaga santai di sini — ada yang ingin ditanyakan soal kami, kegiatan, atau rencana bikin website? Langsung ketik aja atau pilih topik di bawah ya! ✨',
+      'Halo Kak! 👋 Selamat datang di Majastic Studio. Aku maskot penjaga santai di sini — ada yang pengin ditanyain soal kami, kegiatan, atau rencana bikin website? Langsung ketik aja atau pilih topik di bawah ya! ✨',
     welcomeResting: (countdown: string) =>
-      `Halo lagi Kak! ✨ Energi Majastic AI di perangkat ini sedang beristirahat dan akan pulih dalam ${countdown}. Sambil menunggu, kamu tetap bisa langsung ngobrol dengan tim kami lewat WhatsApp di bawah ya!`,
+      `Halo lagi Kak! ✨ Keenam kristal energi di perangkat ini sedang beristirahat dan bakal pulih dalam ${countdown}. Sambil menunggu, kamu tetap bisa langsung ngobrol dengan tim kami lewat WhatsApp di bawah ya!`,
     startOptions: ['Bikin Website', 'Kolaborasi / Edukasi', 'Tanya Studio & Game'],
-    webAudiencePrompt: 'Siap Kak! ✨ Untuk siapa kira-kira website ini bakal dibuat? (Atau langsung ketik detail idemu di bawah juga boleh!)',
+    webAudiencePrompt:
+      'Siap Kak! ✨ Untuk siapa kira-kira website ini bakal dibuat? (Atau langsung ketik detail idemu di bawah juga boleh!)',
     webAudienceOptions: ['Bisnis / UMKM', 'Instansi / Sekolah', 'Perusahaan / Brand', 'Personal / Portofolio'],
     webTypePrompt: 'Sip, kebayang nih! Jenis website seperti apa yang lagi dicari?',
     webTypeOptions: ['Company Profile', 'Sistem Web Custom', 'Landing Page', 'Toko Online / Katalog'],
@@ -45,13 +53,20 @@ const COPY = {
     gameIntro:
       'Info singkat dulu ya Kak: divisi Majastic Games fokus pada IP internal kami yaitu "Kalawarsa" (fantasi Nusantara, 8 anggota internal) dan tidak menerima komisi pembuatan game dari luar. 🎮\n\nKalau penasaran soal perjalanan studio, kegiatan kami, atau butuh website — langsung tanyain aja di bawah ya!',
     readyPrompt: (remaining: number) =>
-      `Siap, semua udah aku catat! ✅\nSekarang Kakak bisa tanya ide atau fitur sepuasnya (sisa kuota hari ini: ${remaining}), atau langsung kirim ringkasan ini ke tim lewat WhatsApp.`,
+      `Siap, semua udah aku catat! ✅\nSekarang Kakak bebas tanya ide atau fitur (sisa kristal hari ini: ${remaining}), atau langsung kirim ringkasan ini ke tim lewat WhatsApp.`,
     quotaExhaustedReply: (countdown: string) =>
-      `Energi Majastic AI di perangkat ini udah habis untuk hari ini dan bakal pulih dalam ${countdown} ✨ Yuk klik tombol di bawah biar seluruh ringkasan diskusi ini langsung masuk ke tim Majastic lewat WhatsApp!`,
+      `Keenam kristal energi di perangkat ini udah terpakai hari ini dan bakal pulih dalam ${countdown} ✨ Yuk klik tombol di bawah biar seluruh ringkasan diskusi ini langsung masuk ke tim Majastic lewat WhatsApp!`,
     quotaExhaustedSystem: (countdown: string) =>
-      `Kuota 6 pesan perangkat ini habis — pulih otomatis dalam ${countdown}.`,
-    typingLabel: 'Majastic AI merangkai jawaban',
-    previewNote: 'Mode pratinjau lokal — balasan Gemini AI live aktif otomatis setelah deploy di Vercel.',
+      `6 kristal energi terpakai — pulih otomatis dalam ${countdown}.`,
+    typingLabel: 'Merangkai jawaban',
+    previewNote: 'Mode pratinjau lokal — balasan Gemini AI live aktif otomatis di Vercel.',
+    shortcuts: {
+      kalawarsa: { label: 'Lihat Detail Kalawarsa', href: '/kegiatan/kalawarsa' },
+      epkl: { label: 'Lihat Proyek E-PKL', href: '/kegiatan/e-pkl' },
+      ekskul: { label: 'Lihat Kegiatan Ekskul', href: '/kegiatan/ekskul-tefa-rpl' },
+      sentry: { label: 'Lihat Majastic Sentry', href: '/kegiatan/majastic-sentry' },
+      team: { label: 'Kenali Tim Majastic', href: '/team' },
+    },
     fallbackReply: (userText: string, ctx: ChatContext) => {
       const lower = userText.toLowerCase();
       if (/harga|biaya|tarif|budget|bayar|berapa|price|cost/.test(lower)) {
@@ -64,10 +79,10 @@ const COPY = {
         return 'Kalawarsa itu IP game internal Majastic berlatar era kerajaan Nusantara (pusat cerita awal di Pulau Jawa dengan 2 kerajaan besar) — sedang ditempa oleh 8 anggota internal kami! ✨';
       }
       if (/tim|siapa|orang|adri|nova|febian|founder/.test(lower)) {
-        return 'Tim inti web Majastic terdiri dari Adri Hidayat (Founder & Web Developer), Nova Apriani (Project Manager), dan Febian Eldriano (UI/UX Designer). Profil lengkapnya bisa dicek di halaman Tim ya Kak! 🙌';
+        return 'Tim inti web Majastic terdiri dari Adri Hidayat (Founder & Web Developer), Nova Apriani (Project Manager), dan Febian Eldriano (UI/UX Designer). Profil lengkapnya bisa dilihat di halaman Tim ya Kak! 🙌';
       }
       if (/e-pkl|epkl|smk|majalengka|ekskul|tefa|sentry/.test(lower)) {
-        return 'Kami punya rekam jejak nyata bareng SMKN 1 Majalengka lewat sistem E-PKL, pembimbingan Ekskul IT bareng TEFA RPL, serta sistem internal Majastic Sentry. Cek menu Kegiatan buat detail & dokumentasinya ya Kak! 🚀';
+        return 'Kami punya rekam jejak nyata bareng SMKN 1 Majalengka lewat sistem E-PKL, pembimbingan Ekskul IT bareng TEFA RPL, serta sistem internal Majastic Sentry. Cek menu Kegiatan buat detail & fotonya ya Kak! 🚀';
       }
       const topicHint = ctx.type || ctx.topic || 'ide Kakak';
       return `Wah, catatan menarik banget buat ${topicHint}! 🔥 Biar lebih mantap dan dapet saran teknis yang pas, cuss langsung klik tombol WhatsApp di bawah ya biar tim Majastic ikut nimbrung.`;
@@ -76,12 +91,13 @@ const COPY = {
       `*Halo Tim Majastic,* 👋\nSaya ingin lanjut konsultasi dari Majastic AI di website.\n\n📋 *RINGKASAN TOPIK*\n• *Topik:* ${ctx.topic || 'Umum'}\n• *Audiens:* ${ctx.audience || '-'}\n• *Jenis:* ${ctx.type || '-'}\n\n💬 *DISKUSI TERAKHIR*\n${history || '(Belum ada pesan tambahan)'}\n\nMohon info lebih lanjut ya!`,
   },
   en: {
+    userTag: 'YOU',
     welcome:
-      'Hey there! 👋 Welcome to Majastic Studio. I’m your casual guardian mascot here — anything you’d like to ask about our studio, activities, or website plans? Type away or pick a topic below! ✨',
+      'Hey there! 👋 Welcome to Majastic Studio. I’m your casual guardian mascot — anything you’d like to ask about our studio, activities, or website plans? Type away or pick a topic below! ✨',
     welcomeResting: (countdown: string) =>
-      `Welcome back! ✨ My arcane energy on this device is resting and recharges in ${countdown}. Meanwhile, feel free to chat directly with our team on WhatsApp below!`,
+      `Welcome back! ✨ All 6 energy crystals on this device are resting and recharge in ${countdown}. Meanwhile, feel free to chat directly with our team on WhatsApp below!`,
     startOptions: ['Build a Website', 'Partnership / Education', 'Ask About Studio & Game'],
-    webAudiencePrompt: 'Awesome! ✨ Who is this website mainly for? (Or just type your idea directly below anytime!)',
+    webAudiencePrompt: 'Awesome! ✨ Who is this website mainly for? (Or type your idea directly below anytime!)',
     webAudienceOptions: ['Business / SME', 'School / Institution', 'Company / Brand', 'Personal / Portfolio'],
     webTypePrompt: 'Got it! What kind of website are you looking to build?',
     webTypeOptions: ['Company Profile', 'Custom Web System', 'Landing Page', 'Store / Catalog'],
@@ -90,13 +106,20 @@ const COPY = {
     gameIntro:
       'Quick heads-up: Majastic Games focuses strictly on our internal Nusantara fantasy IP ("Kalawarsa", 8 internal members) and does not take external game commissions. 🎮\n\nFeel free to ask about our studio, activities, or web projects right below!',
     readyPrompt: (remaining: number) =>
-      `All noted! ✅\nYou can now ask ideas or questions freely (quota left today: ${remaining}), or send this summary straight to our team on WhatsApp.`,
+      `All noted! ✅\nYou can now ask ideas or questions freely (crystals left today: ${remaining}), or send this summary straight to our team on WhatsApp.`,
     quotaExhaustedReply: (countdown: string) =>
-      `My arcane energy on this device is resting for the next ${countdown} ✨ Tap the button below to forward this summary straight to our team on WhatsApp!`,
+      `All 6 energy crystals on this device are recharging for the next ${countdown} ✨ Tap below to forward this summary straight to our team on WhatsApp!`,
     quotaExhaustedSystem: (countdown: string) =>
-      `6-message device quota reached — resets automatically in ${countdown}.`,
-    typingLabel: 'Majastic AI is weaving a reply',
-    previewNote: 'Local preview mode — live Gemini AI activates automatically once deployed on Vercel.',
+      `6 energy crystals spent — recharges automatically in ${countdown}.`,
+    typingLabel: 'Weaving a reply',
+    previewNote: 'Local preview mode — live Gemini AI activates automatically on Vercel.',
+    shortcuts: {
+      kalawarsa: { label: 'Explore Kalawarsa', href: '/en/activities/kalawarsa' },
+      epkl: { label: 'View E-PKL Case', href: '/en/activities/e-pkl' },
+      ekskul: { label: 'View IT Club Program', href: '/en/activities/ekskul-tefa-rpl' },
+      sentry: { label: 'View Majastic Sentry', href: '/en/activities/majastic-sentry' },
+      team: { label: 'Meet the Team', href: '/en/team' },
+    },
     fallbackReply: (userText: string, ctx: ChatContext) => {
       const lower = userText.toLowerCase();
       if (/price|cost|budget|fee|rate|quote|harga|biaya/.test(lower)) {
@@ -124,9 +147,7 @@ function formatCountdown(resetAt: number, locale: 'id' | 'en'): string {
   const totalMinutes = Math.max(1, Math.ceil(diffMs / 60_000));
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  if (locale === 'en') {
-    return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
-  }
+  if (locale === 'en') return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
   return hours > 0 ? `${hours}j ${minutes}m` : `${minutes}m`;
 }
 
@@ -156,7 +177,7 @@ function writeStoredQuota(state: StoredQuota): void {
     }
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Private browsing or disabled storage — fail gracefully (server cookie still enforces quota)
+    // Graceful fallback when storage is unavailable
   }
 }
 
@@ -167,6 +188,17 @@ function detectElement(text: string, branch: string): 'studio' | 'web' | 'game' 
     return 'web';
   }
   return 'studio';
+}
+
+function detectShortcut(text: string, locale: 'id' | 'en'): ShortcutLink | undefined {
+  const lower = text.toLowerCase();
+  const s = COPY[locale].shortcuts;
+  if (/kalawarsa|kerajaan|game/.test(lower)) return s.kalawarsa;
+  if (/e-pkl|epkl|pkl/.test(lower)) return s.epkl;
+  if (/ekskul|eskul|tefa/.test(lower)) return s.ekskul;
+  if (/sentry/.test(lower)) return s.sentry;
+  if (/tim|team|adri|nova|febian|founder/.test(lower)) return s.team;
+  return undefined;
 }
 
 function openWhatsAppWithText(text: string): void {
@@ -189,7 +221,7 @@ function createWaIcon(): SVGSVGElement {
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('fill', 'currentColor');
   svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', 'h-4 w-4 shrink-0');
+  svg.setAttribute('class', 'h-3.5 w-3.5 shrink-0');
   const path = document.createElementNS(ns, 'path');
   path.setAttribute(
     'd',
@@ -200,8 +232,9 @@ function createWaIcon(): SVGSVGElement {
 }
 
 /**
- * Pure DOM (zero innerHTML) Arcane Summoning Seal + Living Mascot Majastic AI Chatbot.
- * Persists 6-message / 24-hour device quota via localStorage AND syncs with server HttpOnly cookie.
+ * Pure DOM (zero innerHTML) Frameless Arcane Oracle for `#contact`.
+ * Features persistent expanding Nusantara circle, 6 energy crystals (24h device lock),
+ * live keystroke resonance, word-by-word speaking cadence, and contextual shortcuts.
  */
 export function bindContactChatbot(): ContactChatbotHandle {
   const root = document.querySelector<HTMLElement>('[data-chatbot]');
@@ -210,11 +243,12 @@ export function bindContactChatbot(): ContactChatbotHandle {
   const locale: 'id' | 'en' = root.dataset.locale === 'en' ? 'en' : 'id';
   const copy = COPY[locale];
   const maxQuota = Math.max(1, Number(root.dataset.maxQuota ?? '6'));
+  const reduced = prefersReducedMotion();
 
   const summonBtn = root.querySelector<HTMLButtonElement>('[data-chat-summon]');
   const sealPrompt = root.querySelector<HTMLElement>('[data-seal-prompt]');
   const sealPromptText = root.querySelector<HTMLElement>('[data-seal-prompt-text]');
-  const sealQuotaBadge = root.querySelector<HTMLElement>('[data-seal-quota-badge]');
+  const sealEnergyWrap = root.querySelector<HTMLElement>('[data-seal-energy-wrap]');
   const sealQuotaText = root.querySelector<HTMLElement>('[data-seal-quota-text]');
   const consoleEl = root.querySelector<HTMLElement>('[data-chat-console]');
   const sealCloseBtn = root.querySelector<HTMLButtonElement>('[data-chat-seal-close]');
@@ -228,19 +262,21 @@ export function bindContactChatbot(): ContactChatbotHandle {
   const mascotStatusText = root.querySelector<HTMLElement>('[data-mascot-status-text]');
   const mascotDot = root.querySelector<HTMLElement>('[data-mascot-dot]');
   const modeBanner = root.querySelector<HTMLElement>('[data-chat-mode-banner]');
+  const crystalNodes = Array.from(root.querySelectorAll<HTMLElement>('[data-crystal-idx]'));
 
   if (!summonBtn || !consoleEl || !messagesEl || !formEl || !inputEl || !sendBtn) {
     return { cleanup: () => {}, selectTopic: () => {} };
   }
 
-  const quotaPrefix = quotaPill?.dataset.quotaPrefix ?? 'Quota';
+  const sealedPrefix = sealEnergyWrap?.dataset.sealedPrefix ?? 'Energy';
   const cooldownPrefix = quotaPill?.dataset.cooldownPrefix ?? 'Back in';
-  const sealedPrefix = sealQuotaBadge?.dataset.sealedPrefix ?? 'Energy';
   const phReady = inputEl.dataset.placeholderReady ?? '';
   const phEmpty = inputEl.dataset.placeholderEmpty ?? '';
   const waCtaLabel = inputEl.dataset.waCta ?? 'WhatsApp';
   const statusIdle = mascotStatus?.dataset.statusIdle ?? '';
+  const statusTyping = mascotStatus?.dataset.statusTyping ?? '';
   const statusThinking = mascotStatus?.dataset.statusThinking ?? '';
+  const statusSpeaking = mascotStatus?.dataset.statusSpeaking ?? '';
   const statusResting = mascotStatus?.dataset.statusResting ?? '';
 
   let stored = readStoredQuota();
@@ -251,9 +287,11 @@ export function bindContactChatbot(): ContactChatbotHandle {
   const context: ChatContext = { topic: '', audience: '', type: '' };
   let isLoading = false;
   let previewModeShown = false;
+
   let summonTimer: number | null = null;
   let delayTimer: number | null = null;
-  let replyMoodTimer: number | null = null;
+  let typingDebounceTimer: number | null = null;
+  let streamTimer: number | null = null;
   let countdownInterval: number | null = null;
 
   const getRemaining = (): number => {
@@ -264,39 +302,37 @@ export function bindContactChatbot(): ContactChatbotHandle {
     return Math.max(0, maxQuota - stored.used);
   };
 
-  const setMascotMood = (mood: 'idle' | 'thinking' | 'replying' | 'resting') => {
+  const setMascotMood = (mood: 'idle' | 'thinking' | 'speaking' | 'resting') => {
     root.dataset.mascotMood = mood;
     if (mascotStatusText) {
-      mascotStatusText.textContent =
-        mood === 'thinking' ? statusThinking : mood === 'resting' ? statusResting : statusIdle;
+      if (mood === 'thinking') mascotStatusText.textContent = statusThinking;
+      else if (mood === 'speaking') mascotStatusText.textContent = statusSpeaking;
+      else if (mood === 'resting') mascotStatusText.textContent = statusResting;
+      else mascotStatusText.textContent = root.dataset.mascotTyping === 'true' ? statusTyping : statusIdle;
     }
     if (mascotDot) {
       mascotDot.className =
         mood === 'resting'
           ? 'h-1.5 w-1.5 rounded-full bg-[#d4c27f]'
-          : mood === 'thinking'
+          : mood === 'thinking' || mood === 'speaking'
             ? 'h-1.5 w-1.5 rounded-full bg-[#a9f3f8] animate-pulse'
             : 'h-1.5 w-1.5 rounded-full bg-emerald-400';
     }
   };
 
-  const triggerReplyPulse = () => {
-    if (getRemaining() <= 0) {
-      setMascotMood('resting');
-      return;
+  const syncCrystals = (remaining: number) => {
+    for (const node of crystalNodes) {
+      const idx = Number(node.dataset.crystalIdx ?? '0');
+      node.dataset.lit = idx < remaining ? 'true' : 'false';
     }
-    setMascotMood('replying');
-    if (replyMoodTimer !== null) window.clearTimeout(replyMoodTimer);
-    replyMoodTimer = window.setTimeout(() => {
-      replyMoodTimer = null;
-      setMascotMood(getRemaining() <= 0 ? 'resting' : 'idle');
-    }, 800);
   };
 
   const updateControls = () => {
     const remaining = getRemaining();
     const locked = remaining <= 0;
     const countdown = locked && stored.resetAt > 0 ? formatCountdown(stored.resetAt, locale) : '';
+
+    syncCrystals(remaining);
 
     if (sealQuotaText) {
       sealQuotaText.textContent = locked
@@ -307,10 +343,10 @@ export function bindContactChatbot(): ContactChatbotHandle {
     if (quotaPill) {
       quotaPill.textContent = locked
         ? `${cooldownPrefix} ${countdown}`
-        : `${quotaPrefix}: ${remaining}/${maxQuota}`;
+        : `${remaining}/${maxQuota}`;
       quotaPill.className = locked
-        ? 'rounded-full border border-[#d4c27f]/40 bg-[#d4c27f]/12 px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#e6c989]'
-        : 'rounded-full border border-[#a9f3f8]/25 bg-[#0a1822] px-2.5 py-0.5 font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#ccf8fb]';
+        ? 'font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#e6c989]'
+        : 'font-[family-name:var(--font-mono)] text-[10px] tracking-[0.08em] text-[#ccf8fb]';
     }
 
     if (locked && !isLoading) {
@@ -347,41 +383,80 @@ export function bindContactChatbot(): ContactChatbotHandle {
     modeBanner.classList.remove('hidden');
   };
 
-  const renderMessages = () => {
-    const frag = document.createDocumentFragment();
+  const stopStream = () => {
+    if (streamTimer !== null) {
+      window.clearInterval(streamTimer);
+      streamTimer = null;
+    }
+  };
 
-    messages.forEach((msg) => {
+  const renderMessages = (animateLatestAssistant = false) => {
+    stopStream();
+    const frag = document.createDocumentFragment();
+    let streamTargetEl: HTMLElement | null = null;
+    let streamFullText = '';
+
+    messages.forEach((msg, index) => {
+      const isLast = index === messages.length - 1;
       const wrapper = document.createElement('div');
-      wrapper.className = 'chat-msg-enter flex w-full flex-col gap-2';
+      wrapper.className = 'oracle-entry-enter flex w-full flex-col gap-3';
 
       if (msg.role === 'system') {
-        const pill = document.createElement('span');
-        pill.className =
-          'mx-auto rounded-full border border-[#d4c27f]/25 bg-[#d4c27f]/10 px-3 py-1 text-center font-[family-name:var(--font-mono)] text-[10px] text-[#e6c989]';
-        pill.textContent = msg.content;
-        wrapper.appendChild(pill);
-      } else {
-        const row = document.createElement('div');
-        row.className = msg.role === 'user' ? 'flex w-full justify-end' : 'flex w-full justify-start';
+        const line = document.createElement('p');
+        line.className =
+          'mx-auto rounded-full border border-[#d4c27f]/25 bg-[#d4c27f]/10 px-3.5 py-1 text-center font-[family-name:var(--font-mono)] text-[10px] tracking-[0.06em] text-[#e6c989]';
+        line.textContent = msg.content;
+        wrapper.appendChild(line);
+      } else if (msg.role === 'user') {
+        // Frameless right-aligned spoken cue with hairline cyan bar (NO bubble box!)
+        const userWrap = document.createElement('div');
+        userWrap.className = 'ml-auto flex max-w-[85%] flex-col items-end gap-1 border-r-2 border-[#a9f3f8]/50 pr-3.5 text-right';
 
-        const bubble = document.createElement('div');
-        bubble.className =
-          msg.role === 'user'
-            ? 'max-w-[82%] whitespace-pre-wrap rounded-2xl rounded-br-sm border border-[#a9f3f8]/30 bg-[#0d2433] px-4 py-2.5 text-[13.5px] leading-relaxed text-[#f4f1ea]'
-            : 'max-w-[88%] whitespace-pre-wrap rounded-2xl rounded-bl-sm border border-white/[0.09] bg-[#0d121a] px-4 py-2.5 text-[13.5px] leading-relaxed text-[#e6e3dc]';
-        bubble.textContent = msg.content;
-        row.appendChild(bubble);
-        wrapper.appendChild(row);
+        const tag = document.createElement('span');
+        tag.className =
+          'font-[family-name:var(--font-mono)] text-[9.5px] tracking-[0.18em] text-[#a9f3f8]/70 uppercase';
+        tag.textContent = copy.userTag;
+
+        const textEl = document.createElement('p');
+        textEl.className = 'whitespace-pre-wrap font-[family-name:var(--font-display)] text-[14px] leading-relaxed text-[#ccf8fb]';
+        textEl.textContent = msg.content;
+
+        userWrap.appendChild(tag);
+        userWrap.appendChild(textEl);
+        wrapper.appendChild(userWrap);
+      } else {
+        // Frameless Illuminated Oracle Voice — pure typography floating over starry sky
+        const oracleWrap = document.createElement('div');
+        oracleWrap.className = isLast
+          ? 'mx-auto flex w-full max-w-[96%] flex-col items-center space-y-2.5 text-center'
+          : 'mx-auto flex w-full max-w-[94%] flex-col items-center space-y-2 text-center opacity-70 transition-opacity hover:opacity-95';
+
+        const textEl = document.createElement('p');
+        textEl.className = isLast
+          ? 'whitespace-pre-wrap font-[family-name:var(--font-display)] text-[15px] leading-[1.7] font-normal text-[#f4f1ea] sm:text-[15.5px]'
+          : 'whitespace-pre-wrap font-[family-name:var(--font-sans)] text-[13.5px] leading-[1.65] text-[#c7c2b8]';
+
+        if (animateLatestAssistant && isLast && !reduced) {
+          textEl.textContent = '';
+          streamTargetEl = textEl;
+          streamFullText = msg.content;
+        } else {
+          textEl.textContent = msg.content;
+        }
+
+        oracleWrap.appendChild(textEl);
+        wrapper.appendChild(oracleWrap);
       }
 
+      // Sleek floating quick-topic sigil pills
       if (msg.options && msg.options.length > 0 && getRemaining() > 0) {
         const optsWrap = document.createElement('div');
-        optsWrap.className = 'flex flex-wrap gap-2 pl-1';
+        optsWrap.className = 'flex flex-wrap items-center justify-center gap-2 pt-1';
         msg.options.forEach((label) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className =
-            'cursor-pointer rounded-full border border-[#a9f3f8]/28 bg-[#0b1822]/90 px-3.5 py-1.5 font-[family-name:var(--font-display)] text-xs font-medium text-[#ccf8fb] transition-colors hover:border-[#a9f3f8]/65 hover:bg-[#132b3d] hover:text-white';
+            'cursor-pointer rounded-full border border-[#a9f3f8]/30 bg-[#07111a]/70 px-3.5 py-1.5 font-[family-name:var(--font-display)] text-xs font-medium text-[#ccf8fb] transition-all hover:-translate-y-0.5 hover:border-[#a9f3f8]/70 hover:bg-[#0f2433]/90 hover:text-white';
           btn.textContent = label;
           btn.addEventListener('click', () => handleOptionClick(label));
           optsWrap.appendChild(btn);
@@ -389,17 +464,40 @@ export function bindContactChatbot(): ContactChatbotHandle {
         wrapper.appendChild(optsWrap);
       }
 
-      if (msg.showWaButton) {
-        const waBtn = document.createElement('button');
-        waBtn.type = 'button';
-        waBtn.className =
-          'inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 font-[family-name:var(--font-display)] text-xs font-semibold text-emerald-200 transition-colors hover:border-emerald-300/70 hover:bg-emerald-500/25 hover:text-white';
-        waBtn.appendChild(createWaIcon());
-        const txt = document.createElement('span');
-        txt.textContent = waCtaLabel;
-        waBtn.appendChild(txt);
-        waBtn.addEventListener('click', sendSummaryToWa);
-        wrapper.appendChild(waBtn);
+      // Contextual shortcut & WhatsApp floating actions
+      if (msg.shortcut || msg.showWaButton) {
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'flex flex-wrap items-center justify-center gap-2.5 pt-1';
+
+        if (msg.shortcut) {
+          const link = document.createElement('a');
+          link.href = msg.shortcut.href;
+          link.className =
+            'inline-flex items-center gap-1.5 rounded-full border border-[#d4c27f]/35 bg-[#120f08]/75 px-3.5 py-1.5 font-[family-name:var(--font-display)] text-xs font-medium text-[#e6c989] transition-colors hover:border-[#d4c27f]/75 hover:text-white';
+          const lbl = document.createElement('span');
+          lbl.textContent = msg.shortcut.label;
+          const arr = document.createElement('span');
+          arr.setAttribute('aria-hidden', 'true');
+          arr.textContent = '→';
+          link.appendChild(lbl);
+          link.appendChild(arr);
+          actionsWrap.appendChild(link);
+        }
+
+        if (msg.showWaButton) {
+          const waBtn = document.createElement('button');
+          waBtn.type = 'button';
+          waBtn.className =
+            'inline-flex cursor-pointer items-center gap-2 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-4 py-1.5 font-[family-name:var(--font-display)] text-xs font-semibold text-emerald-200 transition-colors hover:border-emerald-300/75 hover:bg-emerald-500/25 hover:text-white';
+          waBtn.appendChild(createWaIcon());
+          const txt = document.createElement('span');
+          txt.textContent = waCtaLabel;
+          waBtn.appendChild(txt);
+          waBtn.addEventListener('click', sendSummaryToWa);
+          actionsWrap.appendChild(waBtn);
+        }
+
+        wrapper.appendChild(actionsWrap);
       }
 
       frag.appendChild(wrapper);
@@ -407,30 +505,43 @@ export function bindContactChatbot(): ContactChatbotHandle {
 
     if (isLoading) {
       const typingRow = document.createElement('div');
-      typingRow.className = 'chat-msg-enter flex w-full justify-start';
-      const typingBubble = document.createElement('div');
-      typingBubble.className =
-        'inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-white/[0.08] bg-[#0d121a] px-4 py-2.5 text-xs text-[#8e8a82]';
-      typingBubble.setAttribute('aria-label', copy.typingLabel);
+      typingRow.className = 'oracle-entry-enter flex items-center justify-center gap-2 py-2 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.12em] text-[#a9f3f8]/80 uppercase';
+      typingRow.setAttribute('aria-label', copy.typingLabel);
 
       const dots = document.createElement('span');
       dots.className = 'inline-flex items-center gap-1';
       for (let i = 0; i < 3; i++) {
         const d = document.createElement('span');
-        d.className = 'chat-typing-dot h-1.5 w-1.5 rounded-full bg-[#a9f3f8]';
+        d.className = 'oracle-typing-dot h-1.5 w-1.5 rounded-full bg-[#a9f3f8]';
         dots.appendChild(d);
       }
       const label = document.createElement('span');
       label.textContent = copy.typingLabel;
 
-      typingBubble.appendChild(dots);
-      typingBubble.appendChild(label);
-      typingRow.appendChild(typingBubble);
+      typingRow.appendChild(dots);
+      typingRow.appendChild(label);
       frag.appendChild(typingRow);
     }
 
     messagesEl.replaceChildren(frag);
     scrollToBottom();
+
+    // Smooth word-by-word Oracle speech streaming
+    if (streamTargetEl && streamFullText) {
+      const target: HTMLElement = streamTargetEl;
+      const words = streamFullText.split(/(\s+)/);
+      let cursor = 0;
+      setMascotMood('speaking');
+      streamTimer = window.setInterval(() => {
+        cursor = Math.min(words.length, cursor + 2);
+        target.textContent = words.slice(0, cursor).join('');
+        scrollToBottom();
+        if (cursor >= words.length) {
+          stopStream();
+          setMascotMood(getRemaining() <= 0 ? 'resting' : 'idle');
+        }
+      }, 34);
+    }
   };
 
   const clearOldOptions = () => {
@@ -465,14 +576,14 @@ export function bindContactChatbot(): ContactChatbotHandle {
       ];
     }
     updateControls();
-    renderMessages();
+    renderMessages(true);
   };
 
   const pushGuidedDelayed = (msg: ChatMessage, nextStep: number) => {
     isLoading = true;
     setMascotMood('thinking');
     updateControls();
-    renderMessages();
+    renderMessages(false);
 
     if (delayTimer !== null) window.clearTimeout(delayTimer);
     delayTimer = window.setTimeout(() => {
@@ -481,10 +592,9 @@ export function bindContactChatbot(): ContactChatbotHandle {
       guidedStep = nextStep;
       messages.push(msg);
       updateControls();
-      renderMessages();
-      triggerReplyPulse();
+      renderMessages(true);
       if (getRemaining() > 0) inputEl.focus({ preventScroll: true });
-    }, 360);
+    }, 340);
   };
 
   const handleOptionClick = (optionLabel: string) => {
@@ -513,7 +623,12 @@ export function bindContactChatbot(): ContactChatbotHandle {
         context.type = optionLabel;
         root.dataset.mascotElement = 'game';
         pushGuidedDelayed(
-          { role: 'assistant', content: copy.gameIntro, showWaButton: true },
+          {
+            role: 'assistant',
+            content: copy.gameIntro,
+            shortcut: copy.shortcuts.kalawarsa,
+            showWaButton: true,
+          },
           3
         );
       }
@@ -532,7 +647,12 @@ export function bindContactChatbot(): ContactChatbotHandle {
     if (guidedStep === 1 && flowBranch === 'collab') {
       context.type = optionLabel;
       pushGuidedDelayed(
-        { role: 'assistant', content: copy.readyPrompt(getRemaining()), showWaButton: true },
+        {
+          role: 'assistant',
+          content: copy.readyPrompt(getRemaining()),
+          shortcut: copy.shortcuts.ekskul,
+          showWaButton: true,
+        },
         3
       );
       return;
@@ -554,7 +674,6 @@ export function bindContactChatbot(): ContactChatbotHandle {
       sealPromptText.textContent = sealPrompt.dataset.promptIdle;
     }
     initThreadIfNeeded();
-    triggerReplyPulse();
     if (pendingTopic && getRemaining() > 0 && guidedStep === 0) {
       handleOptionClick(pendingTopic);
     } else if (getRemaining() > 0) {
@@ -572,7 +691,7 @@ export function bindContactChatbot(): ContactChatbotHandle {
     }
     if (state === 'summoning') return;
 
-    if (prefersReducedMotion()) {
+    if (reduced) {
       finishSummon(pendingTopic);
       return;
     }
@@ -590,11 +709,13 @@ export function bindContactChatbot(): ContactChatbotHandle {
   };
 
   const sealConsole = () => {
+    stopStream();
     if (summonTimer !== null) {
       window.clearTimeout(summonTimer);
       summonTimer = null;
     }
     root.dataset.chatState = 'sealed';
+    root.dataset.mascotTyping = 'false';
     consoleEl.setAttribute('aria-hidden', 'true');
     updateControls();
   };
@@ -607,6 +728,7 @@ export function bindContactChatbot(): ContactChatbotHandle {
     if (!text) return;
 
     inputEl.value = '';
+    root.dataset.mascotTyping = 'false';
     clearOldOptions();
 
     const remainingBefore = getRemaining();
@@ -619,11 +741,10 @@ export function bindContactChatbot(): ContactChatbotHandle {
         showWaButton: true,
       });
       updateControls();
-      renderMessages();
+      renderMessages(true);
       return;
     }
 
-    // React mascot elemental aura based on question topic
     root.dataset.mascotElement = detectElement(text, flowBranch);
 
     const historyToSend = messages
@@ -635,7 +756,7 @@ export function bindContactChatbot(): ContactChatbotHandle {
     isLoading = true;
     setMascotMood('thinking');
     updateControls();
-    renderMessages();
+    renderMessages(false);
 
     let replyText: string;
     let usedFallback = false;
@@ -678,7 +799,6 @@ export function bindContactChatbot(): ContactChatbotHandle {
       window.clearTimeout(timeoutId);
     }
 
-    // Persist 24-hour device quota cleanly (synced with server when live)
     const now = Date.now();
     if (typeof serverRemaining === 'number') {
       stored = {
@@ -696,10 +816,12 @@ export function bindContactChatbot(): ContactChatbotHandle {
 
     isLoading = false;
     const remainingAfter = getRemaining();
+    const shortcut = detectShortcut(`${text} ${replyText}`, locale);
     messages.push({
       role: 'assistant',
       content: replyText,
-      showWaButton: remainingAfter === 0,
+      shortcut,
+      showWaButton: remainingAfter === 0 || /whatsapp|wa\b|harga|biaya/i.test(replyText),
     });
 
     if (remainingAfter === 0) {
@@ -711,8 +833,25 @@ export function bindContactChatbot(): ContactChatbotHandle {
     }
 
     updateControls();
-    renderMessages();
-    triggerReplyPulse();
+    renderMessages(true);
+  };
+
+  // Live keystroke resonance — mascot & magic circle react softly as the visitor types
+  const onInput = () => {
+    if (isLoading || getRemaining() <= 0) return;
+    const hasText = inputEl.value.trim().length > 0;
+    root.dataset.mascotTyping = hasText ? 'true' : 'false';
+    if (root.dataset.mascotMood === 'idle') {
+      setMascotMood('idle');
+    }
+    if (typingDebounceTimer !== null) window.clearTimeout(typingDebounceTimer);
+    if (hasText) {
+      typingDebounceTimer = window.setTimeout(() => {
+        typingDebounceTimer = null;
+        root.dataset.mascotTyping = 'false';
+        if (root.dataset.mascotMood === 'idle') setMascotMood('idle');
+      }, 650);
+    }
   };
 
   const selectTopic = (rawTopic: string) => {
@@ -733,8 +872,8 @@ export function bindContactChatbot(): ContactChatbotHandle {
   sealCloseBtn?.addEventListener('click', onSealCloseClick);
   waHeaderBtn?.addEventListener('click', onWaHeaderClick);
   formEl.addEventListener('submit', handleSubmit);
+  inputEl.addEventListener('input', onInput);
 
-  // Keep 24-hour countdown fresh every 30s if device is resting
   countdownInterval = window.setInterval(() => {
     if (stored.resetAt > 0) updateControls();
   }, 30_000);
@@ -744,14 +883,16 @@ export function bindContactChatbot(): ContactChatbotHandle {
   return {
     selectTopic,
     cleanup: () => {
+      stopStream();
       if (summonTimer !== null) window.clearTimeout(summonTimer);
       if (delayTimer !== null) window.clearTimeout(delayTimer);
-      if (replyMoodTimer !== null) window.clearTimeout(replyMoodTimer);
+      if (typingDebounceTimer !== null) window.clearTimeout(typingDebounceTimer);
       if (countdownInterval !== null) window.clearInterval(countdownInterval);
       summonBtn.removeEventListener('click', onSummonClick);
       sealCloseBtn?.removeEventListener('click', onSealCloseClick);
       waHeaderBtn?.removeEventListener('click', onWaHeaderClick);
       formEl.removeEventListener('submit', handleSubmit);
+      inputEl.removeEventListener('input', onInput);
     },
   };
 }
