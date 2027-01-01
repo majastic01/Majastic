@@ -21,3 +21,11 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Blender auto-backups, scratch renders & packed texture caches
+blender/*.blend1
+blender/previews/
+blender/previews_concept/
+blender/previews_v2/
+blender/textures/
+blender/*.pbm
