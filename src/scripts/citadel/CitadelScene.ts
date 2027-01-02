@@ -12,6 +12,9 @@ import {
 import { prefersReducedMotion } from '../webgl/quality';
 import type { TechFleetItem } from '@data/citadelContent';
 import { SkyShipFleet, type SkyShipHandle } from './skyShips';
+import { SovereignFleet } from './sovereignFleet';
+import { SkyBastionFortress } from './skyBastion';
+import { PajajaranTerrainBelow } from './pajajaranTerrain';
 import { AetherSkyTrams, AtmosphereTheatre, KalawarsaAstrolabeClock } from './worldLife';
 
 export type TimeMood = 'dawn' | 'day' | 'dusk' | 'night';
@@ -219,7 +222,7 @@ const PURE_EMISSIVE: Record<string, string> = {
   M_Crystal_Pearl: '#dcf8ff',
 };
 
-interface SharedAtmosUniforms {
+export interface SharedAtmosUniforms {
   uKeyDir: { value: THREE.Vector3 };
   uDuskDir: { value: THREE.Vector3 };
   uKeyColor: { value: THREE.Color };
@@ -865,6 +868,9 @@ export class CitadelScene {
   private skyTrams: AetherSkyTrams;
   private astrolabeClock: KalawarsaAstrolabeClock;
   private theatre: AtmosphereTheatre;
+  private sovereignFleet: SovereignFleet;
+  private skyBastion: SkyBastionFortress;
+  private pajajaranTerrain: PajajaranTerrainBelow;
   private openingDone = false;
   private portalApertureMat: THREE.ShaderMaterial | null = null;
   private portalAuraMat: THREE.ShaderMaterial | null = null;
@@ -954,7 +960,7 @@ export class CitadelScene {
     const width = window.innerWidth;
     const height = window.innerHeight;
     const aspect = width / Math.max(height, 1);
-    this.camera = new THREE.PerspectiveCamera(this.computeResponsiveFov(aspect), aspect, 0.35, 760);
+    this.camera = new THREE.PerspectiveCamera(this.computeResponsiveFov(aspect), aspect, 0.35, 1380);
     if (aspect < 1.0) {
       const mSph = this.getDefaultSpherical();
       const mLook = this.getDefaultLookAt();
@@ -984,6 +990,8 @@ export class CitadelScene {
     this.scene.add(sky.mesh);
 
     this.buildAmbientStarlight(initialPreset);
+    this.pajajaranTerrain = new PajajaranTerrainBelow(this.sharedAtmos, this.spriteTex, this.activeMood);
+    this.scene.add(this.pajajaranTerrain.root);
     this.buildLightCloudSea(initialPreset);
     this.buildLightShafts(initialPreset);
     this.buildIslandArcaneCircuits(initialPreset);
@@ -999,6 +1007,10 @@ export class CitadelScene {
     this.scene.add(this.astrolabeClock.root);
     this.theatre = new AtmosphereTheatre(this.activeMood);
     this.scene.add(this.theatre.root);
+    this.sovereignFleet = new SovereignFleet(this.activeMood);
+    this.scene.add(this.sovereignFleet.root);
+    this.skyBastion = new SkyBastionFortress(this.sharedAtmos, this.activeMood);
+    this.scene.add(this.skyBastion.root);
     this.loadStylizedGlb();
     this.bindEvents();
 
@@ -1228,6 +1240,9 @@ export class CitadelScene {
     }
     this.astrolabeClock.setMood(this.activeMood);
     this.theatre.setMood(this.activeMood);
+    this.sovereignFleet.setMood(this.activeMood);
+    this.skyBastion.setMood(this.activeMood);
+    this.pajajaranTerrain.setMood(this.activeMood);
   }
 
   private buildAmbientStarlight(p: AtmospherePreset): void {
@@ -1279,9 +1294,9 @@ export class CitadelScene {
 
   private buildLightCloudSea(p: AtmospherePreset): void {
     const specs = [
-      { y: -5.6, size: 220, x: 0, z: -2, opacity: 0.44, sx: 0.014, sz: 0.008, rep: 3.1, seed: 0.09 },
-      { y: -11.0, size: 320, x: -6, z: 12, opacity: 0.66, sx: -0.009, sz: 0.007, rep: 2.4, seed: 0.42 },
-      { y: -18.0, size: 440, x: 6, z: 22, opacity: 0.78, sx: 0.006, sz: -0.008, rep: 1.8, seed: 0.78 },
+      { y: -5.6, size: 220, x: 0, z: -2, opacity: 0.34, sx: 0.014, sz: 0.008, rep: 3.1, seed: 0.09 },
+      { y: -11.0, size: 320, x: -6, z: 12, opacity: 0.48, sx: -0.009, sz: 0.007, rep: 2.4, seed: 0.42 },
+      { y: -18.0, size: 440, x: 6, z: 22, opacity: 0.54, sx: 0.006, sz: -0.008, rep: 1.8, seed: 0.78 },
     ];
 
     specs.forEach((l, idx) => {
@@ -2072,6 +2087,8 @@ export class CitadelScene {
           this.scene.add(this.oracleRing);
         }
 
+        this.skyBastion.buildOnCliff(root.getObjectByName('Arch_Peak_SW') ?? null);
+
         this.glbLoaded = true;
         this.callbacks.onLoadProgress?.(100);
         this.callbacks.onLoadComplete?.();
@@ -2152,12 +2169,12 @@ export class CitadelScene {
     return from + diff;
   }
 
-  /** Constrained cinematic orbit clamp: keeps user smoothly inside the scenic front-and-sides vista! */
+  /** Constrained cinematic orbit clamp: wide panoramic sweep including rear Bifrost Pier vistas! */
   private clampCinematicAzimuth(az: number): number {
     let rel = az - Math.PI;
     while (rel > Math.PI) rel -= Math.PI * 2;
     while (rel < -Math.PI) rel += Math.PI * 2;
-    const clamped = THREE.MathUtils.clamp(rel, -1.55, 1.55); // ±89° panoramic sweep (West -> North -> East!)
+    const clamped = THREE.MathUtils.clamp(rel, -2.35, 2.35); // ±135° panoramic sweep around Acropolis & Rear Pier
     return this.shortestAzimuth(az, Math.PI + clamped);
   }
 
@@ -2480,6 +2497,9 @@ export class CitadelScene {
     }
 
     this.skyShipFleet.update(elapsed, dt, this.reducedMotion);
+    this.sovereignFleet.update(elapsed, dt, this.reducedMotion);
+    this.skyBastion.update(elapsed, dt, this.reducedMotion);
+    this.pajajaranTerrain.update(elapsed, dt, this.reducedMotion);
     this.skyTrams.update(elapsed, this.reducedMotion);
     this.astrolabeClock.update(elapsed, dt, this.reducedMotion);
     this.theatre.update(elapsed, dt, this.reducedMotion);
@@ -2763,6 +2783,9 @@ export class CitadelScene {
     this.cloudNoiseTex.dispose();
     this.spriteTex.dispose();
     this.skyShipFleet.dispose();
+    this.sovereignFleet.dispose();
+    this.skyBastion.dispose();
+    this.pajajaranTerrain.dispose();
     this.skyTrams.dispose();
     this.astrolabeClock.dispose();
     this.theatre.dispose();
