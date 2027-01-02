@@ -191,52 +191,6 @@ export const STACK_AND_METHODS: Array<{ label: string; tone: 'cyan' | 'gold' | '
   { label: 'TEFA Project-Based Mentorship', tone: 'emerald' },
 ];
 
-export interface VillageWhisper {
-  name: string;
-  role: Record<Locale, string>;
-  quote: Record<Locale, string>;
-  division: 'web' | 'game';
-}
-
-export const VILLAGE_WHISPERS: VillageWhisper[] = [
-  {
-    name: 'Adri Hidayat',
-    role: { id: 'Founder & Web Dev', en: 'Founder & Web Dev' },
-    quote: {
-      id: 'Menjaga visi Majastic, arsitektur sistem web, dan ritme AI tooling di Majastic Sentry.',
-      en: 'Guiding Majastic’s vision, web systems architecture, and AI tooling via Majastic Sentry.',
-    },
-    division: 'web',
-  },
-  {
-    name: 'Nova Apriani',
-    role: { id: 'Project Manager', en: 'Project Manager' },
-    quote: {
-      id: 'Memastikan alur kerja, komunikasi mitra, dan jadwal rilis selalu jernih.',
-      en: 'Keeping workflows, partner communication, and delivery schedules crystal clear.',
-    },
-    division: 'web',
-  },
-  {
-    name: 'Febian Eldriano',
-    role: { id: 'UI/UX Designer', en: 'UI/UX Designer' },
-    quote: {
-      id: 'Meramu antarmuka tenang dengan hierarki visual yang mudah dipahami pengunjung.',
-      en: 'Crafting calm interfaces with unmistakable visual hierarchy and flow.',
-    },
-    division: 'web',
-  },
-  {
-    name: 'Tim Kalawarsa (8 Orang)',
-    role: { id: '3 Prog • 2 Story • 3 World', en: '3 Prog • 2 Story • 3 World' },
-    quote: {
-      id: 'Delapan hunian di sisi Timur Pulau Utara mewakili tim inti peracik dunia dua kerajaan Nusantara.',
-      en: 'Eight East-wing residences represent the core creators crafting the two-kingdom Nusantara world.',
-    },
-    division: 'game',
-  },
-];
-
 export const AGORA_EXPANSION_SLOTS: Array<{
   id: string;
   position: [number, number, number];
